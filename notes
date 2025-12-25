@@ -1,0 +1,55 @@
+div	View
+p / span	Text
+img	Image
+input	TextInput
+button	Button
+a	Pressable / TouchableOpacity
+
+
+
+import { StyleSheet } from 'react-native';
+
+const styles = StyleSheet.create({
+  box: {
+    backgroundColor: 'red',
+    width: 100,
+    height: 100,
+  },
+});
+<View style={styles.box} />
+
+
+
+
+| Component            | Prop                           | What it does                | Example                                             |
+| -------------------- | ------------------------------ | --------------------------- | --------------------------------------------------- |
+| `View`               | `style`                        | Add layout, colors, spacing | `style={{ padding:20 }}`                            |
+|                      | `children`                     | What is inside the view     | `<View>...</View>`                                  |
+|                      | `onLayout`                     | Get size & position         | `onLayout={(e)=>console.log(e.nativeEvent.layout)}` |
+|                      | `pointerEvents`                | Enable/disable touches      | `pointerEvents="none"`                              |
+| `Text`               | `style`                        | Text color, size, weight    | `style={{ fontSize:18 }}`                           |
+|                      | `numberOfLines`                | Limit text lines            | `numberOfLines={2}`                                 |
+|                      | `ellipsizeMode`                | Cut overflow                | `ellipsizeMode="tail"`                              |
+|                      | `onPress`                      | Make text clickable         | `onPress={()=>{}}`                                  |
+| `Image`              | `source`                       | Image file or URL           | `source={{uri:img}}`                                |
+|                      | `resizeMode`                   | How image fits              | `resizeMode="cover"`                                |
+|                      | `style`                        | Width & height              | `style={{width:100,height:100}}`                    |
+| `Pressable`          | `onPress`                      | Button click                | `onPress={login}`                                   |
+|                      | `android_ripple`               | Ripple effect               | `android_ripple={{color:'#ddd'}}`                   |
+|                      | `disabled`                     | Disable button              | `disabled={true}`                                   |
+| `ScrollView`         | `horizontal`                   | Enable horizontal scroll    | `horizontal`                                        |
+|                      | `showsVerticalScrollIndicator` | Hide scrollbar              | `false`                                             |
+|                      | `contentContainerStyle`        | Style inner content         | `{padding:20}`                                      |
+| `TextInput`          | `placeholder`                  | Input hint                  | `"Email"`                                           |
+|                      | `value`                        | Current text                | `{email}`                                           |
+|                      | `onChangeText`                 | When typing                 | `{setEmail}`                                        |
+|                      | `secureTextEntry`              | Password input              | `true`                                              |
+|                      | `keyboardType`                 | Type of keyboard            | `"email-address"`                                   |
+| `Link` (Expo Router) | `href`                         | Navigate to screen          | `href="/login"`                                     |
+|                      | `replace`                      | Replace history             | `replace`                                           |
+|                      | `asChild`                      | Wrap another element        | `asChild`                                           |
+| `FlatList`           | `data`                         | List data                   | `{cities}`                                          |
+|                      | `renderItem`                   | How item looks              | `{({item}) => <Text>{item.name}</Text>}`            |
+|                      | `keyExtractor`                 | Unique key                  | `item=>item.id`                                     |
+|                      | `horizontal`                   | Horizontal list             | `true`                                              |
+|                      | `numColumns`                   | Grid layout                 | `2`                                                 |
