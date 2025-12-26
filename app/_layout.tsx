@@ -1,5 +1,5 @@
 import { useFonts } from 'expo-font';
-import { SplashScreen, Stack } from "expo-router";
+import { Slot, SplashScreen } from "expo-router";
 
 import './global.css';
 
@@ -11,6 +11,8 @@ import {
   Octicons,
 } from "@expo/vector-icons";
 import { useEffect } from 'react';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import Navbar from './(tabs)/Navbar';
 SplashScreen.preventAutoHideAsync();
 
 
@@ -39,12 +41,16 @@ export default function RootLayout() {
     return null;
 
   return (
-    <Stack>
-      <Stack.Screen
-        options={{headerShown : false}}
-        name="(tabs)"
-        />
-      
-    </Stack>
+    <SafeAreaView className="p-2 bg-[#FAF9F6] flex-1">
+
+      <Navbar />
+      {/* <Stack>
+        <Stack.Screen
+          options={{headerShown : false}}
+          name="(tabs)"
+          />
+      </Stack> */}
+      <Slot />
+      </SafeAreaView>
   );
 }
