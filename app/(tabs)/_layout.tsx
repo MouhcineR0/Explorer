@@ -3,8 +3,11 @@ import React from 'react'
 import { StyleSheet } from 'react-native'
 
 const _layout = () => {
-  return (
-    <Tabs screenOptions={{tabBarStyle : {display : "none"}}}>
+    return (
+        <Tabs
+            sceneContainerStyle={{ backgroundColor: 'transparent' }}
+            screenOptions={{ tabBarStyle: { display: 'none', backgroundColor: 'transparent', elevation: 0 } }}
+        >
         <Tabs.Screen 
             name="index"
             options={{
