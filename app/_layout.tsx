@@ -11,7 +11,6 @@ import {
   Octicons,
 } from "@expo/vector-icons";
 import { useEffect } from 'react';
-import { ImageBackground } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Navbar from './(tabs)/Navbar';
 SplashScreen.preventAutoHideAsync();
@@ -42,13 +41,7 @@ export default function RootLayout() {
     return null;
 
   return (
-    <ImageBackground
-      source={require('../assets/images/zelij.png')}
-      style={{ flex: 1 }}
-      resizeMode="cover"
-      imageStyle={{ opacity: 0.08 }}
-    >
-      <SafeAreaView className="flex-1">
+      <SafeAreaView style={{ flex: 1 }}>
         <Navbar />
         {/* <Stack>
           <Stack.Screen
@@ -58,6 +51,5 @@ export default function RootLayout() {
         </Stack> */}
         <Slot />
       </SafeAreaView>
-    </ImageBackground>
   );
 }
