@@ -3,6 +3,7 @@ import { Link, usePathname } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { FlatList, ImageBackground, Pressable, ScrollView, StatusBar, Text, useWindowDimensions, View } from "react-native";
 import Featured from "../components/Home/Featured";
+import GuidCard from "../components/Home/GuidCard";
 import Services from "../components/Home/Services";
 import Slider from "../components/Home/Slider";
 
@@ -147,6 +148,7 @@ export default function Index() {
           <Services />
 
           {/* Featured Experience */}
+          <GuidCard />
           <Featured />
       </ScrollView>
       </ImageBackground>

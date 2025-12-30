@@ -1,5 +1,6 @@
 import { FontAwesome6, MaterialIcons } from '@expo/vector-icons';
-import { FlatList, Image, StyleSheet, Text, View } from 'react-native';
+import { Link } from 'expo-router';
+import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 const Featured = () => {
 
@@ -55,8 +56,15 @@ const Featured = () => {
     ];
 
   return (
-    <View className='flex items-start justify-start flex-col gap-2 mt-6 px-6'>
-        <Text className="text-lg" style={{fontFamily : "PoppinsMed"}}>Featured Experiences</Text>
+    <View className='flex items-start justify-start flex-col gap-2 mt-6'>
+        <View className='flex-row justify-between items-center w-full px-6'>
+            <Text className="text-lg" style={{fontFamily : "PoppinsMed"}}>Featured Experiences</Text>
+            <Link href={"/Login"}>
+                <Pressable>
+                    <Text className='text-[#F97316]' style={{fontFamily : "PoppinsMed"}}>View All</Text>
+                </Pressable>
+            </Link>
+        </View>
         {/* slider */}
         <FlatList
         data={FeaturedData}
@@ -64,13 +72,14 @@ const Featured = () => {
         pagingEnabled
         showsHorizontalScrollIndicator={false}
         renderItem={({ item }) => (
-            <View style={{ paddingVertical: 16, paddingHorizontal: 8 , width : 300}}>
-            <View style={{
+            <View style={{ paddingVertical: 16 , width : 300}}>
+            <View className='mx-3' style={{
                 backgroundColor: "#fff",
                 borderRadius: 22,
                 overflow: "hidden",
                 elevation: 6
-            }}>
+            }}
+            >
                 <Image
                 source={{ uri: item.image }}
                 style={{ width: "100%", height: 220 }}
@@ -103,13 +112,6 @@ const Featured = () => {
             </View>
         )}
         />
-    <Text>ffffs</Text>
-    <Text>ffffs</Text>
-    <Text>ffffs</Text>
-    <Text>ffffs</Text>
-    <Text>ffffs</Text>
-    <Text>ffffs</Text>
-    <Text>ffffs</Text>
     </View>
   )
 }

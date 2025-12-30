@@ -1,4 +1,4 @@
-import { FontAwesome6, MaterialCommunityIcons, Octicons } from '@expo/vector-icons';
+import { Entypo, FontAwesome6, MaterialCommunityIcons, Octicons } from '@expo/vector-icons';
 import { Link, usePathname } from 'expo-router';
 import React from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -47,7 +47,7 @@ const insets = useSafeAreaInsets();
             <View className="bg-[#0F3D5E] p-3 rounded-full">
               <Link href="/Login" asChild>
                 <Pressable>
-                  <Octicons name="plus" size={25} color="white" />
+                  <Entypo name="compass" size={25} color="white" />
                 </Pressable>
               </Link>
             </View>
