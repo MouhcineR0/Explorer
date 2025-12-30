@@ -5,13 +5,13 @@ const Slider = () => {
   
   const { width } = useWindowDimensions();
   const cardWidth = width * 0.9;
-  const [activeIndex, setActiveIndex] = useState(500); // Start in middle for infinite scroll
+  const [activeIndex, setActiveIndex] = useState(0);
   const flatListRef = useRef<FlatList>(null);
 
   useEffect(() => {
     const interval = setInterval(() => {
       setActiveIndex((prevIndex) => {
-        const nextIndex = prevIndex + 1;
+        const nextIndex = (prevIndex + 1) % slides.length;
         flatListRef.current?.scrollToIndex({
           index: nextIndex,
           animated: true,
@@ -46,22 +46,16 @@ const Slider = () => {
   },
 ];
 
-  // infinite scroll by repeating slides
-  const infiniteSlides = Array.from({ length: 1000 }, (_, i) => ({
-    ...slides[i % slides.length],
-    uniqueId: i,
-  }));
-
   return (
         <FlatList
           ref={flatListRef}
-          data={infiniteSlides}
+          data={slides}
           horizontal
           pagingEnabled
           showsHorizontalScrollIndicator={false}
           snapToInterval={width}
           decelerationRate="fast"
-          initialScrollIndex={500}
+          initialScrollIndex={0}
           getItemLayout={(data, index) => ({
             length: width,
             offset: width * index,
@@ -69,9 +63,9 @@ const Slider = () => {
           })}
           onMomentumScrollEnd={(event) => {
             const index = Math.round(event.nativeEvent.contentOffset.x / width);
-            setActiveIndex(index);
+            setActiveIndex(index % slides.length);
           }}
-          keyExtractor={(item) => item.uniqueId.toString()}
+          keyExtractor={(item) => item.id.toString()}
           renderItem={({ item }) => (
             <View
               style={{

@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native'
 
 const Login = () => {
   return (
-    <View>
+    <View className='z-[-1]'>
       <Text>Login</Text>
     </View>
   )

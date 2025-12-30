@@ -20,6 +20,7 @@ const insets = useSafeAreaInsets();
   return (
 
       <View
+        pointerEvents='box-none'
         style={{
           position: 'absolute',
           bottom: insets.bottom + 10,
@@ -29,24 +30,24 @@ const insets = useSafeAreaInsets();
           zIndex: 50,
         }}
       >
-        <View className={`${width > 500 ? "w-[450px]" : "w-[90%]"} rounded-full bg-white/95 flex-row justify-between items-center px-8 py-2`}>
+        <View pointerEvents="box-none" className={`${width > 500 ? "w-[450px]" : "w-[90%]"} rounded-full bg-white/95 flex-row justify-between items-center px-8 py-2`}>
 
-          <Link href="/" asChild>
-            <Pressable>
+          <Link href="/" asChild onPress={()=>console.log("hh")}>
+            <Pressable hitSlop={10}>
               <Octicons name="home-fill" size={22} color={ColorLink("/")} />
             </Pressable>
           </Link>
 
           <Link href="/Love" asChild>
-            <Pressable>
+            <Pressable hitSlop={10}>
               <Octicons name="heart-fill" size={22} color={ColorLink("/Love")} />
             </Pressable>
           </Link>
 
-          <View className="relative bottom-6 rounded-full bg-white shadow-md p-1">
+          <View  pointerEvents="box-none" className="relative bottom-6 rounded-full bg-white shadow-md p-1">
             <View className="bg-[#0F3D5E] p-3 rounded-full">
               <Link href="/Login" asChild>
-                <Pressable>
+                <Pressable hitSlop={10}>
                   <Entypo name="compass" size={25} color="white" />
                 </Pressable>
               </Link>
@@ -54,13 +55,13 @@ const insets = useSafeAreaInsets();
           </View>
 
           <Link href="/Orders" asChild>
-            <Pressable>
+            <Pressable hitSlop={10}>
               <MaterialCommunityIcons name="airplane-takeoff" size={22} color={ColorLink("/Orders")} />
             </Pressable>
           </Link>
 
           <Link href="/User" asChild>
-            <Pressable>
+            <Pressable hitSlop={10}>
               <FontAwesome6 name="user" size={22} color={ColorLink("/User")} />
             </Pressable>
           </Link>

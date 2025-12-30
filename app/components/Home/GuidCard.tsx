@@ -1,11 +1,18 @@
 import { Entypo } from '@expo/vector-icons'
+import { LinearGradient } from 'expo-linear-gradient'
 import React from 'react'
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native'
 
 const GuidCard = () => {
-  return (
-    <>
-        <View className='flex flex-col px-6 mt-6 bg-[#181B3A] p-6 rounded-3xl mx-5 overflow-hidden'>
+    return (
+        <>
+        <View className='mt-6 mx-5'>
+            <LinearGradient
+                colors={['#0F172A', '#111827', '#7C2D12']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0.6 }}
+                style={styles.card}
+            >
         {/* header */}
         <View className='flex-row justify-between items-center'>
             <View className='flex flex-row items-center gap-2'>
@@ -46,8 +53,8 @@ const GuidCard = () => {
             Connect with passionate locals for tours you won't find in books.
         </Text>
 
-        {/* CTA + image */}
-        <View className='mt-6 flex-row items-end justify-between'>
+    {/* CTA + image */}
+    <View className='mt-4 flex-row items-end justify-between'>
             <Pressable>
             <View className='flex-row items-center bg-white rounded-full px-5 py-3 shadow-lg shadow-black/30'>
                 <Text
@@ -88,11 +95,19 @@ const GuidCard = () => {
             </View>
             </View>
         </View>
-        </View>
+        </LinearGradient>
+    </View>
     </>
   )
 }
 
 export default GuidCard
 
-const styles = StyleSheet.create({})
+const styles = StyleSheet.create({
+    card: {
+        borderRadius: 24,
+        paddingHorizontal: 24,
+        paddingVertical: 24,
+        overflow: 'hidden',
+    },
+})

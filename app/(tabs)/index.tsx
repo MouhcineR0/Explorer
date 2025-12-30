@@ -1,7 +1,7 @@
-import { Ionicons, MaterialIcons } from "@expo/vector-icons";
-import { Link, usePathname } from "expo-router";
+import { Feather, Ionicons, MaterialIcons } from "@expo/vector-icons";
+import { usePathname } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { FlatList, ImageBackground, Pressable, ScrollView, StatusBar, Text, useWindowDimensions, View } from "react-native";
+import { FlatList, ImageBackground, Modal, Pressable, ScrollView, StatusBar, Text, TextInput, useWindowDimensions, View } from "react-native";
 import Featured from "../components/Home/Featured";
 import GuidCard from "../components/Home/GuidCard";
 import Services from "../components/Home/Services";
@@ -22,6 +22,7 @@ export default function Index() {
   const cardWidth = width * 0.9;
   const [activeIndex, setActiveIndex] = useState(500); // Start in middle for infinite scroll
   const flatListRef = useRef<FlatList>(null);
+  const [loginVisible, setLoginVisible] = useState(false);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -82,45 +83,34 @@ export default function Index() {
         style={{ flex: 1 , backgroundColor: "transparent"}}
         contentContainerStyle={{ paddingBottom: 24 }}
         showsVerticalScrollIndicator={false}
+        className="mb-12" // bottom navbar hides features
       >
         <View className="mt-3 px-4">
         <View className="flex-row items-center justify-between rounded-3xl bg-white/95 px-5 py-4 shadow-lg">
           {/* logo + title */}
           <View className="flex-row items-center">
-            <View className="w-11 h-11 rounded-full bg-[#F97316] items-center justify-center mr-3 shadow-md">
-              <MaterialIcons name="flight-takeoff" size={22} color="white" />
-            </View>
-            <View>
-              <Text
-                style={{
-                  fontFamily: "PoppinsBold",
-                  fontSize: 18,
-                  color: "#111827",
-                }}
-              >
-                MaTrip
-              </Text>
+            <View className="w-11 h-11 rounded-full bg-orange-100 items-center justify-center mr-3 shadow-md">
+              <MaterialIcons name="flight-takeoff" size={22} color="#D97706" />
             </View>
           </View>
 
-          {/* login pill button  (it will be modified in case user is loged in)*/}
-          <Link href="/Login" asChild>
-          <Pressable>
-              <View className="flex-row items-center rounded-full bg-[#020617] px-4 py-2 shadow-md">
-                <Text
-                  style={{
-                    fontFamily: "PoppinsMed",
-                    color: "white",
-                    fontSize: 14,
-                    marginRight: 6,
-                  }}
-                >
-                  Log in
-                </Text>
-                <MaterialIcons name="arrow-forward" size={16} color="white" />
+          {/* language + user icons */}
+          <View className="flex-row gap-3">
+            {/* language icon (still navigates to Login screen if needed) */}
+              <Pressable>
+                <View className="w-11 h-11 rounded-full bg-white border border-slate-200 shadow-sm items-center justify-center">
+                  <MaterialIcons name="language" size={20} color={"#64748B"} />
+                </View>
+              </Pressable>
+
+            {/* profile icon opens login modal */}
+            <Pressable onPress={() => setLoginVisible(true)}>
+              <View className="w-11 h-11 rounded-full bg-white border border-slate-200 shadow-sm items-center justify-center relative">
+                <Feather name="user" size={20} color={"#64748B"} />
+                <View className="w-3.5 h-3.5 rounded-full bg-orange-400 border-2 border-white absolute -top-0.5 -right-0.5" />
               </View>
-          </Pressable>
-          </Link>
+            </Pressable>
+          </View>
           </View>
         </View>
 
@@ -152,6 +142,102 @@ export default function Index() {
           <Featured />
       </ScrollView>
       </ImageBackground>
+
+      {/* Login modal */}
+      <Modal
+        visible={loginVisible}
+        animationType="slide"
+        transparent
+        onRequestClose={() => setLoginVisible(false)}
+      >
+        <View
+          style={{
+            flex: 1,
+            backgroundColor: "rgba(0,0,0,0.4)",
+            justifyContent: "flex-end",
+          }}
+        >
+          <View
+            style={{
+              backgroundColor: "white",
+              paddingHorizontal: 24,
+              paddingTop: 16,
+              paddingBottom: 32,
+              borderTopLeftRadius: 28,
+              borderTopRightRadius: 28,
+            }}
+          >
+            {/* drag handle */}
+            <View className="items-center mb-4">
+              <View className="w-12 h-1.5 rounded-full bg-gray-300" />
+            </View>
+
+            <View className="flex-row justify-between items-center mb-4">
+              <Text
+                style={{ fontFamily: "PoppinsBold", fontSize: 20, color: "#111827" }}
+              >
+                Log in
+              </Text>
+              <Pressable onPress={() => setLoginVisible(false)}>
+                <Text style={{ fontSize: 16, color: "#6B7280" }}>Close</Text>
+              </Pressable>
+            </View>
+
+            <View className="mt-2">
+              <Text style={{ fontFamily: "PoppinsMed", fontSize: 14, color: "#4B5563" }}>
+                Email
+              </Text>
+              <TextInput
+                placeholder="you@example.com"
+                keyboardType="email-address"
+                autoCapitalize="none"
+                style={{
+                  marginTop: 6,
+                  borderRadius: 14,
+                  borderWidth: 1,
+                  borderColor: "#E5E7EB",
+                  paddingHorizontal: 14,
+                  paddingVertical: 10,
+                  fontSize: 14,
+                }}
+              />
+            </View>
+
+            <View className="mt-4">
+              <Text style={{ fontFamily: "PoppinsMed", fontSize: 14, color: "#4B5563" }}>
+                Password
+              </Text>
+              <TextInput
+                placeholder="••••••••"
+                secureTextEntry
+                style={{
+                  marginTop: 6,
+                  borderRadius: 14,
+                  borderWidth: 1,
+                  borderColor: "#E5E7EB",
+                  paddingHorizontal: 14,
+                  paddingVertical: 10,
+                  fontSize: 14,
+                }}
+              />
+            </View>
+
+            <Pressable onPress={() => {}} className="mt-6">
+              <View className="bg-[#0F3D5E] rounded-full items-center py-3">
+                <Text
+                  style={{
+                    fontFamily: "PoppinsMed",
+                    color: "white",
+                    fontSize: 15,
+                  }}
+                >
+                  Continue
+                </Text>
+              </View>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
     </>
   );
 }

@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native'
 
 const Love = () => {
   return (
-    <View>
+    <View className='z-[-1]'>
       <Text>Love Page</Text>
     </View>
   )
