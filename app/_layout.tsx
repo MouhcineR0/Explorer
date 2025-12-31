@@ -41,7 +41,7 @@ export default function RootLayout() {
     return null;
 
   return (
-      <SafeAreaView style={{ flex: 1 }}>
+      <SafeAreaView style={{ flex: 1, paddingBottom: 45 }}>
         <Navbar />
         {/* <Stack>
           <Stack.Screen
