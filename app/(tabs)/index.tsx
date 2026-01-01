@@ -1,12 +1,11 @@
-import { Feather, Ionicons, MaterialIcons } from "@expo/vector-icons";
+import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { usePathname } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { FlatList, ImageBackground, Pressable, ScrollView, StatusBar, Text, useWindowDimensions, View } from "react-native";
+import { FlatList, ImageBackground, ScrollView, StatusBar, Text, useWindowDimensions, View } from "react-native";
 import Featured from "../components/Home/Featured";
 import GuidCard from "../components/Home/GuidCard";
 import Services from "../components/Home/Services";
 import Slider from "../components/Home/Slider";
-import Login from "../modals/Login";
 
 // import './global.css';
 
@@ -23,7 +22,6 @@ export default function Index() {
   const cardWidth = width * 0.9;
   const [activeIndex, setActiveIndex] = useState(500);
   const flatListRef = useRef<FlatList>(null);
-  const [loginVisible, setLoginVisible] = useState(false);
 
 
   useEffect(() => {
@@ -87,35 +85,6 @@ export default function Index() {
         showsVerticalScrollIndicator={false}
         className="" // bottom navbar hides features
       >
-        <View className="mt-3 px-4">
-        <View className="flex-row items-center justify-between rounded-3xl bg-white/95 px-5 py-4 shadow-lg">
-          {/* logo + title */}
-          <View className="flex-row items-center">
-            <View className="w-11 h-11 rounded-full bg-orange-100 items-center justify-center mr-3 shadow-md">
-              <MaterialIcons name="flight-takeoff" size={22} color="#D97706" />
-            </View>
-          </View>
-
-          {/* language + user icons */}
-          <View className="flex-row gap-3">
-            {/* language icon (still navigates to Login screen if needed) */}
-              <Pressable>
-                <View className="w-11 h-11 rounded-full bg-white border border-slate-200 shadow-sm items-center justify-center">
-                  <MaterialIcons name="language" size={20} color={"#64748B"} />
-                </View>
-              </Pressable>
-
-            {/* profile icon opens login modal */}
-            <Pressable onPress={() => setLoginVisible(true)}>
-              <View className="w-11 h-11 rounded-full bg-white border border-slate-200 shadow-sm items-center justify-center relative">
-                <Feather name="user" size={20} color={"#64748B"} />
-                <View className="w-3.5 h-3.5 rounded-full bg-orange-400 border-2 border-white absolute -top-0.5 -right-0.5" />
-              </View>
-            </Pressable>
-          </View>
-          </View>
-        </View>
-
         {/* hero slider */}
         <View className="justify-center items-center z-[1] mt-5">
           {/* Slider component */}
@@ -144,12 +113,6 @@ export default function Index() {
           <Featured />
       </ScrollView>
       </ImageBackground>
-
-      {/* Login model */}
-      <Login loginVisible={loginVisible} setLoginVisible={setLoginVisible}/>
-
-      {/* Login modal */}
-      
     </>
   );
 }

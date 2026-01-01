@@ -1,8 +1,9 @@
-import React, { useEffect, useRef } from 'react';
-import { Animated, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { MaterialIcons } from '@expo/vector-icons';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 const Login = ({loginVisible, setLoginVisible}) => {
-//   const [loginVisible, setLoginVisible] = useState(false);
+  const [isSignup, setIsSignup] = useState(false);
   const slideAnim = useRef(new Animated.Value(500)).current; // Start off screen
 
       useEffect(() => {
@@ -43,21 +44,33 @@ const Login = ({loginVisible, setLoginVisible}) => {
         />
         
         {/* Login sheet - slides up independently with animation */}
-        <Animated.View
-          style={{
-            position: "absolute",
-            bottom: 0,
-            left: 0,
-            right: 0,
-            backgroundColor: "white",
-            paddingHorizontal: 24,
-            paddingTop: 16,
-            paddingBottom: 32,
-            borderTopLeftRadius: 28,
-            borderTopRightRadius: 28,
-            transform: [{ translateY: slideAnim }],
-          }}
+        <KeyboardAvoidingView
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          style={{ flex: 1 }}
         >
+          <Animated.View
+            style={{
+              position: "absolute",
+              bottom: 0,
+              left: 0,
+              right: 0,
+              backgroundColor: "white",
+              borderTopLeftRadius: 28,
+              borderTopRightRadius: 28,
+              transform: [{ translateY: slideAnim }],
+              height: isSignup ? "95%" : "auto",
+              maxHeight: isSignup ? "95%" : "90%",
+            }}
+          >
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={{
+                paddingHorizontal: 24,
+                paddingTop: 16,
+                paddingBottom: 32,
+              }}
+            >
 
             {/* drag handle */}
             <View className="items-center mb-4">
@@ -68,12 +81,54 @@ const Login = ({loginVisible, setLoginVisible}) => {
               <Text
                 style={{ fontFamily: "PoppinsBold", fontSize: 20, color: "#111827" }}
               >
-                Log in
+                {isSignup ? "Sign up" : "Log in"}
               </Text>
               <Pressable onPress={() => setLoginVisible(false)}>
                 <Text style={{ fontSize: 16, color: "#6B7280" }}>Close</Text>
               </Pressable>
             </View>
+
+            {/* First Name and Last Name - Only for Signup */}
+            {isSignup && (
+              <View className="flex-row gap-3 mt-2">
+                <View className="flex-1">
+                  <Text style={{ fontFamily: "PoppinsMed", fontSize: 14, color: "#4B5563" }}>
+                    First Name
+                  </Text>
+                  <TextInput
+                    placeholder="John"
+                    autoCapitalize="words"
+                    style={{
+                      marginTop: 6,
+                      borderRadius: 14,
+                      borderWidth: 1,
+                      borderColor: "#E5E7EB",
+                      paddingHorizontal: 14,
+                      paddingVertical: 10,
+                      fontSize: 14,
+                    }}
+                  />
+                </View>
+                <View className="flex-1">
+                  <Text style={{ fontFamily: "PoppinsMed", fontSize: 14, color: "#4B5563" }}>
+                    Last Name
+                  </Text>
+                  <TextInput
+                    placeholder="Doe"
+                    autoCapitalize="words"
+                    style={{
+                      marginTop: 6,
+                      borderRadius: 14,
+                      borderWidth: 1,
+                      borderColor: "#E5E7EB",
+                      paddingHorizontal: 14,
+                      paddingVertical: 10,
+                      fontSize: 14,
+                    }}
+                  />
+                </View>
+              </View>
+            )}
 
             <View className="mt-2">
               <Text style={{ fontFamily: "PoppinsMed", fontSize: 14, color: "#4B5563" }}>
@@ -114,6 +169,28 @@ const Login = ({loginVisible, setLoginVisible}) => {
               />
             </View>
 
+            {/* Confirm Password - Only for Signup */}
+            {isSignup && (
+              <View className="mt-4">
+                <Text style={{ fontFamily: "PoppinsMed", fontSize: 14, color: "#4B5563" }}>
+                  Confirm Password
+                </Text>
+                <TextInput
+                  placeholder="••••••••"
+                  secureTextEntry
+                  style={{
+                    marginTop: 6,
+                    borderRadius: 14,
+                    borderWidth: 1,
+                    borderColor: "#E5E7EB",
+                    paddingHorizontal: 14,
+                    paddingVertical: 10,
+                    fontSize: 14,
+                  }}
+                />
+              </View>
+            )}
+
             <Pressable onPress={() => {}} className="mt-6">
               <View className="bg-[#0F3D5E] rounded-full items-center py-3">
                 <Text
@@ -123,11 +200,49 @@ const Login = ({loginVisible, setLoginVisible}) => {
                     fontSize: 15,
                   }}
                 >
-                  Continue
+                  {isSignup ? "Create Account" : "Continue"}
                 </Text>
               </View>
             </Pressable>
-          </Animated.View>
+
+            {/* Divider */}
+            <View className="flex-row items-center mt-6">
+              <View className="flex-1 h-px bg-gray-300" />
+              <Text className="mx-4 text-gray-400" style={{ fontSize: 13 }}>or</Text>
+              <View className="flex-1 h-px bg-gray-300" />
+            </View>
+
+            {/* Google Sign In */}
+            <Pressable onPress={() => {}} className="mt-4">
+              <View className="rounded-full items-center py-3 flex-row justify-center border border-gray-300">
+                <MaterialIcons name="login" size={20} color="#4285F4" />
+                <Text
+                  style={{
+                    fontFamily: "PoppinsMed",
+                    color: "#4B5563",
+                    fontSize: 15,
+                    marginLeft: 8,
+                  }}
+                >
+                  Continue with Google
+                </Text>
+              </View>
+            </Pressable>
+
+            {/* Toggle between Login and Signup */}
+            <View className="flex-row justify-center mt-4">
+              <Text style={{ fontSize: 14, color: "#6B7280" }}>
+                {isSignup ? "Already have an account? " : "Don't have an account? "}
+              </Text>
+              <Pressable onPress={() => setIsSignup(!isSignup)}>
+                <Text style={{ fontSize: 14, color: "#0F3D5E", fontFamily: "PoppinsMed" }}>
+                  {isSignup ? "Log in" : "Sign up"}
+                </Text>
+              </Pressable>
+            </View>
+          </ScrollView>
+        </Animated.View>
+        </KeyboardAvoidingView>
       </Modal>
   )
 }

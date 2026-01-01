@@ -13,6 +13,7 @@ import {
 import { useEffect } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Navbar from './(tabs)/Navbar';
+import Header from './components/Header';
 SplashScreen.preventAutoHideAsync();
 
 
@@ -42,6 +43,7 @@ export default function RootLayout() {
 
   return (
       <SafeAreaView style={{ flex: 1, paddingBottom: 45 }}>
+        <Header />
         <Navbar />
         {/* <Stack>
           <Stack.Screen

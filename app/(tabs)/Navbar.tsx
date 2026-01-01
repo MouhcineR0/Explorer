@@ -46,7 +46,7 @@ const insets = useSafeAreaInsets();
 
           <View  pointerEvents="box-none" className="relative bottom-6 rounded-full bg-white shadow-md p-1">
             <View className="bg-[#0F3D5E] p-3 rounded-full">
-              <Link href="/Login" asChild>
+              <Link href="/Guides" asChild>
                 <Pressable hitSlop={10}>
                   <Entypo name="compass" size={25} color="white" />
                 </Pressable>

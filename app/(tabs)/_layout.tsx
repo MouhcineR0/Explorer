@@ -29,6 +29,13 @@ const _layout = () => {
                 headerShown: false
             }}
         />
+        <Tabs.Screen 
+            name="Guides"
+            options={{
+                title: "Guides",
+                headerShown: false
+            }}
+        />
     </Tabs>
   )
 }
