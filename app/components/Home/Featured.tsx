@@ -1,6 +1,7 @@
 import { FontAwesome6, MaterialIcons } from '@expo/vector-icons';
 import { Link } from 'expo-router';
 import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeInRight } from 'react-native-reanimated';
 
 const Featured = () => {
 
@@ -71,8 +72,11 @@ const Featured = () => {
         horizontal
         pagingEnabled
         showsHorizontalScrollIndicator={false}
-        renderItem={({ item }) => (
-            <View style={{ paddingVertical: 16 , width : 300}}>
+        renderItem={({ item, index }) => (
+            <Animated.View 
+              entering={FadeInRight.duration(600).delay(100 * index)}
+              style={{ paddingVertical: 16 , width : 300}}
+            >
             <View className='mx-3' style={{
                 backgroundColor: "#fff",
                 borderRadius: 22,
@@ -109,7 +113,7 @@ const Featured = () => {
                     </View>
                 </View>
             </View>
-            </View>
+            </Animated.View>
         )}
         />
     </View>

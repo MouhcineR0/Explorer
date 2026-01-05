@@ -1,9 +1,67 @@
 import { Entypo } from '@expo/vector-icons'
 import { LinearGradient } from 'expo-linear-gradient'
-import React from 'react'
+import React, { useEffect } from 'react'
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native'
+import Animated, {
+    Easing,
+    useAnimatedStyle,
+    useSharedValue,
+    withRepeat,
+    withSequence,
+    withSpring,
+    withTiming
+} from 'react-native-reanimated'
 
 const GuidCard = () => {
+    const pulseAnimation = useSharedValue(1);
+    const badgeRotate = useSharedValue(0);
+    const imageRotate = useSharedValue(-8);
+
+    useEffect(() => {
+        // Pulse animation for live indicator
+        pulseAnimation.value = withRepeat(
+            withSequence(
+                withTiming(1.3, { duration: 1000, easing: Easing.inOut(Easing.ease) }),
+                withTiming(1, { duration: 1000, easing: Easing.inOut(Easing.ease) })
+            ),
+            -1,
+            false
+        );
+
+        // Badge rotation animation
+        badgeRotate.value = withRepeat(
+            withSequence(
+                withTiming(-5, { duration: 1500, easing: Easing.inOut(Easing.ease) }),
+                withTiming(5, { duration: 1500, easing: Easing.inOut(Easing.ease) }),
+                withTiming(0, { duration: 1500, easing: Easing.inOut(Easing.ease) })
+            ),
+            -1,
+            false
+        );
+
+        // Subtle image rotation
+        imageRotate.value = withRepeat(
+            withSequence(
+                withSpring(-12, { damping: 5 }),
+                withSpring(-8, { damping: 5 })
+            ),
+            -1,
+            true
+        );
+    }, []);
+
+    const pulseStyle = useAnimatedStyle(() => ({
+        transform: [{ scale: pulseAnimation.value }],
+    }));
+
+    const badgeStyle = useAnimatedStyle(() => ({
+        transform: [{ rotate: `${badgeRotate.value}deg` }],
+    }));
+
+    const imageStyle = useAnimatedStyle(() => ({
+        transform: [{ rotate: `${imageRotate.value}deg` }],
+    }));
+
     return (
         <>
         <View className='mt-6 mx-5'>
@@ -16,7 +74,10 @@ const GuidCard = () => {
         {/* header */}
         <View className='flex-row justify-between items-center'>
             <View className='flex flex-row items-center gap-2'>
-            <View className='w-2 h-2 bg-yellow-300 rounded-full relative top-[1px]' />
+            <Animated.View 
+                style={[pulseStyle]}
+                className='w-2 h-2 bg-yellow-300 rounded-full relative top-[1px]' 
+            />
             <Text
                 className='text-gray-100 tracking-[3px] text-xs'
                 style={{ fontFamily: 'PoppinsMed' }}
@@ -73,26 +134,29 @@ const GuidCard = () => {
             <View className='absolute -bottom-6 -left-6 w-32 h-32 rounded-full border border-white/5' />
 
             {/* badge */}
-            <View className='absolute -top-4 right-0 bg-[#F97316] px-3 py-1 rounded-full z-10 shadow-md shadow-black/40'>
+            <Animated.View 
+                style={[badgeStyle]}
+                className='absolute -top-4 right-0 bg-[#F97316] px-3 py-1 rounded-full z-10 shadow-md shadow-black/40'
+            >
                 <Text
                 className='text-white text-xs'
                 style={{ fontFamily: 'PoppinsMed' }}
                 >
                 Top Rated
                 </Text>
-            </View>
+            </Animated.View>
 
             {/* guide card */}
-            <View
+            <Animated.View
+                style={[imageStyle]}
                 className='w-28 h-28 bg-[#22C55E] rounded-3xl items-center justify-center shadow-lg shadow-black/40'
-                style={{ transform: [{ rotate: '-8deg' }] }}
             >
                 <Image
                 source={require('../../../assets/images/guide.png')}
                 resizeMode='contain'
                 className='w-20 h-20'
                 />
-            </View>
+            </Animated.View>
             </View>
         </View>
         </LinearGradient>

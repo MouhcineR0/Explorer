@@ -1,8 +1,3 @@
-import { useFonts } from 'expo-font';
-import { Slot, SplashScreen } from "expo-router";
-
-import './global.css';
-
 import {
   FontAwesome,
   FontAwesome6,
@@ -10,14 +5,25 @@ import {
   MaterialIcons,
   Octicons,
 } from "@expo/vector-icons";
-import { useEffect } from 'react';
+import { useFonts } from 'expo-font';
+import { Slot, SplashScreen } from "expo-router";
+import { useEffect, useState } from 'react';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Provider } from "react-redux";
 import Navbar from './(tabs)/Navbar';
 import Header from './components/Header';
+import LoadingScreen from './components/LoadingScreen';
+
+import './global.css';
+import { store } from "./store";
+
+
 SplashScreen.preventAutoHideAsync();
 
 
 export default function RootLayout() {
+  const [isAppReady, setIsAppReady] = useState(false);
 
    const [fontsLoaded] = useFonts({
     ...FontAwesome.font,
@@ -35,23 +41,26 @@ export default function RootLayout() {
   useEffect(()=>{
     if (fontsLoaded) {
       SplashScreen.hideAsync();
+      // Small delay to ensure everything is rendered
+      setTimeout(() => {
+        setIsAppReady(true);
+      }, 500);
     }
   }, [fontsLoaded]);
 
-  if (!fontsLoaded)
-    return null;
+  if (!fontsLoaded || !isAppReady) {
+    return <LoadingScreen />;
+  }
 
   return (
-      <SafeAreaView style={{ flex: 1, paddingBottom: 45 }}>
-        <Header />
-        <Navbar />
-        {/* <Stack>
-          <Stack.Screen
-            options={{headerShown : false}}
-            name="(tabs)"
-            />
-        </Stack> */}
-        <Slot />
-      </SafeAreaView>
+    <Provider store={store}>
+      <Animated.View style={{ flex: 1 }} entering={FadeIn.duration(600)}>
+        <SafeAreaView style={{ flex: 1, paddingBottom: 45 }}>
+          <Header />
+          <Navbar />
+          <Slot />
+        </SafeAreaView>
+      </Animated.View>
+    </Provider>
   );
 }

@@ -1,6 +1,7 @@
 import { Ionicons, MaterialIcons } from '@expo/vector-icons'
 import { useState } from 'react'
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import Animated, { FadeIn } from 'react-native-reanimated'
 
 const Guides = () => {
   const [selectedInterest, setSelectedInterest] = useState('All')
@@ -76,23 +77,23 @@ const Guides = () => {
       <View className="mt-6 px-5">
         <Text style={styles.sectionTitle}>Interests</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mt-3">
-          {interests.map((interest) => (
+          {interests.map((interest, index) => (
             <Pressable
               key={interest}
-              onPress={() => setSelectedInterest(interest)}
-              className={`mr-3 px-5 py-2.5 rounded-full ${
-                selectedInterest === interest ? 'bg-orange-500' : 'bg-gray-100'
-              }`}
-            >
-              <Text
-                className={`${
-                  selectedInterest === interest ? 'text-white' : 'text-gray-700'
+                onPress={() => setSelectedInterest(interest)}
+                className={`mr-3 px-5 py-2.5 rounded-full ${
+                  selectedInterest === interest ? 'bg-orange-500' : 'bg-gray-100'
                 }`}
-                style={{ fontFamily: 'PoppinsMed', fontSize: 13 }}
               >
-                {interest}
-              </Text>
-            </Pressable>
+                <Text
+                  className={`${
+                    selectedInterest === interest ? 'text-white' : 'text-gray-700'
+                  }`}
+                  style={{ fontFamily: 'PoppinsMed', fontSize: 13 }}
+                >
+                  {interest}
+                </Text>
+              </Pressable>
           ))}
         </ScrollView>
       </View>
@@ -253,58 +254,62 @@ const Guides = () => {
           </Text>
         </View>
 
-        {guides.map((guide) => (
-          <Pressable
+        {guides.map((guide, index) => (
+          <Animated.View
             key={guide.id}
-            className="flex-row bg-white rounded-2xl p-4 mb-4 shadow-sm border border-gray-100"
+            entering={FadeIn.duration(400).delay(index * 80)}
           >
-            {/* Guide Avatar */}
-            <View className="relative">
-              <Image
-                source={guide.avatar}
-                className="w-16 h-16 rounded-2xl"
-                resizeMode="cover"
-              />
-              {guide.isOnline && (
-                <View className="absolute -bottom-1 -right-1 w-5 h-5 bg-green-500 rounded-full border-2 border-white" />
-              )}
-            </View>
-
-            {/* Guide Info */}
-            <View className="flex-1 ml-4">
-              <View className="flex-row items-center justify-between">
-                <Text style={{ fontFamily: 'PoppinsBold', fontSize: 16, color: '#111827' }}>
-                  {guide.name}
-                </Text>
-                <View className="flex-row items-center">
-                  <MaterialIcons name="star" size={16} color="#F59E0B" />
-                  <Text
-                    style={{ fontFamily: 'PoppinsMed', fontSize: 14, color: '#F59E0B', marginLeft: 2 }}
-                  >
-                    {guide.rating}
-                  </Text>
-                </View>
+            <Pressable
+              className="flex-row bg-white rounded-2xl p-4 mb-4 shadow-sm border border-gray-100"
+            >
+              {/* Guide Avatar */}
+              <View className="relative">
+                <Image
+                  source={guide.avatar}
+                  className="w-16 h-16 rounded-2xl"
+                  resizeMode="cover"
+                />
+                {guide.isOnline && (
+                  <View className="absolute -bottom-1 -right-1 w-5 h-5 bg-green-500 rounded-full border-2 border-white" />
+                )}
               </View>
 
-              <Text className="text-gray-500 mt-1" style={{ fontSize: 13 }}>
-                {guide.location}
-              </Text>
-
-              {/* Tags */}
-              <View className="flex-row flex-wrap mt-2">
-                {guide.tags.map((tag, index) => (
-                  <View
-                    key={index}
-                    className="bg-gray-100 px-3 py-1 rounded-full mr-2 mb-1"
-                  >
-                    <Text className="text-gray-600" style={{ fontSize: 11 }}>
-                      {tag}
+              {/* Guide Info */}
+              <View className="flex-1 ml-4">
+                <View className="flex-row items-center justify-between">
+                  <Text style={{ fontFamily: 'PoppinsBold', fontSize: 16, color: '#111827' }}>
+                    {guide.name}
+                  </Text>
+                  <View className="flex-row items-center">
+                    <MaterialIcons name="star" size={16} color="#F59E0B" />
+                    <Text
+                      style={{ fontFamily: 'PoppinsMed', fontSize: 14, color: '#F59E0B', marginLeft: 2 }}
+                    >
+                      {guide.rating}
                     </Text>
                   </View>
-                ))}
+                </View>
+
+                <Text className="text-gray-500 mt-1" style={{ fontSize: 13 }}>
+                  {guide.location}
+                </Text>
+
+                {/* Tags */}
+                <View className="flex-row flex-wrap mt-2">
+                  {guide.tags.map((tag, index) => (
+                    <View
+                      key={index}
+                      className="bg-gray-100 px-3 py-1 rounded-full mr-2 mb-1"
+                    >
+                      <Text className="text-gray-600" style={{ fontSize: 11 }}>
+                        {tag}
+                      </Text>
+                    </View>
+                  ))}
+                </View>
               </View>
-            </View>
-          </Pressable>
+            </Pressable>
+          </Animated.View>
         ))}
       </View>
 

@@ -2,6 +2,7 @@ import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 import { usePathname } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { FlatList, ImageBackground, ScrollView, StatusBar, Text, useWindowDimensions, View } from "react-native";
+import Animated, { FadeInDown, FadeInUp } from "react-native-reanimated";
 import Featured from "../components/Home/Featured";
 import GuidCard from "../components/Home/GuidCard";
 import Services from "../components/Home/Services";
@@ -86,7 +87,10 @@ export default function Index() {
         className="" // bottom navbar hides features
       >
         {/* hero slider */}
-        <View className="justify-center items-center z-[1] mt-5">
+        <Animated.View 
+          entering={FadeInDown.duration(800).delay(200)}
+          className="justify-center items-center z-[1] mt-5"
+        >
           {/* Slider component */}
           <Slider />
           
@@ -102,15 +106,22 @@ export default function Index() {
               <Ionicons name="filter" size={27} color={"white"} className=""/>
             </View>
           </View>
-        </View>
+        </Animated.View>
         
 
           {/* services section */}
-          <Services />
+          <Animated.View entering={FadeInUp.duration(800).delay(400)}>
+            <Services />
+          </Animated.View>
 
           {/* Featured Experience */}
-          <GuidCard />
-          <Featured />
+          <Animated.View entering={FadeInUp.duration(800).delay(600)}>
+            <GuidCard />
+          </Animated.View>
+          
+          <Animated.View entering={FadeInUp.duration(800).delay(800)}>
+            <Featured />
+          </Animated.View>
       </ScrollView>
       </ImageBackground>
     </>
