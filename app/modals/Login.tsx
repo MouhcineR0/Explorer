@@ -1,9 +1,92 @@
 import { MaterialIcons } from '@expo/vector-icons';
+import axios from 'axios';
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Animated, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useAppDispatch, useAppSelector } from '../store';
+import { clearError, login } from '../store/slices/authSlice';
+
 
 const Login = ({loginVisible, setLoginVisible}) => {
   const [isSignup, setIsSignup] = useState(false);
+  const [LoginForm, setLoginForm] = useState({
+    email : "rachidmouhcine@gmail.com",
+    password : "rachidmouhcine"
+  });
+  const [SignupForm, setSignupForm] = useState({
+    firstName: "",
+    lastName: "",
+    email: "",
+    password: "",
+    confirmPassword: ""
+  });
+
+  const dispatch = useAppDispatch();
+  const { error, errorMessage, loading } = useAppSelector(state => state.auth);
+
+  const handleLogin = async () => {
+    if (!LoginForm.email || !LoginForm.password) {
+      Alert.alert('Error', 'Please fill in all fields');
+      return;
+    }
+
+    const resultAction = await dispatch(login({
+      email: LoginForm.email,
+      password: LoginForm.password
+    }));
+
+    if (login.fulfilled.match(resultAction)) {
+      // Login successful
+      Alert.alert('Success', 'Logged in successfully!');
+      setLoginVisible(false);
+      setLoginForm({ email: '', password: '' });
+    }
+    // Error handling is done via useEffect watching error state
+  };
+
+  // Watch for errors and display them
+  useEffect(() => {
+    if (error && errorMessage) {
+      Alert.alert('Login Error', errorMessage);
+      dispatch(clearError());
+    }
+  }, [error, errorMessage]);
+
+  const handleSignup = async () => {
+    if (!SignupForm.firstName || !SignupForm.lastName || !SignupForm.email || !SignupForm.password || !SignupForm.confirmPassword) {
+      Alert.alert('Error', 'Please fill in all fields');
+      return;
+    }
+
+    if (SignupForm.password !== SignupForm.confirmPassword) {
+      Alert.alert('Error', 'Passwords do not match');
+      return;
+    }
+
+    if (SignupForm.password.length < 6) {
+      Alert.alert('Error', 'Password must be at least 6 characters');
+      return;
+    }
+
+    try {
+      const response = await axios.post('http://192.168.1.12:3000/api/client/signup', {
+        firstname: SignupForm.firstName,
+        lastname: SignupForm.lastName,
+        email: SignupForm.email,
+        password: SignupForm.password
+      });
+
+      if (response.data) {
+        Alert.alert('Success', 'Account created successfully! Please log in.');
+        setIsSignup(false);
+        // Reset signup form and populate login form with email
+        setLoginForm({ email: SignupForm.email, password: '' });
+        setSignupForm({ firstName: '', lastName: '', email: '', password: '', confirmPassword: '' });
+      }
+    } catch (error) {
+      Alert.alert('Error', 'Failed to create account. Please try again.');
+    }
+  }
+
   const slideAnim = useRef(new Animated.Value(500)).current; // Start off screen
 
       useEffect(() => {
@@ -98,6 +181,8 @@ const Login = ({loginVisible, setLoginVisible}) => {
                   <TextInput
                     placeholder="John"
                     autoCapitalize="words"
+                    value={SignupForm.firstName}
+                    onChangeText={(text) => setSignupForm({ ...SignupForm, firstName: text })}
                     style={{
                       marginTop: 6,
                       borderRadius: 14,
@@ -116,6 +201,8 @@ const Login = ({loginVisible, setLoginVisible}) => {
                   <TextInput
                     placeholder="Doe"
                     autoCapitalize="words"
+                    value={SignupForm.lastName}
+                    onChangeText={(text) => setSignupForm({ ...SignupForm, lastName: text })}
                     style={{
                       marginTop: 6,
                       borderRadius: 14,
@@ -138,6 +225,12 @@ const Login = ({loginVisible, setLoginVisible}) => {
                 placeholder="you@example.com"
                 keyboardType="email-address"
                 autoCapitalize="none"
+                value={isSignup ? SignupForm.email : LoginForm.email}
+                onChangeText={(text) => 
+                  isSignup 
+                    ? setSignupForm({ ...SignupForm, email: text })
+                    : setLoginForm({ ...LoginForm, email: text })
+                }
                 style={{
                   marginTop: 6,
                   borderRadius: 14,
@@ -157,6 +250,12 @@ const Login = ({loginVisible, setLoginVisible}) => {
               <TextInput
                 placeholder="••••••••"
                 secureTextEntry
+                value={isSignup ? SignupForm.password : LoginForm.password}
+                onChangeText={(text) => 
+                  isSignup 
+                    ? setSignupForm({ ...SignupForm, password: text })
+                    : setLoginForm({ ...LoginForm, password: text })
+                }
                 style={{
                   marginTop: 6,
                   borderRadius: 14,
@@ -178,6 +277,8 @@ const Login = ({loginVisible, setLoginVisible}) => {
                 <TextInput
                   placeholder="••••••••"
                   secureTextEntry
+                  value={SignupForm.confirmPassword}
+                  onChangeText={(text) => setSignupForm({ ...SignupForm, confirmPassword: text })}
                   style={{
                     marginTop: 6,
                     borderRadius: 14,
@@ -191,7 +292,7 @@ const Login = ({loginVisible, setLoginVisible}) => {
               </View>
             )}
 
-            <Pressable onPress={() => {}} className="mt-6">
+            <Pressable onPress={isSignup ? handleSignup : handleLogin} className="mt-6">
               <View className="bg-[#0F3D5E] rounded-full items-center py-3">
                 <Text
                   style={{
