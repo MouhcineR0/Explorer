@@ -36,6 +36,13 @@ const _layout = () => {
                 headerShown: false
             }}
         />
+        <Tabs.Screen 
+            name="Agencies"
+            options={{
+                title: "Agencies",
+                headerShown: false
+            }}
+        />
     </Tabs>
   )
 }

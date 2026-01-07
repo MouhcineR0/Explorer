@@ -1,5 +1,5 @@
 import { Ionicons, MaterialIcons } from '@expo/vector-icons'
-import { Link } from 'expo-router'
+import { Href, Link } from 'expo-router'
 import React from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import Animated, { ZoomIn } from 'react-native-reanimated'
@@ -8,11 +8,20 @@ const Services = () => {
 
     // ghanmapihom mazal
 
-  const services = [
-    { icon: 'sim-card', color: '#2563EB', bg: 'bg-blue-100', label: 'SIM', type: 'material' },
-    { icon: 'cash', color: '#D97706', bg: 'bg-amber-100', label: 'Cash', type: 'ionicon' },
-    { icon: 'bed', color: '#059669', bg: 'bg-emerald-100', label: 'Stays', type: 'material' },
-    { icon: 'directions-car', color: '#E11D48', bg: 'bg-rose-100', label: 'Ride', type: 'material' },
+  type Service = {
+    icon : string,
+    color : string, 
+    bg : string, 
+    label : string, 
+    type : string, 
+    link : Href, 
+  }
+
+  const services : Service[]= [
+    { icon: 'sim-card', color: '#2563EB', bg: 'bg-blue-100', label: 'SIM', type: 'material', link : "/Agencies" },
+    { icon: 'cash', color: '#D97706', bg: 'bg-amber-100', label: 'Cash', type: 'ionicon', link : "/Agencies" },
+    { icon: 'bed', color: '#059669', bg: 'bg-emerald-100', label: 'Stays', type: 'material', link : "/Agencies" },
+    { icon: 'directions-car', color: '#E11D48', bg: 'bg-rose-100', label: 'Ride', type: 'material', link : "/Agencies" },
   ];
 
   return (
@@ -33,18 +42,20 @@ const Services = () => {
                 entering={ZoomIn.duration(500).delay(100 * index)}
                 className="flex flex-col items-center gap-1"
               >
-                <Pressable>
-                  <View className={`${service.bg} p-5 rounded-full`}>
-                    {service.type === 'material' ? (
-                      <MaterialIcons name={service.icon as any} size={27} color={service.color}/>
-                    ) : (
-                      <Ionicons name={service.icon as any} size={27} color={service.color}/>
-                    )}
-                  </View>
-                  <Text style={{fontFamily : "Inter", textAlign: 'center', marginTop: 4}}>
-                    {service.label}
-                  </Text>
-                </Pressable>
+                <Link href={service.link} asChild>
+                  <Pressable>
+                    <View className={`${service.bg} p-5 rounded-full`}>
+                      {service.type === 'material' ? (
+                        <MaterialIcons name={service.icon as any} size={27} color={service.color}/>
+                      ) : (
+                        <Ionicons name={service.icon as any} size={27} color={service.color}/>
+                      )}
+                    </View>
+                    <Text style={{fontFamily : "Inter", textAlign: 'center', marginTop: 4}}>
+                      {service.label}
+                    </Text>
+                  </Pressable>
+                </Link>
               </Animated.View>
             ))}
           </View>
