@@ -1,9 +1,10 @@
 import { FontAwesome6, MaterialIcons } from '@expo/vector-icons';
-import { Link } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInRight } from 'react-native-reanimated';
 
 const Featured = () => {
+  const router = useRouter();
 
   const FeaturedData = [
     {
@@ -60,11 +61,9 @@ const Featured = () => {
     <View className='flex items-start justify-start flex-col gap-2 mt-6'>
         <View className='flex-row justify-between items-center w-full px-6'>
             <Text className="text-lg" style={{fontFamily : "PoppinsMed"}}>Featured Experiences</Text>
-            <Link href={"/Login"}>
-                <Pressable>
-                    <Text className='text-[#F97316]' style={{fontFamily : "PoppinsMed"}}>View All</Text>
-                </Pressable>
-            </Link>
+            <Pressable onPress={() => router.push('/(tabs)/AllFeatured')}>
+                <Text className='text-[#F97316]' style={{fontFamily : "PoppinsMed"}}>View All</Text>
+            </Pressable>
         </View>
         {/* slider */}
         <FlatList
@@ -77,12 +76,27 @@ const Featured = () => {
               entering={FadeInRight.duration(600).delay(100 * index)}
               style={{ paddingVertical: 16 , width : 300}}
             >
-            <View className='mx-3' style={{
+            <Pressable 
+              onPress={() => router.push({
+                pathname: '/(tabs)/FeaturedDetails',
+                params: {
+                  id: item.id,
+                  title: item.title,
+                  category: item.category,
+                  description: item.description,
+                  price: item.price,
+                  location: item.location,
+                  image: item.image,
+                  color: item.color
+                }
+              })}
+              className='mx-3' 
+              style={{
                 backgroundColor: "#fff",
                 borderRadius: 22,
                 overflow: "hidden",
                 elevation: 6
-            }}
+              }}
             >
                 <Image
                 source={{ uri: item.image }}
@@ -112,7 +126,7 @@ const Featured = () => {
                         <MaterialIcons name="arrow-forward" size={16} color="orange" />
                     </View>
                 </View>
-            </View>
+            </Pressable>
             </Animated.View>
         )}
         />

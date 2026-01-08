@@ -1,6 +1,5 @@
 import { AntDesign } from '@expo/vector-icons'
-import axios from 'axios'
-import React, { useEffect } from 'react'
+import React from 'react'
 import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 
 // Agencies data structure
@@ -29,29 +28,28 @@ const agenciesData = [
 ]
 
 const Agencies = () => {
-    const getAgencies = async () => {
-      const res = await axios.get("http://192.168.1.100:3306/api/agenciess");
-      console.log(res.data);
-      return res.data;
-    };
-    useEffect(() => {
-        console.log("ttttt");
-        const load = async () => {
-        const data = await getAgencies();
-        console.log("AGENCIES:ff", data);
-    };
+  //   const getAgencies = async () => {
+  //     const res = await axios.get("http://192.168.1.100:3306/api/agenciess");
+  //     console.log(res.data);
+  //     return res.data;
+  //   };
+  //   useEffect(() => {
+  //       console.log("ttttt");
+  //       const load = async () => {
+  //       const data = await getAgencies();
+  //       console.log("AGENCIES:ff", data);
+  //   };
 
-    load();
-  });
+  //   load();
+  // });
 
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView style={styles.container} className=''>
       {/* Header Section */}
       <View style={styles.header}>
-        <Text style={styles.headerIcon}>🏛️</Text>
-        <Text style={styles.title}>SIM Card Agencies in Morocco</Text>
+        <Text style={styles.title}>SIM Card Agencies</Text>
         <Text style={styles.subtitle}>
-          Stay connected during your trip. Find official agencies for reliable mobile internet.
+          Find official mobile network providers
         </Text>
       </View>
 
@@ -89,7 +87,7 @@ const Agencies = () => {
       </View>
 
       {/* Traveler Tip */}
-      <View style={styles.tipCard}>
+      <View style={styles.tipCard} className='mb-14'>
         <View style={styles.tipIconContainer}>
           <AntDesign name='info-circle' size={20} color="#90CAF9" />
         </View>
@@ -112,27 +110,22 @@ const styles = StyleSheet.create({
     backgroundColor: '#FAFAFA',
   },
   header: {
-    backgroundColor: '#FFF9F0',
+    backgroundColor: '#FFFFFF',
     padding: 24,
     paddingTop: 60,
-    paddingBottom: 24,
-  },
-  headerIcon: {
-    fontSize: 48,
-    marginBottom: 12,
+    paddingBottom: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F0F0F0',
   },
   title: {
-    fontSize: 22,
+    fontSize: 28,
     fontWeight: '700',
     color: '#1A1A1A',
-    marginBottom: 8,
-    lineHeight: 28,
+    marginBottom: 6,
   },
   subtitle: {
-    fontSize: 13,
+    fontSize: 14,
     color: '#757575',
-    lineHeight: 19,
-    maxWidth: 320,
   },
   agenciesList: {
     padding: 16,

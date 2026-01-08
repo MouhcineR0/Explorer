@@ -55,7 +55,7 @@ export default function RootLayout() {
   return (
     <Provider store={store}>
       <Animated.View style={{ flex: 1 }} entering={FadeIn.duration(600)}>
-        <SafeAreaView style={{ flex: 1, paddingBottom: 45 }}>
+        <SafeAreaView style={{ flex: 1, paddingBottom: 45 }} className="bg-white">
           <Header />
           <Navbar />
           <Slot />

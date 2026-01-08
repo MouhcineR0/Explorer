@@ -43,6 +43,20 @@ const _layout = () => {
                 headerShown: false
             }}
         />
+        <Tabs.Screen 
+            name="FeaturedDetails"
+            options={{
+                title: "Featured Details",
+                headerShown: false
+            }}
+        />
+        <Tabs.Screen 
+            name="AllFeatured"
+            options={{
+                title: "All Featured",
+                headerShown: false
+            }}
+        />
     </Tabs>
   )
 }
