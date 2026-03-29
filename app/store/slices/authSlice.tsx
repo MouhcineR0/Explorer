@@ -1,13 +1,24 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
-import axios from "axios";
+
+const USE_MOCK_AUTH = true;
 
 export const login = createAsyncThunk(
   "auth/login",
   async (data: { email: string; password: string }, { rejectWithValue }) => {
     try {
-      const res = await axios.post("http://192.168.1.105:3306/api/client/login", data);
-      console.log(res.data);
-      return res.data;
+      if (USE_MOCK_AUTH) {
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        return {
+          user: {
+            firstname: "Rachid",
+            lastname: "Explorer",
+            email: data.email,
+          },
+          token: "mock-token",
+        };
+      }
+
+      return rejectWithValue("Backend not configured");
     } catch (err: any) {
       if (err.response) {
         return rejectWithValue('Invalid credentials');
@@ -21,11 +32,23 @@ export const login = createAsyncThunk(
   }
 );
 
+type AuthState = {
+  error: boolean;
+  errorMessage: string | null;
+  user: {
+    firstname: string | null;
+    lastname: string | null;
+    email: string | null;
+  };
+  token: string | null;
+  loading: boolean;
+};
+
 const authSlice = createSlice({
   name: "auth",
   initialState: {
     error: false,
-    errorMessage: null as string | null,
+    errorMessage: null,
     user: {
       firstname: null,
       lastname: null,
@@ -33,7 +56,7 @@ const authSlice = createSlice({
     },
     token: null,
     loading: false,
-  },
+  } as AuthState,
   reducers: {
     logout: state => {
       state.user.email = null;
