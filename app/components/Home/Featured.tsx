@@ -2,60 +2,39 @@ import { FontAwesome6, MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInRight } from 'react-native-reanimated';
+import { featuredExperiences } from '../../data/featuredExperiences';
+import { useAppDispatch, useAppSelector } from '../../store';
+import { toggleWishlist } from '../../store/slices/wishlistSlice';
+
+const getCategoryIcon = (category: string) => {
+  switch (category) {
+    case 'POPULAR':
+      return <MaterialIcons name="star-border" size={20} color="#ff7a00" />;
+    case 'ECO-LIVING':
+      return <FontAwesome6 name="leaf" size={18} color="green" />;
+    case 'TRENDING':
+      return <FontAwesome6 name="arrow-trend-up" size={18} color="red" />;
+    case 'NATURE':
+      return <FontAwesome6 name="leaf" size={18} color="green" />;
+    case 'CULTURAL':
+      return <FontAwesome6 name="mosque" size={18} color="#8b5cf6" />;
+    case 'ADVENTURE':
+      return <FontAwesome6 name="campground" size={18} color="#f59e0b" />;
+    case 'WELLNESS':
+      return <FontAwesome6 name="spa" size={18} color="#06b6d4" />;
+    default:
+      return <MaterialIcons name="star-border" size={20} color="#ff7a00" />;
+  }
+};
 
 const Featured = () => {
   const router = useRouter();
+  const dispatch = useAppDispatch();
+  const wishlistItems = useAppSelector((state) => state.wishlist.items);
 
-  const FeaturedData = [
-    {
-        "id": 1,
-        "title": "Desert Glamping",
-        "category": "POPULAR",
-        "description": "Sleep under a canopy of stars in the luxury dunes of Agafay.",
-        "price": 120,
-        "location": "Agafay Desert, Morocco",
-        "image": "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee",
-        "liked": false,
-        "icon" : <MaterialIcons name="star-border" size={20} color={"#ff7a00"}/>,
-        "color" : "#ff7a00"
-    },
-    {
-        "id": 2,
-        "title": "Mountain Cabin",
-        "category": "ECO-LIVING",
-        "description": "Cozy wooden cabin surrounded by pine forests and mountain air.",
-        "price": 90,
-        "location": "Ifrane, Morocco",
-        "image": "https://images.unsplash.com/photo-1505691938895-1758d7feb511",
-        "liked": true,
-        "icon" : <FontAwesome6 name="leaf" size={18} color={"green"}/>,
-        "color" : "green"
-    },
-    {
-        "id": 3,
-        "title": "Beach Hut",
-        "category": "TRENDING",
-        "description": "Minimalist beach hut with a stunning ocean sunrise view.",
-        "price": 75,
-        "location": "Essaouira, Morocco",
-        "image": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e",
-        "liked": false,
-        "icon" : <FontAwesome6 name="arrow-trend-up" size={18} color={"red"}/>,
-        "color" : "red"
-    },
-    {
-        "id": 4,
-        "title": "Forest Dome",
-        "category": "NATURE",
-        "description": "Transparent dome inside a peaceful green forest retreat.",
-        "price": 140,
-        "location": "Chefchaouen, Morocco",
-        "image": "https://images.unsplash.com/photo-1501785888041-af3ef285b470",
-        "liked": false,
-        "icon" : <FontAwesome6 name="leaf" size={18} color={"green"} />,
-        "color" : "green"
-    }
-    ];
+  const featuredData = featuredExperiences.slice(0, 4);
+
+  const isWishlisted = (id: number) => wishlistItems.some((item) => item.id === id);
 
   return (
     <View className='flex items-start justify-start flex-col gap-2 mt-6'>
@@ -67,7 +46,7 @@ const Featured = () => {
         </View>
         {/* slider */}
         <FlatList
-        data={FeaturedData}
+        data={featuredData}
         horizontal
         pagingEnabled
         showsHorizontalScrollIndicator={false}
@@ -98,6 +77,17 @@ const Featured = () => {
                 elevation: 6
               }}
             >
+                <Pressable
+                  onPress={() => dispatch(toggleWishlist(item))}
+                  style={styles.heartButton}
+                >
+                  <MaterialIcons
+                    name={isWishlisted(item.id) ? 'favorite' : 'favorite-border'}
+                    size={22}
+                    color={isWishlisted(item.id) ? '#EF4444' : '#374151'}
+                  />
+                </Pressable>
+
                 <Image
                 source={{ uri: item.image }}
                 style={{ width: "100%", height: 220 }}
@@ -105,7 +95,7 @@ const Featured = () => {
 
                 <View style={{ padding: 14 }} className='flex flex-col gap-2'>
                     <View className='flex flex-row items-center gap-1'>
-                        {item.icon}
+                      {getCategoryIcon(item.category)}
                         <Text style={{ fontSize: 12, color: item.color, fontWeight: "600" }}>
                             {item.category}
                         </Text>
@@ -136,4 +126,17 @@ const Featured = () => {
 
 export default Featured
 
-const styles = StyleSheet.create({})
+const styles = StyleSheet.create({
+  heartButton: {
+    position: 'absolute',
+    top: 10,
+    right: 10,
+    zIndex: 20,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+})

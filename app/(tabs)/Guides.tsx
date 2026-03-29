@@ -1,9 +1,11 @@
 import { Ionicons, MaterialIcons } from '@expo/vector-icons'
+import { useRouter } from 'expo-router'
 import { useState } from 'react'
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import Animated, { FadeIn } from 'react-native-reanimated'
 
 const Guides = () => {
+  const router = useRouter()
   const [selectedInterest, setSelectedInterest] = useState('All')
   const [selectedLanguage, setSelectedLanguage] = useState('English')
   const [selectedCity, setSelectedCity] = useState('All Cities')
@@ -26,6 +28,9 @@ const Guides = () => {
       avatar: require('../../assets/images/guideperson.png'),
       isOnline: true,
       tags: ['History', 'Architecture', 'English'],
+      bio: 'Licensed local guide specializing in historic districts and artisan markets.',
+      languages: 'English, French',
+      specialties: 'History, Architecture',
     },
     {
       id: 2,
@@ -35,6 +40,9 @@ const Guides = () => {
       avatar: require('../../assets/images/guideperson.png'),
       isOnline: true,
       tags: ['Food Tours', 'Photography', 'French'],
+      bio: 'Food and culture guide with a love for street markets and local stories.',
+      languages: 'French, English',
+      specialties: 'Food Tours, Photography',
     },
     {
       id: 3,
@@ -44,6 +52,9 @@ const Guides = () => {
       avatar: require('../../assets/images/guideperson.png'),
       isOnline: true,
       tags: ['Adventure', 'Camping', 'Spanish'],
+      bio: 'Desert specialist focused on stargazing camps and desert safaris.',
+      languages: 'Spanish, English, Arabic',
+      specialties: 'Adventure, Camping',
     },
     {
       id: 4,
@@ -53,6 +64,9 @@ const Guides = () => {
       avatar: require('../../assets/images/guideperson.png'),
       isOnline: false,
       tags: ['Surfing', 'Nature', 'German'],
+      bio: 'Coastal guide with a focus on surf culture and nature walks.',
+      languages: 'German, English',
+      specialties: 'Surfing, Nature',
     },
   ]
 
@@ -261,6 +275,20 @@ const Guides = () => {
           >
             <Pressable
               className="flex-row bg-white rounded-2xl p-4 mb-4 shadow-sm border border-gray-100"
+              onPress={() =>
+                router.push({
+                  pathname: '/(tabs)/GuideDetails',
+                  params: {
+                    name: guide.name,
+                    location: guide.location,
+                    rating: guide.rating.toString(),
+                    bio: guide.bio,
+                    languages: guide.languages,
+                    specialties: guide.specialties,
+                    tags: JSON.stringify(guide.tags),
+                  },
+                })
+              }
             >
               {/* Guide Avatar */}
               <View className="relative">

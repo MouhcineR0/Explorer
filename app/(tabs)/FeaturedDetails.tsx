@@ -75,11 +75,11 @@ const FeaturedDetails = () => {
               {description}
             </Text>
             <Text style={{ fontFamily: 'Poppins' }} className="text-gray-700 text-base leading-6 mt-4">
-              This unique experience offers you the chance to immerse yourself in authentic Moroccan culture. 
-              Whether you're seeking adventure, relaxation, or cultural enrichment, this destination has something special for everyone.
+              This unique experience offers you the chance to immerse yourself in authentic Moroccan culture.
+              Whether you&apos;re seeking adventure, relaxation, or cultural enrichment, this destination has something special for everyone.
             </Text>
             <Text style={{ fontFamily: 'Poppins' }} className="text-gray-700 text-base leading-6 mt-4">
-              Our carefully curated activities and accommodations ensure that your stay will be comfortable, 
+              Our carefully curated activities and accommodations ensure that your stay will be comfortable,
               memorable, and filled with unforgettable moments. Book now to secure your spot in this amazing experience!
             </Text>
           </View>
@@ -87,7 +87,7 @@ const FeaturedDetails = () => {
           {/* Features */}
           <View className="mb-6">
             <Text style={{ fontFamily: 'PoppinsMed' }} className="text-xl mb-3">
-              What's Included
+              What&apos;s Included
             </Text>
             <View className="gap-3">
               <View className="flex-row items-center gap-3">
