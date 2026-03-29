@@ -111,7 +111,7 @@ const GuidCard = () => {
             className='mt-4 text-gray-200 w-[70%] text-[13px]'
             style={{ fontFamily: 'PoppinsMed', lineHeight: 20 }}
         >
-            Connect with passionate locals for tours you won't find in books.
+            Connect with passionate locals for tours you won&apos;t find in books.
         </Text>
 
     {/* CTA + image */}

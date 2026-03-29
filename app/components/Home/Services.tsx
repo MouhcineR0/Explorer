@@ -2,7 +2,7 @@ import { Ionicons, MaterialIcons } from '@expo/vector-icons'
 import { Href, Link } from 'expo-router'
 import React from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
-import Animated, { ZoomIn } from 'react-native-reanimated'
+import Animated, { FadeInUp } from 'react-native-reanimated'
 
 const Services = () => {
 
@@ -25,41 +25,52 @@ const Services = () => {
   ];
 
   return (
-    <View className="flex flex-col gap-2 w-full mt-3 px-6">
-          <View className="flex flex-row justify-between">
-            <Text className="text-lg" style={{fontFamily : "PoppinsMed"}}>What you need</Text>
-            <Link href={"/(tabs)" as any}>
-              <Pressable>
-                <Text className="text-[#F97316]" style={{fontFamily : "PoppinsMed"}}>View all</Text>
-              </Pressable>
-            </Link>
-          </View>
-          {/* services icons */}
-          <View className="flex flex-row justify-between items-center mt-1 w-full">
-            {services.map((service, index) => (
-              <Animated.View 
-                key={service.label}
-                entering={ZoomIn.duration(500).delay(100 * index)}
-                className="flex flex-col items-center gap-1"
-              >
-                <Link href={service.link} asChild>
-                  <Pressable>
-                    <View className={`${service.bg} p-5 rounded-full`}>
-                      {service.type === 'material' ? (
-                        <MaterialIcons name={service.icon as any} size={27} color={service.color}/>
-                      ) : (
-                        <Ionicons name={service.icon as any} size={27} color={service.color}/>
-                      )}
-                    </View>
-                    <Text style={{fontFamily : "Inter", textAlign: 'center', marginTop: 4}}>
-                      {service.label}
-                    </Text>
-                  </Pressable>
-                </Link>
-              </Animated.View>
-            ))}
-          </View>
+    <View className="flex flex-col gap-3 w-full mt-3 px-6">
+      <View className="flex flex-row justify-between items-center">
+        <View>
+          <Text className="text-lg" style={{ fontFamily: "PoppinsMed" }}>
+            Essentials for your trip
+          </Text>
+          <Text className="text-gray-500 text-xs" style={{ fontFamily: "Inter" }}>
+            Quick tools travelers reach for first
+          </Text>
         </View>
+        <Link href={"/(tabs)" as any}>
+          <Pressable>
+            <Text className="text-[#F97316]" style={{ fontFamily: "PoppinsMed" }}>
+              View all
+            </Text>
+          </Pressable>
+        </Link>
+      </View>
+
+      <View className="bg-white/90 border border-gray-200 rounded-2xl p-4">
+        <View className="flex flex-row justify-between items-center">
+          {services.map((service, index) => (
+            <Animated.View
+              key={service.label}
+              entering={FadeInUp.duration(450).delay(80 * index)}
+              className="flex flex-col items-center gap-2"
+            >
+              <Link href={service.link} asChild>
+                <Pressable>
+                  <View className={`${service.bg} p-4 rounded-2xl`}>
+                    {service.type === 'material' ? (
+                      <MaterialIcons name={service.icon as any} size={26} color={service.color} />
+                    ) : (
+                      <Ionicons name={service.icon as any} size={26} color={service.color} />
+                    )}
+                  </View>
+                  <Text style={{ fontFamily: "Inter", textAlign: 'center', marginTop: 6, fontSize: 12 }}>
+                    {service.label}
+                  </Text>
+                </Pressable>
+              </Link>
+            </Animated.View>
+          ))}
+        </View>
+      </View>
+    </View>
   )
 }
 

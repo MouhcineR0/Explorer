@@ -1,7 +1,6 @@
-import { Ionicons, MaterialIcons } from "@expo/vector-icons";
-import { usePathname } from "expo-router";
+import { useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { FlatList, ImageBackground, ScrollView, StatusBar, Text, useWindowDimensions, View } from "react-native";
+import { FlatList, ImageBackground, Pressable, ScrollView, StatusBar, Text, useWindowDimensions, View } from "react-native";
 import Animated, { FadeInDown, FadeInUp } from "react-native-reanimated";
 import Featured from "../components/Home/Featured";
 import GuidCard from "../components/Home/GuidCard";
@@ -11,13 +10,7 @@ import Slider from "../components/Home/Slider";
 // import './global.css';
 
 export default function Index() {
-
-  const pathname = usePathname();
-
-  // isActive in react native
-  const ColorLink = (LinkProp : string) : any => {
-    return LinkProp == pathname ? "#0F3D5E" : "#e5e7eb";
-  }
+  const router = useRouter();
   
   const { width } = useWindowDimensions();
   const cardWidth = width * 0.9;
@@ -93,19 +86,29 @@ export default function Index() {
         >
           {/* Slider component */}
           <Slider />
-          
-          {/* destination input or redirection */}
-          <View className="flex-row items-center py-3 px-5 bg-white w-[90%] relative bottom-4 rounded-3xl justify-between">
-            <MaterialIcons name="search" size={30} color={"#F97316"} className="w-[15%]"/>
-            <View className="w-[70%]">
-              <Text className="text-gray-400">Destination</Text>
-              <Text className="font-bold text-gray-400" style={{fontFamily : "PoppinsBold"}}>Where to next?</Text>
+        </Animated.View>
+
+        <Animated.View entering={FadeInUp.duration(700).delay(260)} className="px-6 mt-2">
+          <Pressable
+            onPress={() => router.push('/(tabs)/Search' as any)}
+            className="flex-row items-center justify-between bg-white rounded-2xl px-4 py-3 border border-gray-200"
+          >
+            <View className="flex-row items-center gap-3">
+              <View className="bg-[#F97316]/10 p-2 rounded-xl">
+                <Text style={{ color: '#F97316', fontSize: 14 }}>🔍</Text>
+              </View>
+              <View>
+                <Text className="text-gray-400 text-xs">Search experiences</Text>
+                <Text style={{ fontFamily: 'PoppinsMed', color: '#111827' }}>Where do you want to go?</Text>
+              </View>
             </View>
-            {/* icon filter */}
-            <View className="bg-[#0F3D5E] p-2 rounded-xl">
-              <Ionicons name="filter" size={27} color={"white"} className=""/>
-            </View>
-          </View>
+            <Pressable
+              onPress={() => router.push({ pathname: '/(tabs)/Search' as any, params: { openFilter: '1' } })}
+              className="bg-[#0F3D5E] p-2 rounded-xl"
+            >
+              <Text style={{ color: 'white', fontSize: 12 }}>Filter</Text>
+            </Pressable>
+          </Pressable>
         </Animated.View>
         
 

@@ -1,12 +1,14 @@
 import { Tabs } from 'expo-router'
 import React from 'react'
-import { StyleSheet } from 'react-native'
 
 const _layout = () => {
     return (
         <Tabs
-            sceneContainerStyle={{ backgroundColor: 'transparent' }}
-            screenOptions={{ tabBarStyle: { display: 'none', backgroundColor: 'transparent', elevation: 0 } }}
+            screenOptions={{
+                lazy: true,
+                sceneStyle: { backgroundColor: 'transparent' },
+                tabBarStyle: { display: 'none', backgroundColor: 'transparent', elevation: 0 },
+            }}
         >
         <Tabs.Screen 
             name="index"
@@ -23,6 +25,13 @@ const _layout = () => {
             }}
         />
         <Tabs.Screen 
+            name="Search"
+            options={{
+                title: "Search",
+                headerShown: false
+            }}
+        />
+        <Tabs.Screen 
             name="Love"
             options={{
                 title: "Love",
@@ -30,9 +39,23 @@ const _layout = () => {
             }}
         />
         <Tabs.Screen 
+            name="Orders"
+            options={{
+                title: "Orders",
+                headerShown: false
+            }}
+        />
+        <Tabs.Screen 
             name="Guides"
             options={{
                 title: "Guides",
+                headerShown: false
+            }}
+        />
+        <Tabs.Screen 
+            name="GuideDetails"
+            options={{
+                title: "Guide Details",
                 headerShown: false
             }}
         />
@@ -57,10 +80,15 @@ const _layout = () => {
                 headerShown: false
             }}
         />
+        <Tabs.Screen 
+            name="User"
+            options={{
+                title: "Profile",
+                headerShown: false
+            }}
+        />
     </Tabs>
   )
 }
 
 export default _layout
-
-const styles = StyleSheet.create({})

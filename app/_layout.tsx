@@ -1,9 +1,9 @@
 import {
-  FontAwesome,
-  FontAwesome6,
-  MaterialCommunityIcons,
-  MaterialIcons,
-  Octicons,
+    FontAwesome,
+    FontAwesome6,
+    MaterialCommunityIcons,
+    MaterialIcons,
+    Octicons,
 } from "@expo/vector-icons";
 import { useFonts } from 'expo-font';
 import { Slot, SplashScreen } from "expo-router";
