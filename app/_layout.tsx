@@ -5,25 +5,54 @@ import {
     MaterialIcons,
     Octicons,
 } from "@expo/vector-icons";
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFonts } from 'expo-font';
-import { Slot, SplashScreen } from "expo-router";
+import { Slot, SplashScreen, usePathname, useRouter } from "expo-router";
 import { useEffect, useState } from 'react';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Provider } from "react-redux";
+import { Provider, useDispatch, useSelector } from 'react-redux';
+import { PersistGate } from 'redux-persist/integration/react';
 import Navbar from './(tabs)/Navbar';
 import Header from './components/Header';
 import LoadingScreen from './components/LoadingScreen';
+import { fetchWishlist } from './store/slices/wishlistSlice';
 
 import './global.css';
-import { store } from "./store";
+import { AppDispatch, persistor, RootState, store } from "./store";
 
 
 SplashScreen.preventAutoHideAsync();
 
+const ONBOARDING_KEY = 'explorer_has_seen_onboarding';
+
+function AppShell({ isOnboardingRoute }: { isOnboardingRoute: boolean }) {
+  const dispatch = useDispatch<AppDispatch>();
+  const token = useSelector((state: RootState) => state.auth.token);
+
+  useEffect(() => {
+    if (token) {
+      dispatch(fetchWishlist());
+    }
+  }, [dispatch, token]);
+
+  return (
+    <Animated.View style={{ flex: 1 }} entering={FadeIn.duration(600)}>
+      <SafeAreaView style={{ flex: 1, paddingBottom: isOnboardingRoute ? 0 : 45 }} className="bg-sand-100">
+        {!isOnboardingRoute ? <Header /> : null}
+        {!isOnboardingRoute ? <Navbar /> : null}
+        <Slot />
+      </SafeAreaView>
+    </Animated.View>
+  );
+}
+
 
 export default function RootLayout() {
   const [isAppReady, setIsAppReady] = useState(false);
+  const [isOnboardingChecked, setIsOnboardingChecked] = useState(false);
+  const pathname = usePathname();
+  const router = useRouter();
 
    const [fontsLoaded] = useFonts({
     ...FontAwesome.font,
@@ -48,19 +77,43 @@ export default function RootLayout() {
     }
   }, [fontsLoaded]);
 
-  if (!fontsLoaded || !isAppReady) {
+  useEffect(() => {
+    if (!isAppReady) {
+      return;
+    }
+
+    const syncOnboardingRoute = async () => {
+      try {
+        const hasSeenOnboarding = await AsyncStorage.getItem(ONBOARDING_KEY);
+        const isOnboardingRoute = pathname === '/onboarding';
+
+        if (!hasSeenOnboarding && !isOnboardingRoute) {
+          router.replace('/onboarding');
+        }
+
+        if (hasSeenOnboarding && isOnboardingRoute) {
+          router.replace('/');
+        }
+      } catch {
+        // Fall through to avoid blocking app render when storage is unavailable.
+      }
+      setIsOnboardingChecked(true);
+    };
+
+    syncOnboardingRoute();
+  }, [isAppReady, pathname, router]);
+
+  if (!fontsLoaded || !isAppReady || !isOnboardingChecked) {
     return <LoadingScreen />;
   }
 
+  const isOnboardingRoute = pathname === '/onboarding';
+
   return (
     <Provider store={store}>
-      <Animated.View style={{ flex: 1 }} entering={FadeIn.duration(600)}>
-        <SafeAreaView style={{ flex: 1, paddingBottom: 45 }} className="bg-white">
-          <Header />
-          <Navbar />
-          <Slot />
-        </SafeAreaView>
-      </Animated.View>
+      <PersistGate loading={<LoadingScreen />} persistor={persistor}>
+        <AppShell isOnboardingRoute={isOnboardingRoute} />
+      </PersistGate>
     </Provider>
   );
 }

@@ -67,6 +67,13 @@ const _layout = () => {
             }}
         />
         <Tabs.Screen 
+            name="AgencyDetail"
+            options={{
+                title: "Agency Detail",
+                headerShown: false
+            }}
+        />
+        <Tabs.Screen 
             name="FeaturedDetails"
             options={{
                 title: "Featured Details",
@@ -84,6 +91,13 @@ const _layout = () => {
             name="User"
             options={{
                 title: "Profile",
+                headerShown: false
+            }}
+        />
+        <Tabs.Screen 
+            name="Notifications"
+            options={{
+                title: "Notifications",
                 headerShown: false
             }}
         />

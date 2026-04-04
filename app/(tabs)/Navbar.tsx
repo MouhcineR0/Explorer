@@ -1,7 +1,7 @@
 import { Entypo, FontAwesome6, MaterialCommunityIcons, Octicons } from '@expo/vector-icons';
 import { Link, usePathname } from 'expo-router';
 import React from 'react';
-import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Pressable, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const Navbar = () => {
@@ -12,7 +12,7 @@ const insets = useSafeAreaInsets();
 
     // isActive in react native
     const ColorLink = (LinkProp : string) : any => {
-    return LinkProp == pathname ? "#0F3D5E" : "#e5e7eb";
+    return LinkProp === pathname ? "#0F3D5E" : "#94A3B8";
     }
     
     const { width } = useWindowDimensions();
@@ -30,9 +30,9 @@ const insets = useSafeAreaInsets();
           zIndex: 50,
         }}
       >
-        <View pointerEvents="box-none" className={`${width > 500 ? "w-[450px]" : "w-[90%]"} rounded-full bg-white/95 flex-row justify-between items-center px-8 py-2`}>
+        <View pointerEvents="box-none" className={`${width > 500 ? "w-[450px]" : "w-[90%]"} rounded-full bg-sand-50/95 border border-sand-200 flex-row justify-between items-center px-8 py-2`}>
 
-          <Link href="/" asChild onPress={()=>console.log("hh")}>
+          <Link href="/" asChild>
             <Pressable hitSlop={10}>
               <Octicons name="home-fill" size={22} color={ColorLink("/")} />
             </Pressable>
@@ -44,8 +44,8 @@ const insets = useSafeAreaInsets();
             </Pressable>
           </Link>
 
-          <View  pointerEvents="box-none" className="relative bottom-6 rounded-full bg-white shadow-md p-1">
-            <View className="bg-[#0F3D5E] p-3 rounded-full">
+          <View  pointerEvents="box-none" className="relative bottom-6 rounded-full bg-sand-50 shadow-md p-1 border border-sand-200">
+            <View className="bg-brand-900 p-3 rounded-full">
               <Link href="/Guides" asChild>
                 <Pressable hitSlop={10}>
                   <Entypo name="compass" size={25} color="white" />
@@ -74,5 +74,3 @@ const insets = useSafeAreaInsets();
 }
 
 export default Navbar
-
-const styles = StyleSheet.create({})
