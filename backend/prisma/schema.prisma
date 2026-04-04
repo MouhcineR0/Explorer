@@ -1,0 +1,145 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  CLIENT
+  ADMIN
+  GUIDE
+}
+
+enum BookingType {
+  GUIDE
+  EXPERIENCE
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
+
+model User {
+  id            String         @id @default(uuid())
+  firstname     String
+  lastname      String
+  email         String         @unique
+  passwordHash  String         @map("password_hash")
+  role          UserRole       @default(CLIENT)
+  phone         String?
+  avatarUrl     String?        @map("avatar_url")
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+  guideProfile  Guide?
+  bookings      Booking[]
+  wishlistItems Wishlist[]
+  refreshTokens RefreshToken[]
+
+  @@map("users")
+}
+
+model Guide {
+  id           String    @id @default(uuid())
+  userId       String?   @unique @map("user_id")
+  bio          String
+  languages    String[]
+  specialties  String[]
+  city         String
+  ratingAvg    Float     @default(0) @map("rating_avg")
+  reviewsCount Int       @default(0) @map("reviews_count")
+  hourlyRate   Float?    @map("hourly_rate")
+  isAvailable  Boolean   @default(true) @map("is_available")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+  user         User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  bookings     Booking[]
+
+  @@index([city])
+  @@index([languages], type: Gin)
+  @@map("guides")
+}
+
+model Experience {
+  id            String     @id @default(uuid())
+  title         String
+  category      String
+  description   String
+  pricePerNight Float      @map("price_per_night")
+  location      String
+  imageUrl      String     @map("image_url")
+  isFeatured    Boolean    @default(false) @map("is_featured")
+  createdAt     DateTime   @default(now()) @map("created_at")
+  updatedAt     DateTime   @updatedAt @map("updated_at")
+  bookings      Booking[]
+  wishlistItems Wishlist[]
+
+  @@index([category])
+  @@index([location])
+  @@map("experiences")
+}
+
+model Booking {
+  id           String        @id @default(uuid())
+  userId       String        @map("user_id")
+  type         BookingType
+  guideId      String?       @map("guide_id")
+  experienceId String?       @map("experience_id")
+  startDate    DateTime      @map("start_date")
+  endDate      DateTime      @map("end_date")
+  guests       Int           @default(1)
+  totalPrice   Float         @map("total_price")
+  status       BookingStatus @default(PENDING)
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  guide        Guide?        @relation(fields: [guideId], references: [id], onDelete: SetNull)
+  experience   Experience?   @relation(fields: [experienceId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@map("bookings")
+}
+
+model Agency {
+  id          String   @id @default(uuid())
+  name        String
+  logoUrl     String?  @map("logo_url")
+  description String
+  websiteUrl  String?  @map("website_url")
+  phone       String?
+  city        String
+  plans       Json?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("agencies")
+}
+
+model Wishlist {
+  id           String     @id @default(uuid())
+  userId       String     @map("user_id")
+  experienceId String     @map("experience_id")
+  createdAt    DateTime   @default(now()) @map("created_at")
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  experience   Experience @relation(fields: [experienceId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, experienceId])
+  @@index([userId])
+  @@map("wishlist")
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid())
+  userId    String    @map("user_id")
+  expiresAt DateTime  @map("expires_at")
+  revokedAt DateTime? @map("revoked_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}
