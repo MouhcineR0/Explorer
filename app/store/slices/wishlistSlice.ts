@@ -1,5 +1,7 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { FeaturedExperience } from '../../data/featuredExperiences';
+import { toFeaturedExperience, wishlistApi } from '../../services/api';
+import type { RootState } from '../index';
 
 type WishlistState = {
   items: FeaturedExperience[];
@@ -8,6 +10,46 @@ type WishlistState = {
 const initialState: WishlistState = {
   items: [],
 };
+
+export const fetchWishlist = createAsyncThunk(
+  'wishlist/fetchWishlist',
+  async (_, { getState, rejectWithValue }) => {
+    try {
+      const token = (getState() as RootState).auth.token;
+
+      if (!token) {
+        return [];
+      }
+
+      const payload = await wishlistApi.list(token);
+      return payload.map((item, index) => toFeaturedExperience(item.experience, index));
+    } catch (error) {
+      return rejectWithValue(error instanceof Error ? error.message : 'Failed to load wishlist');
+    }
+  }
+);
+
+export const toggleWishlistAsync = createAsyncThunk(
+  'wishlist/toggleWishlistAsync',
+  async (item: FeaturedExperience, { getState }) => {
+    const token = (getState() as RootState).auth.token;
+
+    if (!token) {
+      return item;
+    }
+
+    const currentItems = (getState() as RootState).wishlist.items;
+    const exists = currentItems.some((wishlistItem) => wishlistItem.id === item.id);
+
+    if (exists) {
+      await wishlistApi.remove(token, item.id);
+    } else {
+      await wishlistApi.add(token, item.id);
+    }
+
+    return item;
+  }
+);
 
 const wishlistSlice = createSlice({
   name: 'wishlist',
@@ -19,7 +61,7 @@ const wishlistSlice = createSlice({
         state.items.push(action.payload);
       }
     },
-    removeFromWishlist: (state, action: PayloadAction<number>) => {
+    removeFromWishlist: (state, action: PayloadAction<string>) => {
       state.items = state.items.filter((item) => item.id !== action.payload);
     },
     toggleWishlist: (state, action: PayloadAction<FeaturedExperience>) => {
@@ -33,6 +75,20 @@ const wishlistSlice = createSlice({
     clearWishlist: (state) => {
       state.items = [];
     },
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(fetchWishlist.fulfilled, (state, action) => {
+        state.items = action.payload;
+      })
+      .addCase(toggleWishlistAsync.fulfilled, (state, action) => {
+        const exists = state.items.some((item) => item.id === action.payload.id);
+        if (exists) {
+          state.items = state.items.filter((item) => item.id !== action.payload.id);
+        } else {
+          state.items.push(action.payload);
+        }
+      });
   },
 });
 

@@ -1,94 +1,137 @@
-import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
+import { authApi } from '../../services/api';
 
-const USE_MOCK_AUTH = true;
-
-export const login = createAsyncThunk(
-  "auth/login",
-  async (data: { email: string; password: string }, { rejectWithValue }) => {
-    try {
-      if (USE_MOCK_AUTH) {
-        await new Promise((resolve) => setTimeout(resolve, 500));
-        return {
-          user: {
-            firstname: "Rachid",
-            lastname: "Explorer",
-            email: data.email,
-          },
-          token: "mock-token",
-        };
-      }
-
-      return rejectWithValue("Backend not configured");
-    } catch (err: any) {
-      if (err.response) {
-        return rejectWithValue('Invalid credentials');
-    } else if (err.request) {
-          // Network error - no response received
-            return rejectWithValue('Network error. Please check your connection.');
-        } else {
-            return rejectWithValue('Something went wrong. Please try again.');
-      }
-    }
-  }
-);
+type AuthUser = {
+  id: string | null;
+  firstname: string | null;
+  lastname: string | null;
+  email: string | null;
+  role: string | null;
+};
 
 type AuthState = {
   error: boolean;
   errorMessage: string | null;
-  user: {
-    firstname: string | null;
-    lastname: string | null;
-    email: string | null;
-  };
+  user: AuthUser;
   token: string | null;
+  refreshToken: string | null;
   loading: boolean;
 };
 
+export const login = createAsyncThunk(
+  'auth/login',
+  async (data: { email: string; password: string }, { rejectWithValue }) => {
+    try {
+      const payload = await authApi.login(data.email, data.password);
+
+      return {
+        user: {
+          id: payload.user.id,
+          firstname: payload.user.firstname,
+          lastname: payload.user.lastname,
+          email: payload.user.email,
+          role: payload.user.role,
+        },
+        token: payload.accessToken,
+        refreshToken: payload.refreshToken,
+      };
+    } catch (error) {
+      return rejectWithValue(error instanceof Error ? error.message : 'Login failed');
+    }
+  }
+);
+
+export const signup = createAsyncThunk(
+  'auth/signup',
+  async (
+    data: { firstname: string; lastname: string; email: string; password: string },
+    { rejectWithValue },
+  ) => {
+    try {
+      const payload = await authApi.signup(data);
+
+      return {
+        user: {
+          id: payload.user.id,
+          firstname: payload.user.firstname,
+          lastname: payload.user.lastname,
+          email: payload.user.email,
+          role: payload.user.role,
+        },
+        token: payload.accessToken,
+        refreshToken: payload.refreshToken,
+      };
+    } catch (error) {
+      return rejectWithValue(error instanceof Error ? error.message : 'Signup failed');
+    }
+  }
+);
+
+const initialState: AuthState = {
+  error: false,
+  errorMessage: null,
+  user: {
+    id: null,
+    firstname: null,
+    lastname: null,
+    email: null,
+    role: null,
+  },
+  token: null,
+  refreshToken: null,
+  loading: false,
+};
+
 const authSlice = createSlice({
-  name: "auth",
-  initialState: {
-    error: false,
-    errorMessage: null,
-    user: {
-      firstname: null,
-      lastname: null,
-      email: null
-    },
-    token: null,
-    loading: false,
-  } as AuthState,
+  name: 'auth',
+  initialState,
   reducers: {
-    logout: state => {
-      state.user.email = null;
-      state.user.firstname = null;
-      state.user.lastname = null;
+    logout: (state) => {
+      state.user = initialState.user;
       state.token = null;
+      state.refreshToken = null;
       state.error = false;
       state.errorMessage = null;
+      state.loading = false;
     },
-    clearError: state => {
+    clearError: (state) => {
       state.error = false;
       state.errorMessage = null;
     },
   },
-  extraReducers: builder => {
+  extraReducers: (builder) => {
     builder
-      .addCase(login.pending, state => {
+      .addCase(login.pending, (state) => {
         state.loading = true;
         state.error = false;
         state.errorMessage = null;
       })
       .addCase(login.fulfilled, (state, action) => {
         state.loading = false;
-        state.error = false;
-        state.errorMessage = null;
         state.user = action.payload.user;
         state.token = action.payload.token;
+        state.refreshToken = action.payload.refreshToken;
       })
       .addCase(login.rejected, (state, action) => {
         state.loading = false;
         state.error = true;
-        state.errorMessage = action.payload as string || 'Login failed';
+        state.errorMessage = (action.payload as string) || 'Login failed';
+      })
+      .addCase(signup.pending, (state) => {
+        state.loading = true;
+        state.error = false;
+        state.errorMessage = null;
+      })
+      .addCase(signup.fulfilled, (state, action) => {
+        state.loading = false;
+        state.user = action.payload.user;
+        state.token = action.payload.token;
+        state.refreshToken = action.payload.refreshToken;
+      })
+      .addCase(signup.rejected, (state, action) => {
+        state.loading = false;
+        state.error = true;
+        state.errorMessage = (action.payload as string) || 'Signup failed';
       });
   },
 });

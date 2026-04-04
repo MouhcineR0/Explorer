@@ -1,0 +1,113 @@
+import { featuredExperiences } from '../data/featuredExperiences';
+import {
+    fallbackGuideHighlight,
+    fallbackServices,
+    fallbackSlides,
+    HomeGuideHighlight,
+    HomeService,
+    HomeSlide,
+    normalizeFeaturedExperiences,
+} from '../data/homeContent';
+
+type HomePayload = {
+  slides: HomeSlide[];
+  services: HomeService[];
+  guideHighlight: HomeGuideHighlight;
+  featured: typeof featuredExperiences;
+};
+
+const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL;
+
+const requestJson = async (path: string) => {
+  if (!API_BASE_URL) {
+    throw new Error('EXPO_PUBLIC_API_URL is not configured.');
+  }
+
+  const response = await fetch(`${API_BASE_URL}${path}`);
+  if (!response.ok) {
+    throw new Error(`Request failed: ${response.status}`);
+  }
+
+  return response.json();
+};
+
+const normalizeSlides = (items: any[]): HomeSlide[] => {
+  if (!Array.isArray(items) || items.length === 0) {
+    return fallbackSlides;
+  }
+
+  return items.map((item, index) => ({
+    id: Number(item?.id) || index + 1,
+    title: String(item?.title ?? `Destination ${index + 1}`),
+    subtitle: String(item?.subtitle ?? 'Discover Morocco in a new way'),
+    badge: String(item?.badge ?? 'FEATURED'),
+    image: String(item?.image_url ?? item?.image ?? fallbackSlides[index % fallbackSlides.length].image),
+  }));
+};
+
+const normalizeServices = (items: any[]): HomeService[] => {
+  if (!Array.isArray(items) || items.length === 0) {
+    return fallbackServices;
+  }
+
+  return items.slice(0, 4).map((item, index) => ({
+    id: Number(item?.id) || index + 1,
+    icon: String(item?.icon ?? fallbackServices[index % fallbackServices.length].icon),
+    color: String(item?.color ?? fallbackServices[index % fallbackServices.length].color),
+    bg: String(item?.bg ?? fallbackServices[index % fallbackServices.length].bg),
+    label: String(item?.label ?? fallbackServices[index % fallbackServices.length].label),
+    type: item?.type === 'ionicon' ? 'ionicon' : 'material',
+    link: (item?.link ?? '/Agencies') as any,
+  }));
+};
+
+const normalizeGuide = (items: any[]): HomeGuideHighlight => {
+  if (!Array.isArray(items) || items.length === 0) {
+    return fallbackGuideHighlight;
+  }
+
+  const topGuide = items[0];
+  return {
+    id: Number(topGuide?.id) || fallbackGuideHighlight.id,
+    name: String(topGuide?.name ?? fallbackGuideHighlight.name),
+    subtitle: 'Experience Authenticity.',
+    description: String(topGuide?.bio ?? fallbackGuideHighlight.description),
+    image: String(topGuide?.avatar_url ?? topGuide?.image ?? fallbackGuideHighlight.image),
+    statusLabel: 'LIVE GUIDES',
+    badgeLabel: `Top ${Number(topGuide?.rating_avg ?? topGuide?.rating ?? 5).toFixed(1)}`,
+  };
+};
+
+export const fetchHomePayload = async (): Promise<HomePayload> => {
+  if (!API_BASE_URL) {
+    return {
+      slides: fallbackSlides,
+      services: fallbackServices,
+      guideHighlight: fallbackGuideHighlight,
+      featured: featuredExperiences,
+    };
+  }
+
+  try {
+    const [slidesRes, servicesRes, guidesRes, featuredRes] = await Promise.all([
+      requestJson('/api/v1/home/slides'),
+      requestJson('/api/v1/home/services'),
+      requestJson('/api/v1/guides?limit=1&sort=rating_desc'),
+      requestJson('/api/v1/experiences?featured=true&limit=8'),
+    ]);
+
+    return {
+      slides: normalizeSlides(slidesRes?.data ?? slidesRes),
+      services: normalizeServices(servicesRes?.data ?? servicesRes),
+      guideHighlight: normalizeGuide(guidesRes?.data ?? guidesRes),
+      featured: normalizeFeaturedExperiences(featuredRes?.data ?? featuredRes),
+    };
+  } catch {
+    return {
+      slides: fallbackSlides,
+      services: fallbackServices,
+      guideHighlight: fallbackGuideHighlight,
+      featured: featuredExperiences,
+    };
+  }
+};

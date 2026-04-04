@@ -1,35 +1,26 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
+import { bookingsApi } from '../../services/api';
+import type { RootState } from '../index';
 import { logout } from './authSlice';
 
 export type BookingStatus = 'Confirmed' | 'Pending' | 'Cancelled';
+export type BookingType = 'guide' | 'experience';
 
 export type Booking = {
   id: string;
-  guideName: string;
-  date: string;
+  type: BookingType;
+  guideName?: string;
+  experienceId?: string;
+  experienceTitle?: string;
+  guideId?: string;
+  location?: string;
+  date?: string;
+  startDate?: string;
+  endDate?: string;
+  guests?: number;
+  totalPrice?: number;
   status: BookingStatus;
 };
-
-const demoBookings: Booking[] = [
-  {
-    id: 'bk_1',
-    guideName: 'Youssef El Idrissi',
-    date: '2026-04-12',
-    status: 'Confirmed',
-  },
-  {
-    id: 'bk_2',
-    guideName: 'Salma Bennis',
-    date: '2026-04-25',
-    status: 'Pending',
-  },
-  {
-    id: 'bk_3',
-    guideName: 'Hassan Amrani',
-    date: '2026-05-03',
-    status: 'Cancelled',
-  },
-];
 
 type BookingsState = {
   items: Booking[];
@@ -43,11 +34,86 @@ const initialState: BookingsState = {
   errorMessage: null,
 };
 
-// Simulates an API call so UI is already wired for backend integration later.
-export const fetchBookings = createAsyncThunk('bookings/fetchBookings', async () => {
-  await new Promise((resolve) => setTimeout(resolve, 700));
-  return demoBookings;
+const mapStatus = (status: string): BookingStatus => {
+  switch (status) {
+    case 'confirmed':
+      return 'Confirmed';
+    case 'cancelled':
+      return 'Cancelled';
+    default:
+      return 'Pending';
+  }
+};
+
+const mapBooking = (item: any): Booking => ({
+  id: item.id,
+  type: item.type,
+  guideName: item.guide?.name,
+  guideId: item.guide?.id,
+  experienceId: item.experience?.id,
+  experienceTitle: item.experience?.title,
+  location: item.experience?.location ?? item.guide?.city,
+  date: item.type === 'guide' ? String(item.start_date).slice(0, 10) : undefined,
+  startDate: String(item.start_date).slice(0, 10),
+  endDate: String(item.end_date).slice(0, 10),
+  guests: item.guests,
+  totalPrice: item.total_price,
+  status: mapStatus(item.status),
 });
+
+export const fetchBookings = createAsyncThunk(
+  'bookings/fetchBookings',
+  async (_, { getState, rejectWithValue }) => {
+    try {
+      const token = (getState() as RootState).auth.token;
+
+      if (!token) {
+        return rejectWithValue('Please log in to view your bookings.');
+      }
+
+      const payload = await bookingsApi.list(token);
+      return payload.map(mapBooking);
+    } catch (error) {
+      return rejectWithValue(error instanceof Error ? error.message : 'Failed to fetch bookings');
+    }
+  }
+);
+
+export const createExperienceBooking = createAsyncThunk(
+  'bookings/createExperienceBooking',
+  async (
+    data: {
+      experienceId: string;
+      experienceTitle: string;
+      location: string;
+      startDate: string;
+      endDate: string;
+      guests: number;
+      totalPrice: number;
+    },
+    { getState, rejectWithValue },
+  ) => {
+    try {
+      const token = (getState() as RootState).auth.token;
+
+      if (!token) {
+        return rejectWithValue('Please log in before booking.');
+      }
+
+      const payload = await bookingsApi.create(token, {
+        type: 'experience',
+        experienceId: data.experienceId,
+        startDate: data.startDate,
+        endDate: data.endDate,
+        guests: data.guests,
+        totalPrice: data.totalPrice,
+      });
+      return mapBooking(payload);
+    } catch (error) {
+      return rejectWithValue(error instanceof Error ? error.message : 'Booking failed');
+    }
+  }
+);
 
 const bookingsSlice = createSlice({
   name: 'bookings',
@@ -66,11 +132,24 @@ const bookingsSlice = createSlice({
       })
       .addCase(fetchBookings.fulfilled, (state, action) => {
         state.loading = false;
-        state.items = action.payload;
+        const fetchedItems = action.payload;
+        const fetchedIds = new Set(fetchedItems.map((item) => item.id));
+        const preservedLocalExperienceBookings = state.items.filter(
+          (item) => item.type === 'experience' && !fetchedIds.has(item.id),
+        );
+
+        state.items = [...preservedLocalExperienceBookings, ...fetchedItems];
       })
-      .addCase(fetchBookings.rejected, (state) => {
+      .addCase(fetchBookings.rejected, (state, action) => {
         state.loading = false;
-        state.errorMessage = 'Failed to load guide bookings. Pull to refresh and try again.';
+        state.errorMessage = (action.payload as string) || 'Failed to load bookings. Pull to refresh and try again.';
+      })
+      .addCase(createExperienceBooking.fulfilled, (state, action) => {
+        state.items = [action.payload, ...state.items];
+        state.errorMessage = null;
+      })
+      .addCase(createExperienceBooking.rejected, (state, action) => {
+        state.errorMessage = (action.payload as string) || 'Booking failed.';
       })
       .addCase(logout, (state) => {
         state.items = [];
