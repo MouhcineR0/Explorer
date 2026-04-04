@@ -92,7 +92,16 @@ export default function Orders() {
               style={styles.bookingCard}
             >
               <View style={styles.cardTopRow}>
-                <Text style={styles.guideName}>{booking.guideName}</Text>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.guideName}>
+                    {booking.type === 'experience'
+                      ? booking.experienceTitle
+                      : booking.guideName}
+                  </Text>
+                  {booking.type === 'experience' && booking.location ? (
+                    <Text style={styles.locationText}>{booking.location}</Text>
+                  ) : null}
+                </View>
                 <View
                   style={[
                     styles.badge,
@@ -104,7 +113,13 @@ export default function Orders() {
                   </Text>
                 </View>
               </View>
-              <Text style={styles.dateLabel}>Reserved Date: {booking.date}</Text>
+              {booking.type === 'experience' ? (
+                <Text style={styles.dateLabel}>
+                  Dates: {booking.startDate} - {booking.endDate} · Guests: {booking.guests}
+                </Text>
+              ) : (
+                <Text style={styles.dateLabel}>Reserved Date: {booking.date}</Text>
+              )}
             </Animated.View>
           ))}
         </View>
@@ -181,6 +196,12 @@ const styles = StyleSheet.create({
   badgeText: {
     fontSize: 12,
     fontFamily: 'PoppinsMed',
+  },
+  locationText: {
+    marginTop: 2,
+    fontFamily: 'Inter',
+    fontSize: 12,
+    color: '#6B7280',
   },
   dateLabel: {
     marginTop: 8,
