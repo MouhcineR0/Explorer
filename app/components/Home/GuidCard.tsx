@@ -11,8 +11,13 @@ import Animated, {
     withSpring,
     withTiming
 } from 'react-native-reanimated'
+import { fallbackGuideHighlight, HomeGuideHighlight } from '../../data/homeContent'
 
-const GuidCard = () => {
+type GuidCardProps = {
+    guide?: HomeGuideHighlight;
+};
+
+const GuidCard = ({ guide = fallbackGuideHighlight }: GuidCardProps) => {
     const pulseAnimation = useSharedValue(1);
     const badgeRotate = useSharedValue(0);
     const imageRotate = useSharedValue(-8);
@@ -48,7 +53,7 @@ const GuidCard = () => {
             -1,
             true
         );
-    }, []);
+    }, [badgeRotate, imageRotate, pulseAnimation]);
 
     const pulseStyle = useAnimatedStyle(() => ({
         transform: [{ scale: pulseAnimation.value }],
@@ -82,7 +87,7 @@ const GuidCard = () => {
                 className='text-gray-100 tracking-[3px] text-xs'
                 style={{ fontFamily: 'PoppinsMed' }}
             >
-                LIVE GUIDES
+                {guide.statusLabel}
             </Text>
             </View>
             <View className='p-2 rounded-full bg-white/10 border border-white/20'>
@@ -96,13 +101,13 @@ const GuidCard = () => {
             className='text-white text-[26px]'
             style={{ fontFamily: 'PoppinsBold' }}
             >
-            Experience
+            {guide.name}
             </Text>
             <Text
             className='text-[26px] text-[#FDBA74]'
             style={{ fontFamily: 'PoppinsBold' }}
             >
-            Authenticity.
+            {guide.subtitle}
             </Text>
         </View>
 
@@ -111,7 +116,7 @@ const GuidCard = () => {
             className='mt-4 text-gray-200 w-[70%] text-[13px]'
             style={{ fontFamily: 'PoppinsMed', lineHeight: 20 }}
         >
-            Connect with passionate locals for tours you won&apos;t find in books.
+            {guide.description}
         </Text>
 
     {/* CTA + image */}
@@ -142,7 +147,7 @@ const GuidCard = () => {
                 className='text-white text-xs'
                 style={{ fontFamily: 'PoppinsMed' }}
                 >
-                Top Rated
+                {guide.badgeLabel}
                 </Text>
             </Animated.View>
 
@@ -152,7 +157,7 @@ const GuidCard = () => {
                 className='w-28 h-28 bg-[#22C55E] rounded-3xl items-center justify-center shadow-lg shadow-black/40'
             >
                 <Image
-                source={require('../../../assets/images/guide.png')}
+                source={{ uri: guide.image }}
                 resizeMode='contain'
                 className='w-20 h-20'
                 />

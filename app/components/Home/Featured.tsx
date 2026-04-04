@@ -4,7 +4,7 @@ import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native
 import Animated, { FadeInRight } from 'react-native-reanimated';
 import { featuredExperiences } from '../../data/featuredExperiences';
 import { useAppDispatch, useAppSelector } from '../../store';
-import { toggleWishlist } from '../../store/slices/wishlistSlice';
+import { toggleWishlistAsync } from '../../store/slices/wishlistSlice';
 
 const getCategoryIcon = (category: string) => {
   switch (category) {
@@ -27,35 +27,38 @@ const getCategoryIcon = (category: string) => {
   }
 };
 
-const Featured = () => {
+type FeaturedProps = {
+  data?: typeof featuredExperiences;
+};
+
+const Featured = ({ data = featuredExperiences }: FeaturedProps) => {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const wishlistItems = useAppSelector((state) => state.wishlist.items);
 
-  const featuredData = featuredExperiences.slice(0, 4);
+  const featuredData = data.slice(0, 4);
 
-  const isWishlisted = (id: number) => wishlistItems.some((item) => item.id === id);
+  const isWishlisted = (id: string) => wishlistItems.some((item) => item.id === id);
 
   return (
-    <View className='flex items-start justify-start flex-col gap-2 mt-6'>
-        <View className='flex-row justify-between items-center w-full px-6'>
-            <Text className="text-lg" style={{fontFamily : "PoppinsMed"}}>Featured Experiences</Text>
-            <Pressable onPress={() => router.push('/(tabs)/AllFeatured')}>
-                <Text className='text-[#F97316]' style={{fontFamily : "PoppinsMed"}}>View All</Text>
-            </Pressable>
-        </View>
-        {/* slider */}
-        <FlatList
+    <View className="flex items-start justify-start flex-col gap-2 mt-6">
+      <View className="flex-row justify-between items-center w-full px-6">
+        <Text className="text-lg" style={{ fontFamily: 'PoppinsMed' }}>Featured Experiences</Text>
+        <Pressable onPress={() => router.push('/(tabs)/AllFeatured')}>
+          <Text className="text-accent-500" style={{ fontFamily: 'PoppinsMed' }}>View All</Text>
+        </Pressable>
+      </View>
+      <FlatList
         data={featuredData}
         horizontal
         pagingEnabled
         showsHorizontalScrollIndicator={false}
         renderItem={({ item, index }) => (
-            <Animated.View 
-              entering={FadeInRight.duration(600).delay(100 * index)}
-              style={{ paddingVertical: 16 , width : 300}}
-            >
-            <Pressable 
+          <Animated.View
+            entering={FadeInRight.duration(600).delay(100 * index)}
+            style={{ paddingVertical: 16, width: 300 }}
+          >
+            <Pressable
               onPress={() => router.push({
                 pathname: '/(tabs)/FeaturedDetails',
                 params: {
@@ -66,65 +69,58 @@ const Featured = () => {
                   price: item.price,
                   location: item.location,
                   image: item.image,
-                  color: item.color
-                }
+                  color: item.color,
+                },
               })}
-              className='mx-3' 
+              className="mx-3"
               style={{
-                backgroundColor: "#fff",
+                backgroundColor: '#FCFBF8',
                 borderRadius: 22,
-                overflow: "hidden",
-                elevation: 6
+                overflow: 'hidden',
+                elevation: 6,
               }}
             >
-                <Pressable
-                  onPress={() => dispatch(toggleWishlist(item))}
-                  style={styles.heartButton}
-                >
-                  <MaterialIcons
-                    name={isWishlisted(item.id) ? 'favorite' : 'favorite-border'}
-                    size={22}
-                    color={isWishlisted(item.id) ? '#EF4444' : '#374151'}
-                  />
-                </Pressable>
-
-                <Image
-                source={{ uri: item.image }}
-                style={{ width: "100%", height: 220 }}
+              <Pressable
+                onPress={() => dispatch(toggleWishlistAsync(item))}
+                style={styles.heartButton}
+              >
+                <MaterialIcons
+                  name={isWishlisted(item.id) ? 'favorite' : 'favorite-border'}
+                  size={22}
+                  color={isWishlisted(item.id) ? '#EF4444' : '#374151'}
                 />
+              </Pressable>
 
-                <View style={{ padding: 14 }} className='flex flex-col gap-2'>
-                    <View className='flex flex-row items-center gap-1'>
-                      {getCategoryIcon(item.category)}
-                        <Text style={{ fontSize: 12, color: item.color, fontWeight: "600" }}>
-                            {item.category}
-                        </Text>
-                    </View>
+              <Image source={{ uri: item.image }} style={{ width: '100%', height: 220 }} />
 
-                    <Text style={{ fontSize: 18, fontWeight: "bold" }}>
-                        {item.title}
-                    </Text>
-
-                    <Text className=''>
-                        {item.description}
-                    </Text>
-
-                    <View className='mt-2 flex flex-row items-center'>
-                        <Text style={{ color: "#ff7a00", fontWeight: "600" }}>
-                            From ${item.price}/night
-                        </Text>
-                        <MaterialIcons name="arrow-forward" size={16} color="orange" />
-                    </View>
+              <View style={{ padding: 14 }} className="flex flex-col gap-2">
+                <View className="flex flex-row items-center gap-1">
+                  {getCategoryIcon(item.category)}
+                  <Text style={{ fontSize: 12, color: item.color, fontWeight: '600' }}>
+                    {item.category}
+                  </Text>
                 </View>
-            </Pressable>
-            </Animated.View>
-        )}
-        />
-    </View>
-  )
-}
 
-export default Featured
+                <Text style={{ fontSize: 18, fontWeight: 'bold' }}>{item.title}</Text>
+
+                <Text>{item.description}</Text>
+
+                <View className="mt-2 flex flex-row items-center">
+                  <Text style={{ color: '#ff7a00', fontWeight: '600' }}>
+                    From ${item.price}/night
+                  </Text>
+                  <MaterialIcons name="arrow-forward" size={16} color="orange" />
+                </View>
+              </View>
+            </Pressable>
+          </Animated.View>
+        )}
+      />
+    </View>
+  );
+};
+
+export default Featured;
 
 const styles = StyleSheet.create({
   heartButton: {
@@ -139,4 +135,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-})
+});

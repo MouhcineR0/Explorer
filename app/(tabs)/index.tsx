@@ -1,66 +1,55 @@
+import { FontAwesome6 } from '@expo/vector-icons';
 import { useRouter } from "expo-router";
-import { useEffect, useRef, useState } from "react";
-import { FlatList, ImageBackground, Pressable, ScrollView, StatusBar, Text, useWindowDimensions, View } from "react-native";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, ImageBackground, Pressable, ScrollView, StatusBar, Text, View } from "react-native";
 import Animated, { FadeInDown, FadeInUp } from "react-native-reanimated";
 import Featured from "../components/Home/Featured";
 import GuidCard from "../components/Home/GuidCard";
 import Services from "../components/Home/Services";
 import Slider from "../components/Home/Slider";
+import { featuredExperiences } from '../data/featuredExperiences';
+import {
+    fallbackGuideHighlight,
+    fallbackServices,
+    fallbackSlides,
+    HomeGuideHighlight,
+    HomeService,
+    HomeSlide,
+} from '../data/homeContent';
+import { fetchHomePayload } from '../services/homeApi';
 
 // import './global.css';
 
 export default function Index() {
   const router = useRouter();
-  
-  const { width } = useWindowDimensions();
-  const cardWidth = width * 0.9;
-  const [activeIndex, setActiveIndex] = useState(500);
-  const flatListRef = useRef<FlatList>(null);
-
+  const [slides, setSlides] = useState<HomeSlide[]>(fallbackSlides);
+  const [services, setServices] = useState<HomeService[]>(fallbackServices);
+  const [guideHighlight, setGuideHighlight] = useState<HomeGuideHighlight>(fallbackGuideHighlight);
+  const [featured, setFeatured] = useState(featuredExperiences);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setActiveIndex((prevIndex) => {
-        const nextIndex = prevIndex + 1;
-        flatListRef.current?.scrollToIndex({
-          index: nextIndex,
-          animated: true,
-        });
-        return nextIndex;
-      });
-    }, 5000);
-    return () => clearInterval(interval);
+    let mounted = true;
+
+    const loadHome = async () => {
+      const payload = await fetchHomePayload();
+      if (!mounted) {
+        return;
+      }
+
+      setSlides(payload.slides);
+      setServices(payload.services);
+      setGuideHighlight(payload.guideHighlight);
+      setFeatured(payload.featured);
+      setLoading(false);
+    };
+
+    loadHome();
+
+    return () => {
+      mounted = false;
+    };
   }, []);
-
- const slides = [
-  {
-    id: 1,
-    title: "Marrakech",
-    subtitle: "The Red City awaits you",
-    badge: "TOP DESTINATION",
-    image: require("../../assets/images/marrakech.png"),
-  },
-  {
-    id: 2,
-    title: "Sahara Desert",
-    subtitle: "Endless dunes and sunsets",
-    badge: "ADVENTURE",
-    image: require("../../assets/images/sahara.jpg"),
-  },
-  {
-    id: 3,
-    title: "Chefchaouen",
-    subtitle: "The Blue Pearl of Morocco",
-    badge: "CITY BREAK",
-    image: require("../../assets/images/chefchaoun.png"),
-  },
-];
-
-  // infinite scroll by repeating slides
-  const infiniteSlides = Array.from({ length: 1000 }, (_, i) => ({
-    ...slides[i % slides.length],
-    uniqueId: i,
-  }));
 
   return (
     <>
@@ -71,7 +60,7 @@ export default function Index() {
         source={require("../../assets/images/zelij.png")}
         style={{ flex: 1 }}
         resizeMode="cover"
-        imageStyle={{ opacity: 0.12 }}
+        imageStyle={{ opacity: 0.08 }}
       >
       <ScrollView
         style={{ flex: 1 , backgroundColor: "transparent"}}
@@ -85,18 +74,15 @@ export default function Index() {
           className="justify-center items-center z-[1] mt-5"
         >
           {/* Slider component */}
-          <Slider />
+          <Slider slides={slides} />
         </Animated.View>
 
         <Animated.View entering={FadeInUp.duration(700).delay(260)} className="px-6 mt-2">
           <Pressable
             onPress={() => router.push('/(tabs)/Search' as any)}
-            className="flex-row items-center justify-between bg-white rounded-2xl px-4 py-3 border border-gray-200"
+            className="flex-row items-center justify-between bg-sand-50 rounded-2xl px-4 py-3 border border-sand-200"
           >
             <View className="flex-row items-center gap-3">
-              <View className="bg-[#F97316]/10 p-2 rounded-xl">
-                <Text style={{ color: '#F97316', fontSize: 14 }}>🔍</Text>
-              </View>
               <View>
                 <Text className="text-gray-400 text-xs">Search experiences</Text>
                 <Text style={{ fontFamily: 'PoppinsMed', color: '#111827' }}>Where do you want to go?</Text>
@@ -104,9 +90,9 @@ export default function Index() {
             </View>
             <Pressable
               onPress={() => router.push({ pathname: '/(tabs)/Search' as any, params: { openFilter: '1' } })}
-              className="bg-[#0F3D5E] p-2 rounded-xl"
+              className="bg-brand-900 p-2 rounded-xl"
             >
-              <Text style={{ color: 'white', fontSize: 12 }}>Filter</Text>
+              <FontAwesome6 name="sliders" size={16} color="white" />
             </Pressable>
           </Pressable>
         </Animated.View>
@@ -114,16 +100,22 @@ export default function Index() {
 
           {/* services section */}
           <Animated.View entering={FadeInUp.duration(800).delay(400)}>
-            <Services />
+            <Services services={services} />
           </Animated.View>
 
           {/* Featured Experience */}
           <Animated.View entering={FadeInUp.duration(800).delay(600)}>
-            <GuidCard />
+            <GuidCard guide={guideHighlight} />
           </Animated.View>
           
           <Animated.View entering={FadeInUp.duration(800).delay(800)}>
-            <Featured />
+            {loading ? (
+              <View className="items-center py-8">
+                <ActivityIndicator size="small" color="#0F3D5E" />
+              </View>
+            ) : (
+              <Featured data={featured} />
+            )}
           </Animated.View>
       </ScrollView>
       </ImageBackground>

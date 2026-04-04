@@ -1,11 +1,12 @@
 import { FontAwesome6, Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import React from 'react';
-import { FlatList, Image, Pressable, StatusBar, Text, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, FlatList, Image, Pressable, StatusBar, Text, View } from 'react-native';
 import Animated, { FadeInDown, FadeInRight } from 'react-native-reanimated';
 import { featuredExperiences } from '../data/featuredExperiences';
+import { experiencesApi, toFeaturedExperience } from '../services/api';
 import { useAppDispatch, useAppSelector } from '../store';
-import { toggleWishlist } from '../store/slices/wishlistSlice';
+import { toggleWishlistAsync } from '../store/slices/wishlistSlice';
 
 const getCategoryIcon = (category: string) => {
   switch (category) {
@@ -32,10 +33,38 @@ const AllFeatured = () => {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const wishlistItems = useAppSelector((state) => state.wishlist.items);
+  const [items, setItems] = useState(featuredExperiences);
+  const [loading, setLoading] = useState(true);
 
-  const isWishlisted = (id: number) => wishlistItems.some((item) => item.id === id);
+  useEffect(() => {
+    let mounted = true;
 
-  const handleItemPress = (item: any) => {
+    experiencesApi
+      .list({ limit: 20 })
+      .then((payload) => {
+        if (mounted) {
+          setItems(payload.map((item, index) => toFeaturedExperience(item, index)));
+        }
+      })
+      .catch(() => {
+        if (mounted) {
+          setItems(featuredExperiences);
+        }
+      })
+      .finally(() => {
+        if (mounted) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const isWishlisted = (id: string) => wishlistItems.some((item) => item.id === id);
+
+  const handleItemPress = (item: typeof featuredExperiences[number]) => {
     router.push({
       pathname: '/(tabs)/FeaturedDetails',
       params: {
@@ -46,8 +75,8 @@ const AllFeatured = () => {
         price: item.price,
         location: item.location,
         image: item.image,
-        color: item.color
-      }
+        color: item.color,
+      },
     });
   };
 
@@ -55,11 +84,7 @@ const AllFeatured = () => {
     <>
       <StatusBar barStyle="dark-content" backgroundColor="transparent" />
       <View className="flex-1 bg-white">
-        {/* Header */}
-        <Animated.View 
-          entering={FadeInDown.duration(600)}
-          className="pt-12 pb-4 px-6 bg-white border-b border-gray-200"
-        >
+        <Animated.View entering={FadeInDown.duration(600)} className="pt-12 pb-4 px-6 bg-white border-b border-gray-200">
           <View className="flex-row items-center justify-between">
             <Pressable onPress={() => router.back()} className="p-2">
               <Ionicons name="arrow-back" size={24} color="#000" />
@@ -71,80 +96,73 @@ const AllFeatured = () => {
           </View>
         </Animated.View>
 
-        {/* Featured List */}
-        <FlatList
-          data={featuredExperiences}
-          numColumns={2}
-          contentContainerStyle={{ padding: 16, paddingBottom: 24 }}
-          showsVerticalScrollIndicator={false}
-          renderItem={({ item, index }) => (
-            <Animated.View
-              entering={FadeInRight.duration(600).delay(100 * index)}
-              style={{ width: '50%', padding: 8 }}
-            >
-              <Pressable
-                onPress={() => handleItemPress(item)}
-                style={{
-                  backgroundColor: "#fff",
-                  borderRadius: 16,
-                  overflow: "hidden",
-                  elevation: 4,
-                  shadowColor: '#000',
-                  shadowOffset: { width: 0, height: 2 },
-                  shadowOpacity: 0.1,
-                  shadowRadius: 4,
-                }}
-              >
+        {loading ? (
+          <View className="flex-1 items-center justify-center">
+            <ActivityIndicator size="small" color="#0F3D5E" />
+          </View>
+        ) : (
+          <FlatList
+            data={items}
+            numColumns={2}
+            contentContainerStyle={{ padding: 16, paddingBottom: 24 }}
+            showsVerticalScrollIndicator={false}
+            renderItem={({ item, index }) => (
+              <Animated.View entering={FadeInRight.duration(600).delay(100 * index)} style={{ width: '50%', padding: 8 }}>
                 <Pressable
-                  onPress={() => dispatch(toggleWishlist(item))}
-                  className="absolute top-2 right-2 z-20 bg-white/90 rounded-full p-2"
+                  onPress={() => handleItemPress(item)}
+                  style={{
+                    backgroundColor: '#fff',
+                    borderRadius: 16,
+                    overflow: 'hidden',
+                    elevation: 4,
+                    shadowColor: '#000',
+                    shadowOffset: { width: 0, height: 2 },
+                    shadowOpacity: 0.1,
+                    shadowRadius: 4,
+                  }}
                 >
-                  <MaterialIcons
-                    name={isWishlisted(item.id) ? 'favorite' : 'favorite-border'}
-                    size={18}
-                    color={isWishlisted(item.id) ? '#EF4444' : '#374151'}
-                  />
+                  <Pressable
+                    onPress={() => dispatch(toggleWishlistAsync(item))}
+                    className="absolute top-2 right-2 z-20 bg-white/90 rounded-full p-2"
+                  >
+                    <MaterialIcons
+                      name={isWishlisted(item.id) ? 'favorite' : 'favorite-border'}
+                      size={18}
+                      color={isWishlisted(item.id) ? '#EF4444' : '#374151'}
+                    />
+                  </Pressable>
+
+                  <Image source={{ uri: item.image }} style={{ width: '100%', height: 140 }} />
+
+                  <View style={{ padding: 10 }} className="flex flex-col gap-1">
+                    <View className="flex flex-row items-center gap-1">
+                      {getCategoryIcon(item.category)}
+                      <Text style={{ fontSize: 10, color: item.color, fontWeight: '600' }}>
+                        {item.category}
+                      </Text>
+                    </View>
+
+                    <Text style={{ fontSize: 14, fontWeight: 'bold' }} numberOfLines={1}>
+                      {item.title}
+                    </Text>
+
+                    <Text className="text-gray-600 text-xs" numberOfLines={2}>
+                      {item.description}
+                    </Text>
+
+                    <View className="mt-1 flex flex-row items-center justify-between">
+                      <Text style={{ color: '#ff7a00', fontWeight: '600', fontSize: 12 }}>
+                        ${item.price}/night
+                      </Text>
+                      <MaterialIcons name="arrow-forward" size={14} color="orange" />
+                    </View>
+                  </View>
                 </Pressable>
-
-                <Image
-                  source={{ uri: item.image }}
-                  style={{ width: "100%", height: 140 }}
-                />
-
-                <View style={{ padding: 10 }} className="flex flex-col gap-1">
-                  <View className="flex flex-row items-center gap-1">
-                    {getCategoryIcon(item.category)}
-                    <Text style={{ fontSize: 10, color: item.color, fontWeight: "600" }}>
-                      {item.category}
-                    </Text>
-                  </View>
-
-                  <Text 
-                    style={{ fontSize: 14, fontWeight: "bold" }}
-                    numberOfLines={1}
-                  >
-                    {item.title}
-                  </Text>
-
-                  <Text 
-                    className="text-gray-600 text-xs"
-                    numberOfLines={2}
-                  >
-                    {item.description}
-                  </Text>
-
-                  <View className="mt-1 flex flex-row items-center justify-between">
-                    <Text style={{ color: "#ff7a00", fontWeight: "600", fontSize: 12 }}>
-                      ${item.price}/night
-                    </Text>
-                    <MaterialIcons name="arrow-forward" size={14} color="orange" />
-                  </View>
-                </View>
-              </Pressable>
-            </Animated.View>
-          )}
-          keyExtractor={(item) => item.id.toString()}
-        />
+              </Animated.View>
+            )}
+            keyExtractor={(item) => item.id}
+          />
+        )}
       </View>
     </>
   );

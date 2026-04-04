@@ -1,15 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
-import { FlatList, ImageBackground, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { FlatList, ImageBackground, Text, useWindowDimensions, View } from 'react-native';
 import Animated, {
-  Easing,
-  useAnimatedStyle,
-  useSharedValue,
-  withRepeat,
-  withSequence,
-  withTiming
+    Easing,
+    useAnimatedStyle,
+    useSharedValue,
+    withRepeat,
+    withSequence,
+    withTiming
 } from 'react-native-reanimated';
+import { fallbackSlides, HomeSlide } from '../../data/homeContent';
 
-const Slider = () => {
+type SliderProps = {
+  slides?: HomeSlide[];
+};
+
+const Slider = ({ slides = fallbackSlides }: SliderProps) => {
   
   const { width } = useWindowDimensions();
   const cardWidth = width * 0.9;
@@ -21,31 +26,11 @@ const Slider = () => {
   const titleOpacity = useSharedValue(0);
   const subtitleOpacity = useSharedValue(0);
 
-  const slides = [
-    {
-      id: 1,
-      title: "Marrakech",
-      subtitle: "The Red City awaits you",
-      badge: "TOP DESTINATION",
-      image: require("../../../assets/images/marrakech.png"),
-    },
-    {
-      id: 2,
-      title: "Sahara Desert",
-      subtitle: "Endless dunes and sunsets",
-      badge: "ADVENTURE",
-      image: require("../../../assets/images/sahara.jpg"),
-    },
-    {
-      id: 3,
-      title: "Chefchaouen",
-      subtitle: "The Blue Pearl of Morocco",
-      badge: "CITY BREAK",
-      image: require("../../../assets/images/chefchaoun.png"),
-    },
-  ];
-
   useEffect(() => {
+    if (slides.length === 0) {
+      return;
+    }
+
     // Badge pulse animation
     badgeScale.value = withRepeat(
       withSequence(
@@ -67,9 +52,13 @@ const Slider = () => {
       });
     }, 5000);
     return () => clearInterval(interval);
-  }, []);
+  }, [badgeScale, slides.length]);
 
   useEffect(() => {
+    if (slides.length === 0) {
+      return;
+    }
+
     // Fade in title and subtitle when slide changes
     titleOpacity.value = 0;
     subtitleOpacity.value = 0;
@@ -79,7 +68,7 @@ const Slider = () => {
       withTiming(0, { duration: 200 }),
       withTiming(1, { duration: 600, easing: Easing.out(Easing.ease) })
     );
-  }, [activeIndex]);
+  }, [activeIndex, slides.length, subtitleOpacity, titleOpacity]);
 
   const badgeAnimatedStyle = useAnimatedStyle(() => ({
     transform: [{ scale: badgeScale.value }],
@@ -121,7 +110,7 @@ const Slider = () => {
           }}
         >
           <ImageBackground
-            source={item.image}
+            source={{ uri: item.image }}
             style={{
               width: cardWidth,
               height: 220,
@@ -200,7 +189,7 @@ const Slider = () => {
                       borderRadius: 999,
                       backgroundColor: isActive
                         ? "#F97316"
-                        : "rgba(255,255,255,0.5)",
+                        : "rgba(248,245,240,0.7)",
                     }}
                   />
                 );
@@ -214,5 +203,3 @@ const Slider = () => {
 }
 
 export default Slider
-
-const styles = StyleSheet.create({})

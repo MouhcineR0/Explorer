@@ -1,28 +1,15 @@
 import { Ionicons, MaterialIcons } from '@expo/vector-icons'
-import { Href, Link } from 'expo-router'
+import { Link } from 'expo-router'
 import React from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, Text, View } from 'react-native'
 import Animated, { FadeInUp } from 'react-native-reanimated'
+import { fallbackServices, HomeService } from '../../data/homeContent'
 
-const Services = () => {
+type ServicesProps = {
+  services?: HomeService[];
+};
 
-    // ghanmapihom mazal
-
-  type Service = {
-    icon : string,
-    color : string, 
-    bg : string, 
-    label : string, 
-    type : string, 
-    link : Href, 
-  }
-
-  const services : Service[]= [
-    { icon: 'sim-card', color: '#2563EB', bg: 'bg-blue-100', label: 'SIM', type: 'material', link : "/Agencies" },
-    { icon: 'cash', color: '#D97706', bg: 'bg-amber-100', label: 'Cash', type: 'ionicon', link : "/Agencies" },
-    { icon: 'bed', color: '#059669', bg: 'bg-emerald-100', label: 'Stays', type: 'material', link : "/Agencies" },
-    { icon: 'directions-car', color: '#E11D48', bg: 'bg-rose-100', label: 'Ride', type: 'material', link : "/Agencies" },
-  ];
+const Services = ({ services = fallbackServices }: ServicesProps) => {
 
   return (
     <View className="flex flex-col gap-3 w-full mt-3 px-6">
@@ -37,14 +24,14 @@ const Services = () => {
         </View>
         <Link href={"/(tabs)" as any}>
           <Pressable>
-            <Text className="text-[#F97316]" style={{ fontFamily: "PoppinsMed" }}>
+            <Text className="text-accent-500" style={{ fontFamily: "PoppinsMed" }}>
               View all
             </Text>
           </Pressable>
         </Link>
       </View>
 
-      <View className="bg-white/90 border border-gray-200 rounded-2xl p-4">
+      <View className="bg-sand-50/95 border border-sand-200 rounded-2xl p-4">
         <View className="flex flex-row justify-between items-center">
           {services.map((service, index) => (
             <Animated.View
@@ -75,5 +62,3 @@ const Services = () => {
 }
 
 export default Services
-
-const styles = StyleSheet.create({})

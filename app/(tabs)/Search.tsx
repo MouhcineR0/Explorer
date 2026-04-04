@@ -1,30 +1,60 @@
 import { Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useEffect, useMemo, useState } from 'react';
-import { FlatList, Image, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, FlatList, Image, Modal, Pressable, Animated as RNAnimated, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { featuredExperiences } from '../data/featuredExperiences';
+import { experiencesApi, toFeaturedExperience } from '../services/api';
 
 const Search = () => {
   const router = useRouter();
   const { openFilter } = useLocalSearchParams();
 
+  const [items, setItems] = useState(featuredExperiences);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('All');
   const [location, setLocation] = useState('All');
   const [minPrice, setMinPrice] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
   const [filterVisible, setFilterVisible] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const slideAnim = useRef(new RNAnimated.Value(500)).current;
+
+  useEffect(() => {
+    let mounted = true;
+
+    experiencesApi
+      .list({ limit: 40 })
+      .then((payload) => {
+        if (mounted) {
+          setItems(payload.map((item, index) => toFeaturedExperience(item, index)));
+        }
+      })
+      .catch(() => {
+        if (mounted) {
+          setItems(featuredExperiences);
+        }
+      })
+      .finally(() => {
+        if (mounted) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const categories = useMemo(() => {
-    const values = featuredExperiences.map((item) => item.category);
+    const values = items.map((item) => item.category);
     return ['All', ...Array.from(new Set(values))];
-  }, []);
+  }, [items]);
 
   const locations = useMemo(() => {
-    const values = featuredExperiences.map((item) => item.location.split(',')[0].trim());
+    const values = items.map((item) => item.location.split(',')[0].trim());
     return ['All', ...Array.from(new Set(values))];
-  }, []);
+  }, [items]);
 
   useEffect(() => {
     if (openFilter === '1') {
@@ -32,11 +62,28 @@ const Search = () => {
     }
   }, [openFilter]);
 
+  useEffect(() => {
+    if (filterVisible) {
+      RNAnimated.spring(slideAnim, {
+        toValue: 0,
+        useNativeDriver: true,
+        tension: 65,
+        friction: 11,
+      }).start();
+    } else {
+      RNAnimated.timing(slideAnim, {
+        toValue: 500,
+        duration: 220,
+        useNativeDriver: true,
+      }).start();
+    }
+  }, [filterVisible, slideAnim]);
+
   const filtered = useMemo(() => {
     const min = minPrice ? Number(minPrice) : null;
     const max = maxPrice ? Number(maxPrice) : null;
 
-    return featuredExperiences.filter((item) => {
+    return items.filter((item) => {
       const matchesQuery = query
         ? [item.title, item.description, item.location, item.category]
             .join(' ')
@@ -47,13 +94,12 @@ const Search = () => {
       const matchesCategory = category === 'All' ? true : item.category === category;
       const place = item.location.split(',')[0].trim();
       const matchesLocation = location === 'All' ? true : place === location;
-
       const matchesMin = min === null ? true : item.price >= min;
       const matchesMax = max === null ? true : item.price <= max;
 
       return matchesQuery && matchesCategory && matchesLocation && matchesMin && matchesMax;
     });
-  }, [query, category, location, minPrice, maxPrice]);
+  }, [category, items, location, maxPrice, minPrice, query]);
 
   return (
     <View style={styles.container}>
@@ -85,49 +131,56 @@ const Search = () => {
         </Pressable>
       </View>
 
-      <FlatList
-        data={filtered}
-        keyExtractor={(item) => item.id.toString()}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 120, paddingHorizontal: 16 }}
-        renderItem={({ item, index }) => (
-          <Animated.View entering={FadeInUp.duration(450).delay(index * 60)} style={styles.card}>
-            <Pressable
-              onPress={() =>
-                router.push({
-                  pathname: '/(tabs)/FeaturedDetails',
-                  params: {
-                    id: item.id,
-                    title: item.title,
-                    category: item.category,
-                    description: item.description,
-                    price: item.price,
-                    location: item.location,
-                    image: item.image,
-                    color: item.color,
-                  },
-                })
-              }
-            >
-              <Image source={{ uri: item.image }} style={styles.image} />
-              <View style={styles.cardBody}>
-                <View style={styles.badgeRow}>
-                  <View style={[styles.badge, { backgroundColor: item.color + '22' }]}> 
-                    <Text style={[styles.badgeText, { color: item.color }]}>{item.category}</Text>
+      {loading ? (
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+          <ActivityIndicator size="small" color="#0F3D5E" />
+        </View>
+      ) : (
+        <FlatList
+          data={filtered}
+          keyExtractor={(item) => item.id}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingBottom: 120, paddingHorizontal: 16 }}
+          renderItem={({ item, index }) => (
+            <Animated.View entering={FadeInUp.duration(450).delay(index * 60)} style={styles.card}>
+              <Pressable
+                onPress={() =>
+                  router.push({
+                    pathname: '/(tabs)/FeaturedDetails',
+                    params: {
+                      id: item.id,
+                      title: item.title,
+                      category: item.category,
+                      description: item.description,
+                      price: item.price,
+                      location: item.location,
+                      image: item.image,
+                      color: item.color,
+                    },
+                  })
+                }
+              >
+                <Image source={{ uri: item.image }} style={styles.image} />
+                <View style={styles.cardBody}>
+                  <View style={styles.badgeRow}>
+                    <View style={[styles.badge, { backgroundColor: `${item.color}22` }]}>
+                      <Text style={[styles.badgeText, { color: item.color }]}>{item.category}</Text>
+                    </View>
                   </View>
+                  <Text style={styles.title}>{item.title}</Text>
+                  <Text style={styles.location}>{item.location}</Text>
+                  <Text style={styles.price}>From ${item.price}/night</Text>
                 </View>
-                <Text style={styles.title}>{item.title}</Text>
-                <Text style={styles.location}>{item.location}</Text>
-                <Text style={styles.price}>From ${item.price}/night</Text>
-              </View>
-            </Pressable>
-          </Animated.View>
-        )}
-      />
+              </Pressable>
+            </Animated.View>
+          )}
+        />
+      )}
 
-      <Modal visible={filterVisible} animationType="slide" transparent>
+      <Modal visible={filterVisible} animationType="fade" transparent>
         <View style={styles.modalOverlay}>
-          <View style={styles.modalSheet}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => setFilterVisible(false)} />
+          <RNAnimated.View style={[styles.modalSheet, { transform: [{ translateY: slideAnim }] }]}>
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Filters</Text>
               <Pressable onPress={() => setFilterVisible(false)}>
@@ -139,14 +192,8 @@ const Search = () => {
               <Text style={styles.sectionLabel}>Category</Text>
               <View style={styles.pillRow}>
                 {categories.map((item) => (
-                  <Pressable
-                    key={item}
-                    onPress={() => setCategory(item)}
-                    style={[styles.pill, category === item && styles.pillActive]}
-                  >
-                    <Text style={[styles.pillText, category === item && styles.pillTextActive]}>
-                      {item}
-                    </Text>
+                  <Pressable key={item} onPress={() => setCategory(item)} style={[styles.pill, category === item && styles.pillActive]}>
+                    <Text style={[styles.pillText, category === item && styles.pillTextActive]}>{item}</Text>
                   </Pressable>
                 ))}
               </View>
@@ -154,14 +201,8 @@ const Search = () => {
               <Text style={styles.sectionLabel}>Location</Text>
               <View style={styles.pillRow}>
                 {locations.map((item) => (
-                  <Pressable
-                    key={item}
-                    onPress={() => setLocation(item)}
-                    style={[styles.pill, location === item && styles.pillActive]}
-                  >
-                    <Text style={[styles.pillText, location === item && styles.pillTextActive]}>
-                      {item}
-                    </Text>
+                  <Pressable key={item} onPress={() => setLocation(item)} style={[styles.pill, location === item && styles.pillActive]}>
+                    <Text style={[styles.pillText, location === item && styles.pillTextActive]}>{item}</Text>
                   </Pressable>
                 ))}
               </View>
@@ -170,36 +211,19 @@ const Search = () => {
               <View style={styles.priceRow}>
                 <View style={styles.priceInputWrap}>
                   <Text style={styles.priceLabel}>Min</Text>
-                  <TextInput
-                    value={minPrice}
-                    onChangeText={setMinPrice}
-                    keyboardType="numeric"
-                    placeholder="0"
-                    placeholderTextColor="#9CA3AF"
-                    style={styles.priceInput}
-                  />
+                  <TextInput value={minPrice} onChangeText={setMinPrice} keyboardType="numeric" placeholder="0" placeholderTextColor="#9CA3AF" style={styles.priceInput} />
                 </View>
                 <View style={styles.priceInputWrap}>
                   <Text style={styles.priceLabel}>Max</Text>
-                  <TextInput
-                    value={maxPrice}
-                    onChangeText={setMaxPrice}
-                    keyboardType="numeric"
-                    placeholder="300"
-                    placeholderTextColor="#9CA3AF"
-                    style={styles.priceInput}
-                  />
+                  <TextInput value={maxPrice} onChangeText={setMaxPrice} keyboardType="numeric" placeholder="300" placeholderTextColor="#9CA3AF" style={styles.priceInput} />
                 </View>
               </View>
 
-              <Pressable
-                style={styles.applyButton}
-                onPress={() => setFilterVisible(false)}
-              >
+              <Pressable style={styles.applyButton} onPress={() => setFilterVisible(false)}>
                 <Text style={styles.applyButtonText}>Apply filters</Text>
               </Pressable>
             </ScrollView>
-          </View>
+          </RNAnimated.View>
         </View>
       </Modal>
     </View>

@@ -1,95 +1,141 @@
-import { AntDesign } from '@expo/vector-icons'
-import React from 'react'
-import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { AntDesign } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { agenciesApi } from '../services/api';
 
-// Agencies data structure
 const agenciesData = [
   {
-    id: 1,
+    id: '1',
     name: 'Maroc Telecom',
     image: require('../../assets/images/maroctelecom.png'),
     description: 'Official SIM card agency',
     feature: 'Wide coverage',
+    website: 'https://www.iam.ma',
+    phone: '+212529000000',
+    locations: ['Marrakech - Gueliz', 'Casablanca - Maarif', 'Rabat - Agdal'],
+    plans: ['Traveler 5GB', 'Explorer 10GB', 'Unlimited Day Pass'],
   },
-  {
-    id: 2,
-    name: 'Orange Morocco',
-    image: require('../../assets/images/orangetelecom.png'),
-    description: 'Official SIM card agency',
-    feature: 'Urban specialist',
-  },
-  {
-    id: 3,
-    name: 'Inwi',
-    image: require('../../assets/images/inwitelecom.png'),
-    description: 'Official SIM card agency',
-    feature: 'Great value plans',
-  },
-]
+];
 
 const Agencies = () => {
-  //   const getAgencies = async () => {
-  //     const res = await axios.get("http://192.168.1.100:3306/api/agenciess");
-  //     console.log(res.data);
-  //     return res.data;
-  //   };
-  //   useEffect(() => {
-  //       console.log("ttttt");
-  //       const load = async () => {
-  //       const data = await getAgencies();
-  //       console.log("AGENCIES:ff", data);
-  //   };
+  const router = useRouter();
+  const [agencies, setAgencies] = useState<any[]>(agenciesData);
+  const [loading, setLoading] = useState(true);
 
-  //   load();
-  // });
+  useEffect(() => {
+    let mounted = true;
+
+    agenciesApi
+      .list()
+      .then((payload) => {
+        if (!mounted) {
+          return;
+        }
+
+        setAgencies(
+          payload.map((agency) => ({
+            id: agency.id,
+            name: agency.name,
+            image: agency.logoUrl ? { uri: agency.logoUrl } : require('../../assets/images/maroctelecom.png'),
+            description: agency.description,
+            feature: agency.city,
+            website: agency.websiteUrl ?? 'https://example.com',
+            phone: agency.phone ?? '+212600000000',
+            locations: [agency.city],
+            plans: agency.plans
+              ? Object.values(agency.plans).map((plan) => {
+                  if (typeof plan === 'string') {
+                    return plan;
+                  }
+                  if (plan && typeof plan === 'object' && 'title' in plan) {
+                    const value = plan as { title?: unknown; price?: unknown };
+                    return `${String(value.title ?? 'Plan')}${value.price ? ` - $${String(value.price)}` : ''}`;
+                  }
+                  return JSON.stringify(plan);
+                })
+              : ['Contact the agency for plan details'],
+          })),
+        );
+      })
+      .catch(() => {
+        if (mounted) {
+          setAgencies(agenciesData);
+        }
+      })
+      .finally(() => {
+        if (mounted) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   return (
-    <ScrollView style={styles.container} className=''>
-      {/* Header Section */}
+    <ScrollView style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.title}>SIM Card Agencies</Text>
-        <Text style={styles.subtitle}>
-          Find official mobile network providers
-        </Text>
+        <Text style={styles.subtitle}>Find official mobile network providers</Text>
       </View>
 
-      {/* Agencies List */}
       <View style={styles.agenciesList}>
-        {agenciesData.map((agency) => (
-          <View key={agency.id} style={styles.agencyCard}>
-            {/* Icon and Name */}
-            <View style={styles.agencyHeader}>
-              <View style={styles.iconContainer}>
-                <Image source={agency.image} style={styles.icon} resizeMode="contain" />
-              </View>
-              <View style={styles.agencyInfo}>
-                <Text style={styles.agencyName}>{agency.name}</Text>
-                <View style={styles.descriptionRow}>
-                  <Text style={styles.checkmark}>✓</Text>
-                  <Text style={styles.description}>{agency.description}</Text>
+        {loading ? (
+          <View style={{ paddingVertical: 24 }}>
+            <ActivityIndicator size="small" color="#0F3D5E" />
+          </View>
+        ) : (
+          agencies.map((agency) => (
+            <View key={agency.id} style={styles.agencyCard}>
+              <View style={styles.agencyHeader}>
+                <View style={styles.iconContainer}>
+                  <Image source={agency.image} style={styles.icon} resizeMode="contain" />
+                </View>
+                <View style={styles.agencyInfo}>
+                  <Text style={styles.agencyName}>{agency.name}</Text>
+                  <View style={styles.descriptionRow}>
+                    <Text style={styles.checkmark}>+</Text>
+                    <Text style={styles.description}>{agency.description}</Text>
+                  </View>
                 </View>
               </View>
-            </View>
 
-            {/* Feature and Button */}
-            <View style={styles.agencyFooter}>
-              <View style={styles.featureRow}>
-                <Text style={styles.locationIcon}>📍</Text>
-                <Text style={styles.feature}>{agency.feature}</Text>
+              <View style={styles.agencyFooter}>
+                <View style={styles.featureRow}>
+                  <Text style={styles.locationIcon}>o</Text>
+                  <Text style={styles.feature}>{agency.feature}</Text>
+                </View>
+                <TouchableOpacity
+                  style={styles.viewButton}
+                  onPress={() =>
+                    router.push({
+                      pathname: '/(tabs)/AgencyDetail' as any,
+                      params: {
+                        name: agency.name,
+                        description: agency.description,
+                        feature: agency.feature,
+                        website: agency.website,
+                        phone: agency.phone,
+                        locations: JSON.stringify(agency.locations),
+                        plans: JSON.stringify(agency.plans),
+                      },
+                    })
+                  }
+                >
+                  <Text style={styles.viewButtonText}>View Agencies</Text>
+                  <Text style={styles.arrow}>{'>'}</Text>
+                </TouchableOpacity>
               </View>
-              <TouchableOpacity style={styles.viewButton}>
-                <Text style={styles.viewButtonText}>View Agencies</Text>
-                <Text style={styles.arrow}>›</Text>
-              </TouchableOpacity>
             </View>
-          </View>
-        ))}
+          ))
+        )}
       </View>
 
-      {/* Traveler Tip */}
-      <View style={styles.tipCard} className='mb-14'>
+      <View style={styles.tipCard} className="mb-14">
         <View style={styles.tipIconContainer}>
-          <AntDesign name='info-circle' size={20} color="#90CAF9" />
+          <AntDesign name="info-circle" size={20} color="#90CAF9" />
         </View>
         <View style={styles.tipContent}>
           <Text style={styles.tipTitle}>Traveler Tip:</Text>
@@ -99,10 +145,10 @@ const Agencies = () => {
         </View>
       </View>
     </ScrollView>
-  )
-}
+  );
+};
 
-export default Agencies
+export default Agencies;
 
 const styles = StyleSheet.create({
   container: {
@@ -221,11 +267,6 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     flexDirection: 'row',
     alignItems: 'flex-start',
-    // shadowColor: '#000',
-    // shadowOffset: { width: 0, height: 1 },
-    // shadowOpacity: 0.05,
-    // shadowRadius: 3,
-    // elevation: 1,
   },
   tipIconContainer: {
     width: 28,
@@ -235,7 +276,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
-    // marginTop: 2,
   },
   tipContent: {
     flex: 1,
@@ -251,4 +291,4 @@ const styles = StyleSheet.create({
     color: '#757575',
     lineHeight: 18,
   },
-})
+});
