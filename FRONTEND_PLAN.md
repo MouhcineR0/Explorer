@@ -96,11 +96,11 @@ The `Guides.tsx` page lists guide cards but pressing them does nothing.
 **Priority**: 🟡 Medium  
 `FeaturedDetails.tsx` has a "Book Now" button that only logs to console.
 
-- [ ] Create booking modal or screen
-- [ ] Date picker (check-in / check-out)
-- [ ] Guest count selector
-- [ ] Price summary
-- [ ] Confirm booking → hits API → saves to Orders page
+- [x] Create booking modal or screen
+- [x] Date picker (check-in / check-out)
+- [x] Guest count selector
+- [x] Price summary
+- [x] Confirm booking → hits API → saves to Orders page
 
 ---
 
@@ -108,9 +108,9 @@ The `Guides.tsx` page lists guide cards but pressing them does nothing.
 **Priority**: 🟡 Medium  
 `Agencies.tsx` has "View Agencies" buttons that do nothing.
 
-- [ ] Create `AgencyDetail.tsx` page
-- [ ] Show: logo, plans, store locations (map or list)
-- [ ] Link to website or phone number
+- [x] Create `AgencyDetail.tsx` page
+- [x] Show: logo, plans, store locations (map or list)
+- [x] Link to website or phone number
 
 ---
 
@@ -121,7 +121,7 @@ The `Guides.tsx` page lists guide cards but pressing them does nothing.
 
 - [x] `wishlistSlice` — manage saved/liked items
 - [x] `bookingsSlice` — manage user bookings (local or from API)
-- [ ] Persist Redux state with `redux-persist` so sessions survive app restarts
+- [x] Persist Redux state with `redux-persist` so sessions survive app restarts
 
 ---
 
@@ -136,26 +136,26 @@ The `Guides.tsx` page lists guide cards but pressing them does nothing.
 ### 10. 🏠 Home — Connect to Real Data
 **Priority**: 🟢 Low (nice to have)
 
-- [ ] Slider: fetch from API instead of hardcoded images
-- [ ] Services section: dynamic from backend
-- [ ] GuidCard section: fetch top-rated guides from API
-- [ ] Featured section: fetch featured experiences from API
+- [x] Slider: fetch from API instead of hardcoded images
+- [x] Services section: dynamic from backend
+- [x] GuidCard section: fetch top-rated guides from API
+- [x] Featured section: fetch featured experiences from API
 
 ---
 
 ### 11. 🌐 Onboarding / Splash Flow
 **Priority**: 🟢 Low
 
-- [ ] First-time user onboarding screens (3 slides about the app)
-- [ ] AsyncStorage flag to skip onboarding on subsequent opens
+- [x] First-time user onboarding screens (3 slides about the app)
+- [x] AsyncStorage flag to skip onboarding on subsequent opens
 
 ---
 
 ### 12. 🔔 Notifications Page
 **Priority**: 🟢 Low
 
-- [ ] Notification bell in Header → opens `/Notifications`
-- [ ] List of booking confirmations, guide replies, deals
+- [x] Notification bell in Header → opens `/Notifications`
+- [x] List of booking confirmations, guide replies, deals
 
 ---
 
@@ -167,13 +167,13 @@ Step 2 ✅ → User / Profile page                        (DONE)
 Step 3 ✅ → Orders / Bookings page                     (DONE)
 Step 4 ✅ → Auth Guard (protect Orders + User)         (DONE)
 Step 5 ✅ → Guide Detail Page
-Step 6 → Booking Flow modal/screen
-Step 7 → Agency Detail Page
+Step 6 ✅ → Booking Flow modal/screen
+Step 7 ✅ → Agency Detail Page
 Step 8 ✅ → Home Search & Filter functionality
-Step 9 → Persist Redux (redux-persist)
-Step 10 → Connect Home to real API data
-Step 11 → Onboarding screens
-Step 12 → Notifications
+Step 9 ✅ → Persist Redux (redux-persist)
+Step 10 ✅ → Connect Home to real API data
+Step 11 ✅ → Onboarding screens
+Step 12 ✅ → Notifications
 ```
 
 ---

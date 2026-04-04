@@ -16,6 +16,16 @@ This is an [Expo](https://expo.dev) project created with [`create-expo-app`](htt
    npx expo start
    ```
 
+3. Optional: enable live API data for Home sections
+
+   Create a `.env` file and set:
+
+   ```bash
+   EXPO_PUBLIC_API_URL=http://YOUR_API_HOST:PORT
+   ```
+
+   If not provided, the app uses built-in fallback demo data.
+
 In the output, you'll find options to open the app in a
 
 - [development build](https://docs.expo.dev/develop/development-builds/introduction/)
