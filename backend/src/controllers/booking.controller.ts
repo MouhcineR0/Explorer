@@ -21,6 +21,67 @@ type BookingWithRelations = Prisma.BookingGetPayload<{
   };
 }>;
 
+const assertBookingWindowIsAllowed = (startDate: Date, endDate: Date) => {
+  if (endDate < startDate) {
+    throw new HttpError(400, 'endDate must be on or after startDate');
+  }
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  if (startDate < today) {
+    throw new HttpError(400, 'startDate must be today or later');
+  }
+};
+
+const assertBookingConflicts = async (input: {
+  bookingId?: string;
+  userId: string;
+  type: BookingType;
+  guideId?: string | null;
+  startDate: Date;
+  endDate: Date;
+  status: BookingStatus;
+}) => {
+  if (input.status === BookingStatus.CANCELLED) {
+    return;
+  }
+
+  const overlapWhere = {
+    startDate: { lte: input.endDate },
+    endDate: { gte: input.startDate },
+    status: { in: [BookingStatus.PENDING, BookingStatus.CONFIRMED] },
+    ...(input.bookingId ? { id: { not: input.bookingId } } : {}),
+  };
+
+  const conflictingUserBooking = await prisma.booking.findFirst({
+    where: {
+      userId: input.userId,
+      ...overlapWhere,
+    },
+  });
+
+  if (conflictingUserBooking) {
+    throw new HttpError(409, 'You already have an active booking that overlaps these dates');
+  }
+
+  if (input.type !== BookingType.GUIDE || !input.guideId) {
+    return;
+  }
+
+  const conflictingGuideBooking = await prisma.booking.findFirst({
+    where: {
+      guideId: input.guideId,
+      type: BookingType.GUIDE,
+      ...overlapWhere,
+    },
+  });
+
+  if (conflictingGuideBooking) {
+    throw new HttpError(409, 'This guide is already booked for the selected dates');
+  }
+};
+
 const calculateBookingTotal = async (input: {
   type: BookingType;
   guideId?: string | null;
@@ -29,9 +90,7 @@ const calculateBookingTotal = async (input: {
   endDate: Date;
   guests: number;
 }) => {
-  if (input.endDate < input.startDate) {
-    throw new HttpError(400, 'endDate must be on or after startDate');
-  }
+  assertBookingWindowIsAllowed(input.startDate, input.endDate);
 
   if (input.type === BookingType.GUIDE) {
     if (!input.guideId) {
@@ -41,6 +100,10 @@ const calculateBookingTotal = async (input: {
     const guide = await prisma.guide.findUnique({ where: { id: input.guideId } });
     if (!guide) {
       throw new HttpError(404, 'Guide not found');
+    }
+
+    if (!guide.isAvailable) {
+      throw new HttpError(409, 'Guide is currently unavailable for booking');
     }
 
     const totalPrice = (guide.hourlyRate ?? 0) * diffInDays(input.startDate, input.endDate);
@@ -126,6 +189,16 @@ export const listBookings = asyncHandler(async (req: Request, res: Response) => 
 export const createBooking = asyncHandler(async (req: Request, res: Response) => {
   const startDate = new Date(req.body.startDate);
   const endDate = new Date(req.body.endDate);
+
+  await assertBookingConflicts({
+    userId: req.auth!.userId,
+    type: req.body.type,
+    guideId: req.body.guideId,
+    startDate,
+    endDate,
+    status: BookingStatus.PENDING,
+  });
+
   const totalPrice = await calculateBookingTotal({
     type: req.body.type,
     guideId: req.body.guideId,
@@ -180,12 +253,25 @@ export const updateBooking = asyncHandler(async (req: Request, res: Response) =>
   const startDate = req.body.startDate ? new Date(req.body.startDate) : existing.startDate;
   const endDate = req.body.endDate ? new Date(req.body.endDate) : existing.endDate;
   const guests = req.body.guests ?? existing.guests;
+  const status = req.body.status ?? existing.status;
   const shouldRecalculateTotal = Boolean(req.body.startDate || req.body.endDate || req.body.guests);
+
+  if (shouldRecalculateTotal || req.body.status) {
+    await assertBookingConflicts({
+      bookingId: existing.id,
+      userId: existing.userId,
+      type: existing.type,
+      guideId: existing.guideId,
+      startDate,
+      endDate,
+      status,
+    });
+  }
 
   const booking = await prisma.booking.update({
     where: { id },
     data: {
-      ...(req.body.status ? { status: req.body.status } : {}),
+      ...(req.body.status ? { status } : {}),
       ...(req.body.startDate ? { startDate } : {}),
       ...(req.body.endDate ? { endDate } : {}),
       ...(req.body.guests ? { guests } : {}),
