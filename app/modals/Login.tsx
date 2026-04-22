@@ -218,7 +218,7 @@ const Login = ({ loginVisible, setLoginVisible }: LoginProps) => {
               <View className="flex-1 h-px bg-gray-300" />
             </View>
 
-            <Pressable onPress={() => {}} className="mt-4">
+            <Pressable onPress={() => Alert.alert('Unavailable', 'Google sign-in is not available yet.')} className="mt-4">
               <View className="rounded-full items-center py-3 flex-row justify-center border border-gray-300">
                 <MaterialIcons name="login" size={20} color="#4285F4" />
                 <Text style={{ fontFamily: 'PoppinsMed', color: '#4B5563', fontSize: 15, marginLeft: 8 }}>

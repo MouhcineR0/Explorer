@@ -38,7 +38,7 @@ const Featured = ({ data = featuredExperiences }: FeaturedProps) => {
 
   const featuredData = data.slice(0, 4);
 
-  const isWishlisted = (id: string) => wishlistItems.some((item) => item.id === id);
+  const isWishlisted = (id: string) => wishlistItems.some((item: (typeof wishlistItems)[number]) => item.id === id);
 
   return (
     <View className="flex items-start justify-start flex-col gap-2 mt-6">

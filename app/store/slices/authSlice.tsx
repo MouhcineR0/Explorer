@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import { authApi } from '../../services/api';
+import { authApi, authSessionApi } from '../../services/api';
 
 type AuthUser = {
   id: string | null;
@@ -67,6 +67,16 @@ export const signup = createAsyncThunk(
   }
 );
 
+export const logoutUser = createAsyncThunk('auth/logoutUser', async (_, { getState }) => {
+  const refreshToken = (getState() as { auth: AuthState }).auth.refreshToken;
+
+  try {
+    await authSessionApi.logout(refreshToken);
+  } catch {
+    // Clear local auth state even if the server session is already invalid.
+  }
+});
+
 const initialState: AuthState = {
   error: false,
   errorMessage: null,
@@ -132,6 +142,25 @@ const authSlice = createSlice({
         state.loading = false;
         state.error = true;
         state.errorMessage = (action.payload as string) || 'Signup failed';
+      })
+      .addCase(logoutUser.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(logoutUser.fulfilled, (state) => {
+        state.user = initialState.user;
+        state.token = null;
+        state.refreshToken = null;
+        state.error = false;
+        state.errorMessage = null;
+        state.loading = false;
+      })
+      .addCase(logoutUser.rejected, (state) => {
+        state.user = initialState.user;
+        state.token = null;
+        state.refreshToken = null;
+        state.error = false;
+        state.errorMessage = null;
+        state.loading = false;
       });
   },
 });

@@ -5,7 +5,7 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'r
 import Animated, { FadeInUp } from 'react-native-reanimated';
 import Login from '../modals/Login';
 import { useAppDispatch, useAppSelector } from '../store';
-import { BookingStatus, fetchBookings } from '../store/slices/bookingsSlice';
+import { Booking, BookingStatus, fetchBookings } from '../store/slices/bookingsSlice';
 
 const statusStyles: Record<BookingStatus, { bg: string; text: string }> = {
   Confirmed: { bg: '#DCFCE7', text: '#166534' },
@@ -85,7 +85,7 @@ export default function Orders() {
         </Animated.View>
       ) : (
         <View style={styles.cardsWrapper}>
-          {bookings.map((booking, index) => (
+          {bookings.map((booking: Booking, index: number) => (
             <Animated.View
               key={booking.id}
               entering={FadeInUp.duration(450).delay(80 * (index + 1))}

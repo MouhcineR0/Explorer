@@ -21,6 +21,55 @@ type BookingWithRelations = Prisma.BookingGetPayload<{
   };
 }>;
 
+const calculateBookingTotal = async (input: {
+  type: BookingType;
+  guideId?: string | null;
+  experienceId?: string | null;
+  startDate: Date;
+  endDate: Date;
+  guests: number;
+}) => {
+  if (input.endDate < input.startDate) {
+    throw new HttpError(400, 'endDate must be on or after startDate');
+  }
+
+  if (input.type === BookingType.GUIDE) {
+    if (!input.guideId) {
+      throw new HttpError(400, 'guideId is required for guide bookings');
+    }
+
+    const guide = await prisma.guide.findUnique({ where: { id: input.guideId } });
+    if (!guide) {
+      throw new HttpError(404, 'Guide not found');
+    }
+
+    const totalPrice = (guide.hourlyRate ?? 0) * diffInDays(input.startDate, input.endDate);
+
+    if (totalPrice <= 0) {
+      throw new HttpError(400, 'Unable to calculate totalPrice for this booking');
+    }
+
+    return totalPrice;
+  }
+
+  if (!input.experienceId) {
+    throw new HttpError(400, 'experienceId is required for experience bookings');
+  }
+
+  const experience = await prisma.experience.findUnique({ where: { id: input.experienceId } });
+  if (!experience) {
+    throw new HttpError(404, 'Experience not found');
+  }
+
+  const totalPrice = experience.pricePerNight * diffInDays(input.startDate, input.endDate) * input.guests;
+
+  if (totalPrice <= 0) {
+    throw new HttpError(400, 'Unable to calculate totalPrice for this booking');
+  }
+
+  return totalPrice;
+};
+
 const serializeBooking = (booking: BookingWithRelations) => ({
   id: booking.id,
   user_id: booking.userId,
@@ -77,40 +126,14 @@ export const listBookings = asyncHandler(async (req: Request, res: Response) => 
 export const createBooking = asyncHandler(async (req: Request, res: Response) => {
   const startDate = new Date(req.body.startDate);
   const endDate = new Date(req.body.endDate);
-
-  if (endDate < startDate) {
-    throw new HttpError(400, 'endDate must be on or after startDate');
-  }
-
-  if (req.body.type === BookingType.GUIDE && !req.body.guideId) {
-    throw new HttpError(400, 'guideId is required for guide bookings');
-  }
-
-  if (req.body.type === BookingType.EXPERIENCE && !req.body.experienceId) {
-    throw new HttpError(400, 'experienceId is required for experience bookings');
-  }
-
-  let totalPrice = req.body.totalPrice;
-
-  if (!totalPrice && req.body.type === BookingType.GUIDE) {
-    const guide = await prisma.guide.findUnique({ where: { id: req.body.guideId } });
-    if (!guide) {
-      throw new HttpError(404, 'Guide not found');
-    }
-    totalPrice = (guide.hourlyRate ?? 0) * diffInDays(startDate, endDate);
-  }
-
-  if (!totalPrice && req.body.type === BookingType.EXPERIENCE) {
-    const experience = await prisma.experience.findUnique({ where: { id: req.body.experienceId } });
-    if (!experience) {
-      throw new HttpError(404, 'Experience not found');
-    }
-    totalPrice = experience.pricePerNight * diffInDays(startDate, endDate) * req.body.guests;
-  }
-
-  if (!totalPrice || totalPrice <= 0) {
-    throw new HttpError(400, 'Unable to calculate totalPrice for this booking');
-  }
+  const totalPrice = await calculateBookingTotal({
+    type: req.body.type,
+    guideId: req.body.guideId,
+    experienceId: req.body.experienceId,
+    startDate,
+    endDate,
+    guests: req.body.guests,
+  });
 
   const booking = await prisma.booking.create({
     data: {
@@ -154,13 +177,30 @@ export const updateBooking = asyncHandler(async (req: Request, res: Response) =>
     throw new HttpError(403, 'You do not have access to this booking');
   }
 
+  const startDate = req.body.startDate ? new Date(req.body.startDate) : existing.startDate;
+  const endDate = req.body.endDate ? new Date(req.body.endDate) : existing.endDate;
+  const guests = req.body.guests ?? existing.guests;
+  const shouldRecalculateTotal = Boolean(req.body.startDate || req.body.endDate || req.body.guests);
+
   const booking = await prisma.booking.update({
     where: { id },
     data: {
       ...(req.body.status ? { status: req.body.status } : {}),
-      ...(req.body.startDate ? { startDate: new Date(req.body.startDate) } : {}),
-      ...(req.body.endDate ? { endDate: new Date(req.body.endDate) } : {}),
-      ...(req.body.guests ? { guests: req.body.guests } : {}),
+      ...(req.body.startDate ? { startDate } : {}),
+      ...(req.body.endDate ? { endDate } : {}),
+      ...(req.body.guests ? { guests } : {}),
+      ...(shouldRecalculateTotal
+        ? {
+            totalPrice: await calculateBookingTotal({
+              type: existing.type,
+              guideId: existing.guideId,
+              experienceId: existing.experienceId,
+              startDate,
+              endDate,
+              guests,
+            }),
+          }
+        : {}),
     },
     include: {
       guide: {

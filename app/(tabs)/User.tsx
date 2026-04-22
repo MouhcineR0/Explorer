@@ -7,7 +7,7 @@ import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import Login from '../modals/Login';
 import { useAppDispatch, useAppSelector } from '../store';
-import { logout } from '../store/slices/authSlice';
+import { logoutUser } from '../store/slices/authSlice';
 
 export default function User() {
   const [loginVisible, setLoginVisible] = useState(false);
@@ -35,7 +35,7 @@ export default function User() {
       {
         text: 'Log out',
         style: 'destructive',
-        onPress: () => dispatch(logout()),
+        onPress: () => dispatch(logoutUser()),
       },
     ]);
   };
@@ -45,7 +45,7 @@ export default function User() {
     {
       icon: <MaterialIcons name="airplane-ticket" size={22} color="#0F3D5E" />,
       label: 'My Bookings',
-      onPress: () => router.push('/Orders'),
+      onPress: () => router.push('/(tabs)/Orders' as any),
     },
     {
       icon: <Ionicons name="heart-outline" size={22} color="#0F3D5E" />,

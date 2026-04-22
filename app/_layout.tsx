@@ -88,11 +88,11 @@ export default function RootLayout() {
         const isOnboardingRoute = pathname === '/onboarding';
 
         if (!hasSeenOnboarding && !isOnboardingRoute) {
-          router.replace('/onboarding');
+          router.replace('/onboarding' as any);
         }
 
         if (hasSeenOnboarding && isOnboardingRoute) {
-          router.replace('/');
+          router.replace('/' as any);
         }
       } catch {
         // Fall through to avoid blocking app render when storage is unavailable.

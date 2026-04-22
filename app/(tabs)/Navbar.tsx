@@ -54,13 +54,13 @@ const insets = useSafeAreaInsets();
             </View>
           </View>
 
-          <Link href="/Orders" asChild>
+          <Link href={'/(tabs)/Orders' as any} asChild>
             <Pressable hitSlop={10}>
               <MaterialCommunityIcons name="airplane-takeoff" size={22} color={ColorLink("/Orders")} />
             </Pressable>
           </Link>
 
-          <Link href="/User" asChild>
+          <Link href={'/(tabs)/User' as any} asChild>
             <Pressable hitSlop={10}>
               <FontAwesome6 name="user" size={22} color={ColorLink("/User")} />
             </Pressable>

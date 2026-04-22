@@ -201,8 +201,8 @@ const Guides = () => {
               <Pressable
                 className="flex-row bg-white rounded-2xl p-4 mb-4 shadow-sm border border-gray-100"
                 onPress={() =>
-                  router.push({
-                    pathname: '/(tabs)/GuideDetails',
+                    router.push({
+                    pathname: '/(tabs)/GuideDetails' as any,
                     params: {
                       id: guide.id,
                       name: guide.name,

@@ -1,20 +1,103 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
+import { agenciesApi, AgencyApiItem } from '../services/api';
 
 const AgencyDetail = () => {
   const router = useRouter();
   const params = useLocalSearchParams();
+  const [agency, setAgency] = useState<AgencyApiItem | null>(null);
+  const [loading, setLoading] = useState(Boolean(params.id));
 
-  const name = (params.name as string) ?? 'Agency';
-  const description = (params.description as string) ?? 'Official SIM card agency.';
-  const feature = (params.feature as string) ?? 'Wide coverage';
-  const website = (params.website as string) ?? 'https://example.com';
-  const phone = (params.phone as string) ?? '+212600000000';
-  const locations = params.locations ? JSON.parse(params.locations as string) : ['Main store'];
-  const plans = params.plans ? JSON.parse(params.plans as string) : ['Basic 5GB', 'Traveler 10GB', 'Unlimited'];
+  useEffect(() => {
+    let mounted = true;
+
+    if (!params.id || typeof params.id !== 'string') {
+      setLoading(false);
+      return () => {
+        mounted = false;
+      };
+    }
+
+    agenciesApi
+      .getById(params.id)
+      .then((payload) => {
+        if (mounted) {
+          setAgency(payload);
+        }
+      })
+      .catch(() => {
+        if (mounted) {
+          setAgency(null);
+        }
+      })
+      .finally(() => {
+        if (mounted) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      mounted = false;
+    };
+  }, [params.id]);
+
+  const parsedLocations = useMemo(() => {
+    if (!params.locations || typeof params.locations !== 'string') {
+      return ['Main store'];
+    }
+
+    try {
+      const value = JSON.parse(params.locations);
+      return Array.isArray(value) ? value.map((item) => String(item)) : ['Main store'];
+    } catch {
+      return ['Main store'];
+    }
+  }, [params.locations]);
+
+  const parsedPlans = useMemo(() => {
+    if (!params.plans || typeof params.plans !== 'string') {
+      return ['Basic 5GB', 'Traveler 10GB', 'Unlimited'];
+    }
+
+    try {
+      const value = JSON.parse(params.plans);
+      return Array.isArray(value) ? value.map((item) => String(item)) : ['Basic 5GB', 'Traveler 10GB', 'Unlimited'];
+    } catch {
+      return ['Basic 5GB', 'Traveler 10GB', 'Unlimited'];
+    }
+  }, [params.plans]);
+
+  const name = agency?.name ?? ((params.name as string) ?? 'Agency');
+  const description = agency?.description ?? ((params.description as string) ?? 'Official SIM card agency.');
+  const feature = agency?.city ?? ((params.feature as string) ?? 'Wide coverage');
+  const website = agency?.website_url ?? agency?.websiteUrl ?? ((params.website as string) ?? 'https://example.com');
+  const phone = agency?.phone ?? ((params.phone as string) ?? '+212600000000');
+  const locations = agency ? [agency.city] : parsedLocations;
+  const plans = agency?.plans ? Object.values(agency.plans).map((plan) => String(typeof plan === 'string' ? plan : JSON.stringify(plan))) : parsedPlans;
+
+  const handleOpenWebsite = async () => {
+    const supported = await Linking.canOpenURL(website);
+    if (!supported) {
+      Alert.alert('Unavailable', 'This website link is not valid.');
+      return;
+    }
+
+    await Linking.openURL(website);
+  };
+
+  const handleCall = async () => {
+    const telUrl = `tel:${phone}`;
+    const supported = await Linking.canOpenURL(telUrl);
+    if (!supported) {
+      Alert.alert('Unavailable', 'Calling is not available on this device.');
+      return;
+    }
+
+    await Linking.openURL(telUrl);
+  };
 
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
@@ -27,6 +110,7 @@ const AgencyDetail = () => {
       </Animated.View>
 
       <Animated.View entering={FadeInDown.duration(500).delay(120)} style={styles.card}>
+        {loading ? <ActivityIndicator size="small" color="#0F3D5E" /> : null}
         <Text style={styles.name}>{name}</Text>
         <Text style={styles.desc}>{description}</Text>
         <View style={styles.badgeRow}>
@@ -57,13 +141,13 @@ const AgencyDetail = () => {
       <Animated.View entering={FadeInUp.duration(500).delay(280)} style={styles.actionsRow}>
         <Pressable
           style={styles.primaryButton}
-          onPress={() => Linking.openURL(website)}
+          onPress={handleOpenWebsite}
         >
           <Text style={styles.primaryText}>Visit Website</Text>
         </Pressable>
         <Pressable
           style={styles.secondaryButton}
-          onPress={() => Linking.openURL(`tel:${phone}`)}
+          onPress={handleCall}
         >
           <Text style={styles.secondaryText}>Call {phone}</Text>
         </Pressable>

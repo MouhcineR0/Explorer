@@ -2,6 +2,7 @@ import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { FeaturedExperience } from '../../data/featuredExperiences';
 import { toFeaturedExperience, wishlistApi } from '../../services/api';
 import type { RootState } from '../index';
+import { logout, logoutUser } from './authSlice';
 
 type WishlistState = {
   items: FeaturedExperience[];
@@ -39,7 +40,7 @@ export const toggleWishlistAsync = createAsyncThunk(
     }
 
     const currentItems = (getState() as RootState).wishlist.items;
-    const exists = currentItems.some((wishlistItem) => wishlistItem.id === item.id);
+    const exists = currentItems.some((wishlistItem: FeaturedExperience) => wishlistItem.id === item.id);
 
     if (exists) {
       await wishlistApi.remove(token, item.id);
@@ -88,6 +89,12 @@ const wishlistSlice = createSlice({
         } else {
           state.items.push(action.payload);
         }
+      })
+      .addCase(logout, (state) => {
+        state.items = [];
+      })
+      .addCase(logoutUser.fulfilled, (state) => {
+        state.items = [];
       });
   },
 });

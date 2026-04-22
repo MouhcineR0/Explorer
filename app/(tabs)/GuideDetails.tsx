@@ -1,20 +1,74 @@
 import { Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, Alert, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
+import { GuideApiItem, guidesApi } from '../services/api';
 
 const GuideDetails = () => {
   const router = useRouter();
   const params = useLocalSearchParams();
+  const [guide, setGuide] = useState<GuideApiItem | null>(null);
+  const [loading, setLoading] = useState(Boolean(params.id));
 
-  const name = (params.name as string) ?? 'Guide';
-  const location = (params.location as string) ?? 'Morocco';
-  const rating = (params.rating as string) ?? '4.8';
-  const bio = (params.bio as string) ?? 'Local guide with a passion for storytelling and authentic experiences.';
-  const languages = (params.languages as string) ?? 'English, French';
-  const specialties = (params.specialties as string) ?? 'History, Food Tours';
-  const tags = params.tags ? JSON.parse(params.tags as string) : [];
+  useEffect(() => {
+    let mounted = true;
+
+    if (!params.id || typeof params.id !== 'string') {
+      setLoading(false);
+      return () => {
+        mounted = false;
+      };
+    }
+
+    guidesApi
+      .getById(params.id)
+      .then((payload) => {
+        if (mounted) {
+          setGuide(payload);
+        }
+      })
+      .catch(() => {
+        if (mounted) {
+          setGuide(null);
+        }
+      })
+      .finally(() => {
+        if (mounted) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      mounted = false;
+    };
+  }, [params.id]);
+
+  const parsedTags = useMemo(() => {
+    if (!params.tags || typeof params.tags !== 'string') {
+      return [] as string[];
+    }
+
+    try {
+      const value = JSON.parse(params.tags);
+      return Array.isArray(value) ? value.map((item) => String(item)) : [];
+    } catch {
+      return [] as string[];
+    }
+  }, [params.tags]);
+
+  const name = guide?.name ?? ((params.name as string) ?? 'Guide');
+  const location = guide ? `${guide.city}, Morocco` : ((params.location as string) ?? 'Morocco');
+  const rating = guide ? guide.rating_avg.toFixed(1) : ((params.rating as string) ?? '4.8');
+  const bio = guide?.bio ?? ((params.bio as string) ?? 'Local guide with a passion for storytelling and authentic experiences.');
+  const languages = guide?.languages.join(', ') ?? ((params.languages as string) ?? 'English, French');
+  const specialties = guide?.specialties.join(', ') ?? ((params.specialties as string) ?? 'History, Food Tours');
+  const tags = guide?.specialties ?? parsedTags;
+  const avatarSource = guide?.avatar_url ? { uri: guide.avatar_url } : require('../../assets/images/guideperson.png');
+
+  const handleUnavailableAction = (label: string) => {
+    Alert.alert('Unavailable', `${label} is not available yet.`);
+  };
 
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
@@ -27,8 +81,9 @@ const GuideDetails = () => {
       </Animated.View>
 
       <Animated.View entering={FadeInDown.duration(500).delay(120)} style={styles.profileCard}>
+        {loading ? <ActivityIndicator size="small" color="#0F3D5E" style={{ marginBottom: 12 }} /> : null}
         <Image
-          source={require('../../assets/images/guideperson.png')}
+          source={avatarSource}
           style={styles.avatar}
         />
         <Text style={styles.name}>{name}</Text>
@@ -69,10 +124,10 @@ const GuideDetails = () => {
       )}
 
       <Animated.View entering={FadeInUp.duration(500).delay(380)} style={styles.actions}>
-        <Pressable style={styles.primaryButton} onPress={() => {}}>
+        <Pressable style={styles.primaryButton} onPress={() => handleUnavailableAction('Guide booking')}>
           <Text style={styles.primaryButtonText}>Book This Guide</Text>
         </Pressable>
-        <Pressable style={styles.secondaryButton} onPress={() => {}}>
+        <Pressable style={styles.secondaryButton} onPress={() => handleUnavailableAction('Guide messaging')}>
           <Ionicons name="chatbubble-ellipses-outline" size={18} color="#0F3D5E" />
           <Text style={styles.secondaryButtonText}>Message Guide</Text>
         </Pressable>

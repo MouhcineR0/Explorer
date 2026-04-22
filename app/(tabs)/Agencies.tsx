@@ -35,15 +35,16 @@ const Agencies = () => {
 
         setAgencies(
           payload.map((agency) => ({
-            id: agency.id,
-            name: agency.name,
-            image: agency.logoUrl ? { uri: agency.logoUrl } : require('../../assets/images/maroctelecom.png'),
-            description: agency.description,
-            feature: agency.city,
-            website: agency.websiteUrl ?? 'https://example.com',
-            phone: agency.phone ?? '+212600000000',
-            locations: [agency.city],
-            plans: agency.plans
+               id: agency.id,
+               name: agency.name,
+                image: agency.logo_url || agency.logoUrl ? { uri: agency.logo_url ?? agency.logoUrl ?? '' } : require('../../assets/images/maroctelecom.png'),
+                description: agency.description,
+                feature: agency.city,
+                website: agency.website_url ?? agency.websiteUrl ?? 'https://example.com',
+                phone: agency.phone ?? '+212600000000',
+                locations: [agency.city],
+                idParam: agency.id,
+                plans: agency.plans
               ? Object.values(agency.plans).map((plan) => {
                   if (typeof plan === 'string') {
                     return plan;
@@ -113,6 +114,7 @@ const Agencies = () => {
                     router.push({
                       pathname: '/(tabs)/AgencyDetail' as any,
                       params: {
+                        id: agency.idParam,
                         name: agency.name,
                         description: agency.description,
                         feature: agency.feature,

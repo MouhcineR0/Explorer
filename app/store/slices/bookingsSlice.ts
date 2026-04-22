@@ -1,7 +1,7 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import { bookingsApi } from '../../services/api';
 import type { RootState } from '../index';
-import { logout } from './authSlice';
+import { logout, logoutUser } from './authSlice';
 
 export type BookingStatus = 'Confirmed' | 'Pending' | 'Cancelled';
 export type BookingType = 'guide' | 'experience';
@@ -152,6 +152,11 @@ const bookingsSlice = createSlice({
         state.errorMessage = (action.payload as string) || 'Booking failed.';
       })
       .addCase(logout, (state) => {
+        state.items = [];
+        state.loading = false;
+        state.errorMessage = null;
+      })
+      .addCase(logoutUser.fulfilled, (state) => {
         state.items = [];
         state.loading = false;
         state.errorMessage = null;

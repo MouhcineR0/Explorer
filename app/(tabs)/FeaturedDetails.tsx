@@ -1,8 +1,9 @@
 import { FontAwesome6, Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useMemo, useState } from 'react';
-import { Alert, Image, Modal, Pressable, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, Alert, Image, Modal, Pressable, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
+import { experienceDetailsApi, toFeaturedExperience } from '../services/api';
 import { useAppDispatch, useAppSelector } from '../store';
 import { createExperienceBooking } from '../store/slices/bookingsSlice';
 
@@ -11,12 +12,49 @@ const FeaturedDetails = () => {
   const { id, title, category, description, price, location, image, color } = useLocalSearchParams();
   const dispatch = useAppDispatch();
   const { token } = useAppSelector((state) => state.auth);
+  const [experience, setExperience] = useState(() =>
+    toFeaturedExperience({ id, title, category, description, price, location, image, color }),
+  );
+  const [loading, setLoading] = useState(Boolean(id));
   const [bookingVisible, setBookingVisible] = useState(false);
   const [checkIn, setCheckIn] = useState('');
   const [checkOut, setCheckOut] = useState('');
   const [guests, setGuests] = useState(1);
 
-  const priceValue = Number(price ?? 0);
+  useEffect(() => {
+    let mounted = true;
+
+    if (!id || typeof id !== 'string') {
+      setLoading(false);
+      return () => {
+        mounted = false;
+      };
+    }
+
+    experienceDetailsApi
+      .getById(id)
+      .then((payload) => {
+        if (mounted) {
+          setExperience(toFeaturedExperience(payload));
+        }
+      })
+      .catch(() => {
+        if (mounted) {
+          setExperience(toFeaturedExperience({ id, title, category, description, price, location, image, color }));
+        }
+      })
+      .finally(() => {
+        if (mounted) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      mounted = false;
+    };
+  }, [category, color, description, id, image, location, price, title]);
+
+  const priceValue = Number(experience.price ?? 0);
 
   const nights = useMemo(() => {
     if (!checkIn || !checkOut) {
@@ -73,8 +111,8 @@ const FeaturedDetails = () => {
 
     const result = await dispatch(createExperienceBooking({
       experienceId: String(id ?? ''),
-      experienceTitle: String(title ?? 'Experience'),
-      location: String(location ?? ''),
+      experienceTitle: String(experience.title ?? 'Experience'),
+      location: String(experience.location ?? ''),
       startDate: `${checkIn}T00:00:00.000Z`,
       endDate: `${checkOut}T00:00:00.000Z`,
       guests,
@@ -94,28 +132,29 @@ const FeaturedDetails = () => {
       <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
       <ScrollView className="flex-1 bg-white">
         <Animated.View entering={FadeInUp.duration(600)}>
-          <Image source={{ uri: image as string }} style={{ width: '100%', height: 400 }} resizeMode="cover" />
+          <Image source={{ uri: experience.image }} style={{ width: '100%', height: 400 }} resizeMode="cover" />
           <Pressable onPress={() => router.back()} className="absolute top-12 left-4 bg-white/90 rounded-full p-3">
             <Ionicons name="arrow-back" size={24} color="#000" />
           </Pressable>
 
           <View className="absolute top-12 right-4 bg-white/90 rounded-full px-4 py-2 flex-row items-center gap-1">
-            {getIcon(category as string)}
-            <Text style={{ fontSize: 12, color: color as string, fontWeight: '600' }}>{category}</Text>
+            {getIcon(experience.category)}
+            <Text style={{ fontSize: 12, color: experience.color, fontWeight: '600' }}>{experience.category}</Text>
           </View>
         </Animated.View>
 
         <Animated.View entering={FadeInDown.duration(600).delay(200)} className="p-6">
-          <Text style={{ fontFamily: 'PoppinsBold' }} className="text-3xl mb-2">{title}</Text>
+          {loading ? <ActivityIndicator size="small" color="#0F3D5E" style={{ marginBottom: 16 }} /> : null}
+          <Text style={{ fontFamily: 'PoppinsBold' }} className="text-3xl mb-2">{experience.title}</Text>
 
           <View className="flex-row items-center gap-2 mb-6">
             <Ionicons name="location" size={20} color="#F97316" />
-            <Text style={{ fontFamily: 'PoppinsMed' }} className="text-gray-600 text-base">{location}</Text>
+            <Text style={{ fontFamily: 'PoppinsMed' }} className="text-gray-600 text-base">{experience.location}</Text>
           </View>
 
           <View className="mb-6">
             <Text style={{ fontFamily: 'PoppinsMed' }} className="text-xl mb-3">About This Experience</Text>
-            <Text style={{ fontFamily: 'Inter' }} className="text-gray-700 text-base leading-6">{description}</Text>
+            <Text style={{ fontFamily: 'Inter' }} className="text-gray-700 text-base leading-6">{experience.description}</Text>
           </View>
 
           <View className="mb-6">
@@ -135,7 +174,7 @@ const FeaturedDetails = () => {
               <View>
                 <Text style={{ fontFamily: 'Inter' }} className="text-gray-600 text-sm">Starting from</Text>
                 <Text style={{ fontFamily: 'PoppinsBold' }} className="text-[#F97316] text-3xl">
-                  ${price}
+                  ${experience.price}
                   <Text className="text-base">/night</Text>
                 </Text>
               </View>

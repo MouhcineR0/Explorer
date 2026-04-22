@@ -1,6 +1,8 @@
 import bcrypt from 'bcryptjs';
 import type { Request, Response } from 'express';
+import { UserRole } from '@prisma/client';
 import { prisma } from '../config/prisma';
+import { env } from '../config/env';
 import { signAccessToken, signRefreshToken, verifyRefreshToken } from '../services/token.service';
 import { asyncHandler } from '../utils/async-handler';
 import { HttpError } from '../utils/http-error';
@@ -27,7 +29,7 @@ const authResponse = async (userId: string) => {
   const session = await prisma.refreshToken.create({
     data: {
       userId,
-      expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * 30),
+      expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * env.REFRESH_TOKEN_TTL_DAYS),
     },
   });
 
@@ -57,7 +59,7 @@ export const signup = asyncHandler(async (req: Request, res: Response) => {
       passwordHash,
       phone: req.body.phone,
       avatarUrl: req.body.avatarUrl,
-      role: req.body.role ?? 'CLIENT',
+      role: UserRole.CLIENT,
     },
   });
 
@@ -106,7 +108,14 @@ export const me = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const refresh = asyncHandler(async (req: Request, res: Response) => {
-  const payload = verifyRefreshToken(req.body.refreshToken);
+  let payload;
+
+  try {
+    payload = verifyRefreshToken(req.body.refreshToken);
+  } catch {
+    throw new HttpError(401, 'Refresh token is invalid or expired');
+  }
+
   const session = await prisma.refreshToken.findUnique({
     where: { id: payload.sessionId },
   });
@@ -131,7 +140,13 @@ export const logout = asyncHandler(async (req: Request, res: Response) => {
     return;
   }
 
-  const payload = verifyRefreshToken(token);
+  let payload;
+
+  try {
+    payload = verifyRefreshToken(token);
+  } catch {
+    throw new HttpError(401, 'Refresh token is invalid or expired');
+  }
 
   await prisma.refreshToken.updateMany({
     where: {

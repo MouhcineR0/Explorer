@@ -46,8 +46,10 @@ export type AgencyApiItem = {
   id: string;
   name: string;
   logoUrl?: string | null;
+  logo_url?: string | null;
   description: string;
   websiteUrl?: string | null;
+  website_url?: string | null;
   phone?: string | null;
   city: string;
   plans?: Record<string, unknown> | null;
@@ -159,10 +161,16 @@ export const guidesApi = {
     const suffix = query.toString() ? `?${query.toString()}` : '';
     return request<GuideApiItem[]>(`/api/v1/guides${suffix}`);
   },
+  getById: (id: string) => request<GuideApiItem & { email?: string | null }>(`/api/v1/guides/${id}`),
 };
 
 export const agenciesApi = {
   list: () => request<AgencyApiItem[]>('/api/v1/agencies'),
+  getById: (id: string) => request<AgencyApiItem>(`/api/v1/agencies/${id}`),
+};
+
+export const experienceDetailsApi = {
+  getById: (id: string) => request<any>(`/api/v1/experiences/${id}`),
 };
 
 export const bookingsApi = {
@@ -203,6 +211,14 @@ export const wishlistApi = {
     request(`/api/v1/wishlist/${experienceId}`, {
       method: 'DELETE',
       token,
+    }),
+};
+
+export const authSessionApi = {
+  logout: (refreshToken: string | null) =>
+    request('/api/v1/auth/logout', {
+      method: 'POST',
+      body: refreshToken ? { refreshToken } : {},
     }),
 };
 

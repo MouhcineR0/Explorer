@@ -62,7 +62,7 @@ const AllFeatured = () => {
     };
   }, []);
 
-  const isWishlisted = (id: string) => wishlistItems.some((item) => item.id === id);
+  const isWishlisted = (id: string) => wishlistItems.some((item: (typeof wishlistItems)[number]) => item.id === id);
 
   const handleItemPress = (item: typeof featuredExperiences[number]) => {
     router.push({
