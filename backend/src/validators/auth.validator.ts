@@ -21,3 +21,15 @@ export const refreshSchema = z.object({
 export const logoutSchema = z.object({
   refreshToken: z.string().min(1).optional(),
 });
+
+export const updateProfileSchema = z.object({
+  firstname: z.string().trim().min(2).optional(),
+  lastname: z.string().trim().min(2).optional(),
+  phone: z.string().trim().min(6).max(30).optional(),
+  avatarUrl: z.string().url().optional(),
+});
+
+export const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1),
+  newPassword: z.string().min(8),
+});

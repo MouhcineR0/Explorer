@@ -40,6 +40,18 @@ const authResponse = async (userId: string) => {
   };
 };
 
+const profileSelect = {
+  id: true,
+  firstname: true,
+  lastname: true,
+  email: true,
+  role: true,
+  phone: true,
+  avatarUrl: true,
+  createdAt: true,
+  updatedAt: true,
+} as const;
+
 export const signup = asyncHandler(async (req: Request, res: Response) => {
   const existingUser = await prisma.user.findUnique({
     where: { email: req.body.email },
@@ -87,17 +99,7 @@ export const login = asyncHandler(async (req: Request, res: Response) => {
 export const me = asyncHandler(async (req: Request, res: Response) => {
   const user = await prisma.user.findUnique({
     where: { id: req.auth!.userId },
-    select: {
-      id: true,
-      firstname: true,
-      lastname: true,
-      email: true,
-      role: true,
-      phone: true,
-      avatarUrl: true,
-      createdAt: true,
-      updatedAt: true,
-    },
+    select: profileSelect,
   });
 
   if (!user) {
@@ -105,6 +107,50 @@ export const me = asyncHandler(async (req: Request, res: Response) => {
   }
 
   res.json({ data: user });
+});
+
+export const updateProfile = asyncHandler(async (req: Request, res: Response) => {
+  const user = await prisma.user.update({
+    where: { id: req.auth!.userId },
+    data: {
+      ...(req.body.firstname !== undefined ? { firstname: req.body.firstname } : {}),
+      ...(req.body.lastname !== undefined ? { lastname: req.body.lastname } : {}),
+      ...(req.body.phone !== undefined ? { phone: req.body.phone } : {}),
+      ...(req.body.avatarUrl !== undefined ? { avatarUrl: req.body.avatarUrl } : {}),
+    },
+    select: profileSelect,
+  });
+
+  res.json({ data: user });
+});
+
+export const changePassword = asyncHandler(async (req: Request, res: Response) => {
+  const user = await prisma.user.findUnique({
+    where: { id: req.auth!.userId },
+  });
+
+  if (!user) {
+    throw new HttpError(404, 'User not found');
+  }
+
+  const isPasswordValid = await bcrypt.compare(req.body.currentPassword, user.passwordHash);
+
+  if (!isPasswordValid) {
+    throw new HttpError(401, 'Current password is incorrect');
+  }
+
+  if (req.body.currentPassword === req.body.newPassword) {
+    throw new HttpError(400, 'New password must be different from the current password');
+  }
+
+  const passwordHash = await bcrypt.hash(req.body.newPassword, 10);
+
+  await prisma.user.update({
+    where: { id: user.id },
+    data: { passwordHash },
+  });
+
+  res.status(204).send();
 });
 
 export const refresh = asyncHandler(async (req: Request, res: Response) => {
@@ -152,6 +198,18 @@ export const logout = asyncHandler(async (req: Request, res: Response) => {
     where: {
       id: payload.sessionId,
       userId: payload.userId,
+      revokedAt: null,
+    },
+    data: { revokedAt: new Date() },
+  });
+
+  res.status(204).send();
+});
+
+export const logoutAll = asyncHandler(async (req: Request, res: Response) => {
+  await prisma.refreshToken.updateMany({
+    where: {
+      userId: req.auth!.userId,
       revokedAt: null,
     },
     data: { revokedAt: new Date() },
