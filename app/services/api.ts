@@ -6,6 +6,7 @@ type RequestOptions = {
   method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
   body?: unknown;
   token?: string | null;
+  retryOnAuthFailure?: boolean;
 };
 
 type ApiEnvelope<T> = {
@@ -20,12 +21,31 @@ type AuthUser = {
   role: string;
   phone?: string | null;
   avatarUrl?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
 };
 
 type AuthPayload = {
   user: AuthUser;
   accessToken: string;
   refreshToken: string;
+};
+
+type RefreshPayload = {
+  accessToken: string;
+  refreshToken: string;
+  user: AuthUser;
+};
+
+type AuthSession = {
+  token: string | null;
+  refreshToken: string | null;
+};
+
+type AuthSessionHandlers = {
+  getSession: () => AuthSession;
+  onRefreshSuccess: (session: RefreshPayload) => void;
+  onAuthFailure: () => void;
 };
 
 export type GuideApiItem = {
@@ -84,7 +104,57 @@ const ensureApiBaseUrl = () => {
   return API_BASE_URL;
 };
 
-async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+let authSessionHandlers: AuthSessionHandlers | null = null;
+let refreshPromise: Promise<RefreshPayload> | null = null;
+
+export const configureAuthSessionHandlers = (handlers: AuthSessionHandlers) => {
+  authSessionHandlers = handlers;
+};
+
+const extractErrorMessage = async (response: Response) => {
+  let message = `Request failed with status ${response.status}`;
+
+  try {
+    const payload = await response.json();
+    message = payload?.error?.message ?? message;
+  } catch {
+    // Keep fallback message.
+  }
+
+  return message;
+};
+
+const refreshAccessToken = async () => {
+  if (!authSessionHandlers) {
+    throw new Error('Authentication is not configured.');
+  }
+
+  const session = authSessionHandlers.getSession();
+
+  if (!session.refreshToken) {
+    throw new Error('Refresh token is missing.');
+  }
+
+  const baseUrl = ensureApiBaseUrl();
+  const response = await fetch(`${baseUrl}/api/v1/auth/refresh`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ refreshToken: session.refreshToken }),
+  });
+
+  if (!response.ok) {
+    throw new Error(await extractErrorMessage(response));
+  }
+
+  const payload = (await response.json()) as ApiEnvelope<RefreshPayload> | RefreshPayload;
+  return 'data' in (payload as ApiEnvelope<RefreshPayload>)
+    ? (payload as ApiEnvelope<RefreshPayload>).data
+    : (payload as RefreshPayload);
+};
+
+async function request<T>(path: string, options: RequestOptions = {}, retried = false): Promise<T> {
   const baseUrl = ensureApiBaseUrl();
   const response = await fetch(`${baseUrl}${path}`, {
     method: options.method ?? 'GET',
@@ -96,16 +166,39 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   });
 
   if (!response.ok) {
-    let message = `Request failed with status ${response.status}`;
+    const shouldRetry =
+      response.status === 401 &&
+      Boolean(options.token) &&
+      options.retryOnAuthFailure !== false &&
+      !retried &&
+      authSessionHandlers;
 
-    try {
-      const payload = await response.json();
-      message = payload?.error?.message ?? message;
-    } catch {
-      // Keep fallback message.
+    if (shouldRetry) {
+      const sessionHandlers = authSessionHandlers;
+
+      try {
+        refreshPromise ??= refreshAccessToken().finally(() => {
+          refreshPromise = null;
+        });
+
+        const refreshedSession = await refreshPromise;
+        sessionHandlers!.onRefreshSuccess(refreshedSession);
+
+        return request<T>(
+          path,
+          {
+            ...options,
+            token: refreshedSession.accessToken,
+          },
+          true,
+        );
+      } catch {
+        sessionHandlers!.onAuthFailure();
+        throw new Error('Your session has expired. Please log in again.');
+      }
     }
 
-    throw new Error(message);
+    throw new Error(await extractErrorMessage(response));
   }
 
   if (response.status === 204) {
@@ -130,6 +223,27 @@ export const authApi = {
   me: (token: string) =>
     request<AuthUser>('/api/v1/auth/me', {
       token,
+    }),
+  updateProfile: (
+    token: string,
+    data: { firstname?: string; lastname?: string; phone?: string; avatarUrl?: string },
+  ) =>
+    request<AuthUser>('/api/v1/auth/me', {
+      method: 'PATCH',
+      token,
+      body: data,
+    }),
+  changePassword: (token: string, data: { currentPassword: string; newPassword: string }) =>
+    request('/api/v1/auth/change-password', {
+      method: 'POST',
+      token,
+      body: data,
+    }),
+  refresh: (refreshToken: string) =>
+    request<RefreshPayload>('/api/v1/auth/refresh', {
+      method: 'POST',
+      body: { refreshToken },
+      retryOnAuthFailure: false,
     }),
 };
 
@@ -219,6 +333,13 @@ export const authSessionApi = {
     request('/api/v1/auth/logout', {
       method: 'POST',
       body: refreshToken ? { refreshToken } : {},
+      retryOnAuthFailure: false,
+    }),
+  logoutAll: (token: string) =>
+    request('/api/v1/auth/logout-all', {
+      method: 'POST',
+      token,
+      retryOnAuthFailure: false,
     }),
 };
 

@@ -1,18 +1,41 @@
-// Profile page — shows logged-in user info or a login prompt
 import { Feather, Ionicons, MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import { useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Alert,
+  Animated as RNAnimated,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import Login from '../modals/Login';
 import { useAppDispatch, useAppSelector } from '../store';
-import { logoutUser } from '../store/slices/authSlice';
+import {
+  changePassword,
+  clearError,
+  logoutAllSessions,
+  logoutUser,
+  updateProfile,
+} from '../store/slices/authSlice';
+
+type SheetMode = 'profile' | 'password' | null;
 
 export default function User() {
   const [loginVisible, setLoginVisible] = useState(false);
+  const [sheetMode, setSheetMode] = useState<SheetMode>(null);
+  const [profileForm, setProfileForm] = useState({ firstname: '', lastname: '', phone: '', avatarUrl: '' });
+  const [passwordForm, setPasswordForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
+  const sheetSlideAnim = useRef(new RNAnimated.Value(500)).current;
   const dispatch = useAppDispatch();
-  const { user, token } = useAppSelector((state) => state.auth);
+  const { user, token, loading, error, errorMessage } = useAppSelector((state) => state.auth);
+  const bookingsCount = useAppSelector((state) => state.bookings.items.length);
+  const wishlistCount = useAppSelector((state) => state.wishlist.items.length);
   const router = useRouter();
 
   const isLoggedIn = !!token;
@@ -25,12 +48,112 @@ export default function User() {
       } else {
         setLoginVisible(false);
       }
+
       return () => setLoginVisible(false);
-    }, [isLoggedIn])
+    }, [isLoggedIn]),
   );
 
+  useEffect(() => {
+    if (sheetMode !== 'profile') {
+      return;
+    }
+
+    setProfileForm({
+      firstname: user.firstname ?? '',
+      lastname: user.lastname ?? '',
+      phone: user.phone ?? '',
+      avatarUrl: user.avatarUrl ?? '',
+    });
+  }, [sheetMode, user.avatarUrl, user.firstname, user.lastname, user.phone]);
+
+  useEffect(() => {
+    if (error && errorMessage) {
+      Alert.alert('Account Error', errorMessage);
+      dispatch(clearError());
+    }
+  }, [dispatch, error, errorMessage]);
+
+  useEffect(() => {
+    if (sheetMode) {
+      RNAnimated.spring(sheetSlideAnim, {
+        toValue: 0,
+        useNativeDriver: true,
+        tension: 65,
+        friction: 11,
+      }).start();
+      return;
+    }
+
+    RNAnimated.timing(sheetSlideAnim, {
+      toValue: 500,
+      duration: 220,
+      useNativeDriver: true,
+    }).start();
+  }, [sheetMode, sheetSlideAnim]);
+
+  const initials =
+    isLoggedIn && user.firstname && user.lastname
+      ? `${user.firstname[0]}${user.lastname[0]}`.toUpperCase()
+      : '?';
+
+  const fullName = isLoggedIn && user.firstname ? `${user.firstname} ${user.lastname ?? ''}`.trim() : 'Explorer User';
+
+  const memberSince = useMemo(() => {
+    return isLoggedIn ? 'Explorer Member' : 'Guest';
+  }, [isLoggedIn]);
+
+  const closeSheet = () => {
+    setSheetMode(null);
+    setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+  };
+
+  const handleProfileSave = async () => {
+    if (!profileForm.firstname.trim() || !profileForm.lastname.trim()) {
+      Alert.alert('Missing details', 'First name and last name are required.');
+      return;
+    }
+
+    const result = await dispatch(
+      updateProfile({
+        firstname: profileForm.firstname.trim(),
+        lastname: profileForm.lastname.trim(),
+        phone: profileForm.phone.trim() || undefined,
+        avatarUrl: profileForm.avatarUrl.trim() || undefined,
+      }),
+    );
+
+    if (updateProfile.fulfilled.match(result)) {
+      closeSheet();
+      Alert.alert('Profile updated', 'Your account details were saved successfully.');
+    }
+  };
+
+  const handlePasswordChange = async () => {
+    if (!passwordForm.currentPassword || !passwordForm.newPassword || !passwordForm.confirmPassword) {
+      Alert.alert('Missing details', 'Please fill in all password fields.');
+      return;
+    }
+
+    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+      Alert.alert('Password mismatch', 'Your new password and confirmation do not match.');
+      return;
+    }
+
+    const result = await dispatch(
+      changePassword({
+        currentPassword: passwordForm.currentPassword,
+        newPassword: passwordForm.newPassword,
+      }),
+    );
+
+    if (changePassword.fulfilled.match(result)) {
+      closeSheet();
+      Alert.alert('Password updated', 'Your password was changed successfully.');
+    }
+  };
+
   const handleLogout = () => {
-    Alert.alert('Log out', 'Are you sure you want to log out?', [
+    Alert.alert('Log out', 'Are you sure you want to log out of this device?', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Log out',
@@ -40,7 +163,22 @@ export default function User() {
     ]);
   };
 
-  // Menu items shown when logged in
+  const handleLogoutAllDevices = () => {
+    Alert.alert('Log out all devices', 'This will end every active session, including this one.', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Log out all',
+        style: 'destructive',
+        onPress: async () => {
+          const result = await dispatch(logoutAllSessions());
+          if (logoutAllSessions.fulfilled.match(result)) {
+            Alert.alert('All sessions ended', 'You have been logged out from all devices.');
+          }
+        },
+      },
+    ]);
+  };
+
   const menuItems = [
     {
       icon: <MaterialIcons name="airplane-ticket" size={22} color="#0F3D5E" />,
@@ -55,147 +193,207 @@ export default function User() {
     {
       icon: <Feather name="edit-2" size={20} color="#0F3D5E" />,
       label: 'Edit Profile',
-      onPress: () => Alert.alert('Coming soon', 'Edit profile will be available soon.'),
-    },
-    {
-      icon: <MaterialIcons name="language" size={22} color="#0F3D5E" />,
-      label: 'Language & Region',
-      onPress: () => Alert.alert('Coming soon', 'Language settings coming soon.'),
+      onPress: () => setSheetMode('profile'),
     },
     {
       icon: <MaterialCommunityIcons name="shield-lock-outline" size={22} color="#0F3D5E" />,
-      label: 'Privacy & Security',
-      onPress: () => Alert.alert('Coming soon', 'Privacy settings coming soon.'),
+      label: 'Change Password',
+      onPress: () => setSheetMode('password'),
+    },
+    {
+      icon: <MaterialIcons name="devices" size={22} color="#0F3D5E" />,
+      label: 'Log Out All Devices',
+      onPress: handleLogoutAllDevices,
     },
   ];
 
-  // Initials avatar derived from user name
-  const initials =
-    isLoggedIn && user?.firstname && user?.lastname
-      ? `${user.firstname[0]}${user.lastname[0]}`.toUpperCase()
-      : '?';
-
-  const fullName =
-    isLoggedIn && user?.firstname
-      ? `${user.firstname} ${user.lastname ?? ''}`.trim()
-      : 'Explorer User';
-
   return (
-    <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+    <>
+      <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+        <Animated.View entering={FadeInDown.duration(600)} style={styles.heroSection}>
+          <View style={styles.avatarCircle}>
+            <Text style={styles.avatarText}>{initials}</Text>
+          </View>
 
-      {/* Hero / Avatar section */}
-      <Animated.View entering={FadeInDown.duration(600)} style={styles.heroSection}>
-        <View style={styles.avatarCircle}>
-          <Text style={styles.avatarText}>{initials}</Text>
-        </View>
+          {isLoggedIn ? (
+            <>
+              <Text style={styles.fullName}>{fullName}</Text>
+              <Text style={styles.email}>{user.email ?? ''}</Text>
+              {user.phone ? <Text style={styles.phone}>{user.phone}</Text> : null}
+              <View style={styles.memberBadge}>
+                <MaterialIcons name="verified" size={14} color="#F97316" />
+                <Text style={styles.memberText}>{memberSince}</Text>
+              </View>
+            </>
+          ) : (
+            <>
+              <Text style={styles.fullName}>Welcome, Traveler!</Text>
+              <Text style={styles.email}>Sign in to access your profile</Text>
+            </>
+          )}
+        </Animated.View>
 
-        {isLoggedIn ? (
-          <>
-            <Text style={styles.fullName}>{fullName}</Text>
-            <Text style={styles.email}>{user?.email ?? ''}</Text>
-            <View style={styles.memberBadge}>
-              <MaterialIcons name="verified" size={14} color="#F97316" />
-              <Text style={styles.memberText}>Explorer Member</Text>
+        {isLoggedIn && (
+          <Animated.View entering={FadeInUp.duration(600).delay(150)} style={styles.statsRow}>
+            <View style={styles.statItem}>
+              <Text style={styles.statNumber}>{bookingsCount}</Text>
+              <Text style={styles.statLabel}>Bookings</Text>
             </View>
-          </>
-        ) : (
-          <>
-            <Text style={styles.fullName}>Welcome, Traveler!</Text>
-            <Text style={styles.email}>Sign in to access your profile</Text>
-          </>
+            <View style={styles.statDivider} />
+            <View style={styles.statItem}>
+              <Text style={styles.statNumber}>{wishlistCount}</Text>
+              <Text style={styles.statLabel}>Saved</Text>
+            </View>
+            <View style={styles.statDivider} />
+            <View style={styles.statItem}>
+              <Text style={styles.statNumber}>1</Text>
+              <Text style={styles.statLabel}>Sessions</Text>
+            </View>
+          </Animated.View>
         )}
-      </Animated.View>
 
-      {/* Stats row — only when logged in */}
-      {isLoggedIn && (
-        <Animated.View entering={FadeInUp.duration(600).delay(150)} style={styles.statsRow}>
-          <View style={styles.statItem}>
-            <Text style={styles.statNumber}>0</Text>
-            <Text style={styles.statLabel}>Bookings</Text>
-          </View>
-          <View style={styles.statDivider} />
-          <View style={styles.statItem}>
-            <Text style={styles.statNumber}>0</Text>
-            <Text style={styles.statLabel}>Saved</Text>
-          </View>
-          <View style={styles.statDivider} />
-          <View style={styles.statItem}>
-            <Text style={styles.statNumber}>0</Text>
-            <Text style={styles.statLabel}>Reviews</Text>
-          </View>
-        </Animated.View>
-      )}
-
-      {/* Login CTA — only when NOT logged in */}
-      {!isLoggedIn && (
-        <Animated.View entering={FadeInUp.duration(600).delay(150)} style={{ paddingHorizontal: 20, marginTop: 8 }}>
-          <Pressable style={styles.loginButton} onPress={() => setLoginVisible(true)}>
-            <Text style={styles.loginButtonText}>Log in / Sign up</Text>
-          </Pressable>
-        </Animated.View>
-      )}
-
-      {/* Menu list — only when logged in */}
-      {isLoggedIn && (
-        <Animated.View entering={FadeInUp.duration(600).delay(250)} style={styles.menuSection}>
-          <Text style={styles.menuSectionTitle}>Account</Text>
-          {menuItems.map((item, index) => (
-            <Pressable
-              key={item.label}
-              onPress={item.onPress}
-              style={[
-                styles.menuRow,
-                index !== menuItems.length - 1 && styles.menuRowBorder,
-              ]}
-            >
-              <View style={styles.menuIcon}>{item.icon}</View>
-              <Text style={styles.menuLabel}>{item.label}</Text>
-              <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
+        {!isLoggedIn && (
+          <Animated.View entering={FadeInUp.duration(600).delay(150)} style={styles.loginWrap}>
+            <Pressable style={styles.loginButton} onPress={() => setLoginVisible(true)}>
+              <Text style={styles.loginButtonText}>Log in / Sign up</Text>
             </Pressable>
-          ))}
-        </Animated.View>
-      )}
+          </Animated.View>
+        )}
 
-      {/* Support section — always visible */}
-      <Animated.View entering={FadeInUp.duration(600).delay(350)} style={styles.menuSection}>
-        <Text style={styles.menuSectionTitle}>Support</Text>
-        <Pressable
-          style={[styles.menuRow, styles.menuRowBorder]}
-          onPress={() => Alert.alert('Help', 'Contact support at support@explorer.ma')}
-        >
-          <View style={styles.menuIcon}>
-            <Ionicons name="help-circle-outline" size={22} color="#0F3D5E" />
-          </View>
-          <Text style={styles.menuLabel}>Help Center</Text>
-          <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
-        </Pressable>
-        <Pressable
-          style={styles.menuRow}
-          onPress={() => Alert.alert('About', 'Explorer v1.0.0 — Discover Morocco')}
-        >
-          <View style={styles.menuIcon}>
-            <Ionicons name="information-circle-outline" size={22} color="#0F3D5E" />
-          </View>
-          <Text style={styles.menuLabel}>About Explorer</Text>
-          <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
-        </Pressable>
-      </Animated.View>
+        {isLoggedIn && (
+          <Animated.View entering={FadeInUp.duration(600).delay(250)} style={styles.menuSection}>
+            <Text style={styles.menuSectionTitle}>Account</Text>
+            {menuItems.map((item, index) => (
+              <Pressable
+                key={item.label}
+                onPress={item.onPress}
+                style={[styles.menuRow, index !== menuItems.length - 1 && styles.menuRowBorder]}
+              >
+                <View style={styles.menuIcon}>{item.icon}</View>
+                <Text style={styles.menuLabel}>{item.label}</Text>
+                <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
+              </Pressable>
+            ))}
+          </Animated.View>
+        )}
 
-      {/* Logout button — only when logged in */}
-      {isLoggedIn && (
-        <Animated.View entering={FadeInUp.duration(600).delay(450)} style={{ paddingHorizontal: 20, marginTop: 8, marginBottom: 80 }}>
-          <Pressable style={styles.logoutButton} onPress={handleLogout}>
-            <Feather name="log-out" size={18} color="#EF4444" />
-            <Text style={styles.logoutText}>Log out</Text>
+        <Animated.View entering={FadeInUp.duration(600).delay(350)} style={styles.menuSection}>
+          <Text style={styles.menuSectionTitle}>Support</Text>
+          <Pressable
+            style={[styles.menuRow, styles.menuRowBorder]}
+            onPress={() => Alert.alert('Help', 'Contact support at support@explorer.ma')}
+          >
+            <View style={styles.menuIcon}>
+              <Ionicons name="help-circle-outline" size={22} color="#0F3D5E" />
+            </View>
+            <Text style={styles.menuLabel}>Help Center</Text>
+            <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
+          </Pressable>
+          <Pressable style={styles.menuRow} onPress={() => Alert.alert('About', 'Explorer v1.0.0 — Discover Morocco')}>
+            <View style={styles.menuIcon}>
+              <Ionicons name="information-circle-outline" size={22} color="#0F3D5E" />
+            </View>
+            <Text style={styles.menuLabel}>About Explorer</Text>
+            <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
           </Pressable>
         </Animated.View>
-      )}
 
-      {!isLoggedIn && <View style={{ height: 80 }} />}
+        {isLoggedIn && (
+          <Animated.View entering={FadeInUp.duration(600).delay(450)} style={styles.logoutWrap}>
+            <Pressable style={styles.logoutButton} onPress={handleLogout}>
+              <Feather name="log-out" size={18} color="#EF4444" />
+              <Text style={styles.logoutText}>Log out this device</Text>
+            </Pressable>
+          </Animated.View>
+        )}
 
-      {/* Login modal */}
-      <Login loginVisible={shouldShowLogin} setLoginVisible={setLoginVisible} />
-    </ScrollView>
+        {!isLoggedIn && <View style={{ height: 80 }} />}
+
+        <Login loginVisible={shouldShowLogin} setLoginVisible={setLoginVisible} />
+      </ScrollView>
+
+      <Modal visible={sheetMode !== null} animationType="fade" transparent onRequestClose={closeSheet}>
+        <View style={styles.sheetOverlay}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={closeSheet} />
+          <RNAnimated.View style={[styles.sheetCard, { transform: [{ translateY: sheetSlideAnim }] }]}> 
+            <View style={styles.sheetHeader}>
+              <Text style={styles.sheetTitle}>{sheetMode === 'profile' ? 'Edit Profile' : 'Change Password'}</Text>
+              <Pressable onPress={closeSheet}>
+                <Text style={styles.sheetClose}>Close</Text>
+              </Pressable>
+            </View>
+
+            {sheetMode === 'profile' ? (
+              <>
+                <Text style={styles.fieldLabel}>First Name</Text>
+                <TextInput
+                  value={profileForm.firstname}
+                  onChangeText={(firstname) => setProfileForm((current) => ({ ...current, firstname }))}
+                  style={styles.input}
+                  placeholder="First name"
+                />
+                <Text style={styles.fieldLabel}>Last Name</Text>
+                <TextInput
+                  value={profileForm.lastname}
+                  onChangeText={(lastname) => setProfileForm((current) => ({ ...current, lastname }))}
+                  style={styles.input}
+                  placeholder="Last name"
+                />
+                <Text style={styles.fieldLabel}>Phone</Text>
+                <TextInput
+                  value={profileForm.phone}
+                  onChangeText={(phone) => setProfileForm((current) => ({ ...current, phone }))}
+                  style={styles.input}
+                  placeholder="Phone number"
+                  keyboardType="phone-pad"
+                />
+                <Text style={styles.fieldLabel}>Avatar URL</Text>
+                <TextInput
+                  value={profileForm.avatarUrl}
+                  onChangeText={(avatarUrl) => setProfileForm((current) => ({ ...current, avatarUrl }))}
+                  style={styles.input}
+                  placeholder="https://..."
+                  autoCapitalize="none"
+                />
+                <Pressable style={styles.primaryButton} onPress={handleProfileSave} disabled={loading}>
+                  <Text style={styles.primaryButtonText}>{loading ? 'Saving...' : 'Save Changes'}</Text>
+                </Pressable>
+              </>
+            ) : (
+              <>
+                <Text style={styles.fieldLabel}>Current Password</Text>
+                <TextInput
+                  value={passwordForm.currentPassword}
+                  onChangeText={(currentPassword) => setPasswordForm((current) => ({ ...current, currentPassword }))}
+                  style={styles.input}
+                  placeholder="Current password"
+                  secureTextEntry
+                />
+                <Text style={styles.fieldLabel}>New Password</Text>
+                <TextInput
+                  value={passwordForm.newPassword}
+                  onChangeText={(newPassword) => setPasswordForm((current) => ({ ...current, newPassword }))}
+                  style={styles.input}
+                  placeholder="New password"
+                  secureTextEntry
+                />
+                <Text style={styles.fieldLabel}>Confirm Password</Text>
+                <TextInput
+                  value={passwordForm.confirmPassword}
+                  onChangeText={(confirmPassword) => setPasswordForm((current) => ({ ...current, confirmPassword }))}
+                  style={styles.input}
+                  placeholder="Confirm new password"
+                  secureTextEntry
+                />
+                <Pressable style={styles.primaryButton} onPress={handlePasswordChange} disabled={loading}>
+                  <Text style={styles.primaryButtonText}>{loading ? 'Updating...' : 'Update Password'}</Text>
+                </Pressable>
+              </>
+            )}
+          </RNAnimated.View>
+        </View>
+      </Modal>
+    </>
   );
 }
 
@@ -239,6 +437,12 @@ const styles = StyleSheet.create({
   email: {
     fontFamily: 'Inter',
     fontSize: 14,
+    color: '#6B7280',
+    marginBottom: 6,
+  },
+  phone: {
+    fontFamily: 'Inter',
+    fontSize: 13,
     color: '#6B7280',
     marginBottom: 10,
   },
@@ -288,6 +492,10 @@ const styles = StyleSheet.create({
     width: 1,
     backgroundColor: '#E5E7EB',
     marginVertical: 4,
+  },
+  loginWrap: {
+    paddingHorizontal: 20,
+    marginTop: 8,
   },
   loginButton: {
     backgroundColor: '#0F3D5E',
@@ -347,6 +555,11 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: '#111827',
   },
+  logoutWrap: {
+    paddingHorizontal: 20,
+    marginTop: 8,
+    marginBottom: 80,
+  },
   logoutButton: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -362,5 +575,61 @@ const styles = StyleSheet.create({
     fontFamily: 'PoppinsMed',
     fontSize: 15,
     color: '#EF4444',
+  },
+  sheetOverlay: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    backgroundColor: 'rgba(15, 23, 42, 0.35)',
+  },
+  sheetCard: {
+    backgroundColor: '#fff',
+    borderTopLeftRadius: 22,
+    borderTopRightRadius: 22,
+    paddingHorizontal: 20,
+    paddingTop: 18,
+    paddingBottom: 28,
+  },
+  sheetHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 16,
+  },
+  sheetTitle: {
+    fontFamily: 'PoppinsBold',
+    fontSize: 18,
+    color: '#111827',
+  },
+  sheetClose: {
+    fontFamily: 'InterMed',
+    color: '#6B7280',
+  },
+  fieldLabel: {
+    fontFamily: 'InterMed',
+    fontSize: 13,
+    color: '#4B5563',
+    marginBottom: 6,
+    marginTop: 8,
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    fontFamily: 'Inter',
+    color: '#111827',
+  },
+  primaryButton: {
+    marginTop: 18,
+    backgroundColor: '#0F3D5E',
+    borderRadius: 14,
+    paddingVertical: 14,
+    alignItems: 'center',
+  },
+  primaryButtonText: {
+    color: '#fff',
+    fontFamily: 'PoppinsMed',
+    fontSize: 15,
   },
 });

@@ -1,7 +1,7 @@
 import { FontAwesome6, Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Image, Modal, Pressable, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, Alert, Animated as RNAnimated, Image, Modal, Pressable, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { experienceDetailsApi, toFeaturedExperience } from '../services/api';
 import { useAppDispatch, useAppSelector } from '../store';
@@ -20,6 +20,7 @@ const FeaturedDetails = () => {
   const [checkIn, setCheckIn] = useState('');
   const [checkOut, setCheckOut] = useState('');
   const [guests, setGuests] = useState(1);
+  const bookingSlideAnim = useRef(new RNAnimated.Value(500)).current;
 
   useEffect(() => {
     let mounted = true;
@@ -53,6 +54,24 @@ const FeaturedDetails = () => {
       mounted = false;
     };
   }, [category, color, description, id, image, location, price, title]);
+
+  useEffect(() => {
+    if (bookingVisible) {
+      RNAnimated.spring(bookingSlideAnim, {
+        toValue: 0,
+        useNativeDriver: true,
+        tension: 65,
+        friction: 11,
+      }).start();
+      return;
+    }
+
+    RNAnimated.timing(bookingSlideAnim, {
+      toValue: 500,
+      duration: 220,
+      useNativeDriver: true,
+    }).start();
+  }, [bookingSlideAnim, bookingVisible]);
 
   const priceValue = Number(experience.price ?? 0);
 
@@ -192,9 +211,10 @@ const FeaturedDetails = () => {
         </Animated.View>
       </ScrollView>
 
-      <Modal visible={bookingVisible} animationType="slide" transparent>
+      <Modal visible={bookingVisible} animationType="fade" transparent>
         <View style={styles.modalOverlay}>
-          <View style={styles.modalSheet}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => setBookingVisible(false)} />
+          <RNAnimated.View style={[styles.modalSheet, { transform: [{ translateY: bookingSlideAnim }] }]}> 
             <View style={styles.modalHeader}>
               <Text style={styles.modalTitle}>Book this stay</Text>
               <Pressable onPress={() => setBookingVisible(false)}>
@@ -235,7 +255,7 @@ const FeaturedDetails = () => {
             <Pressable style={styles.confirmButton} onPress={handleConfirmBooking}>
               <Text style={styles.confirmText}>Confirm Booking</Text>
             </Pressable>
-          </View>
+          </RNAnimated.View>
         </View>
       </Modal>
     </>

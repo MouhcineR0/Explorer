@@ -7,6 +7,8 @@ type AuthUser = {
   lastname: string | null;
   email: string | null;
   role: string | null;
+  phone: string | null;
+  avatarUrl: string | null;
 };
 
 type AuthState = {
@@ -31,6 +33,8 @@ export const login = createAsyncThunk(
           lastname: payload.user.lastname,
           email: payload.user.email,
           role: payload.user.role,
+          phone: payload.user.phone ?? null,
+          avatarUrl: payload.user.avatarUrl ?? null,
         },
         token: payload.accessToken,
         refreshToken: payload.refreshToken,
@@ -57,6 +61,8 @@ export const signup = createAsyncThunk(
           lastname: payload.user.lastname,
           email: payload.user.email,
           role: payload.user.role,
+          phone: payload.user.phone ?? null,
+          avatarUrl: payload.user.avatarUrl ?? null,
         },
         token: payload.accessToken,
         refreshToken: payload.refreshToken,
@@ -65,6 +71,62 @@ export const signup = createAsyncThunk(
       return rejectWithValue(error instanceof Error ? error.message : 'Signup failed');
     }
   }
+);
+
+export const updateProfile = createAsyncThunk(
+  'auth/updateProfile',
+  async (
+    data: { firstname?: string; lastname?: string; phone?: string; avatarUrl?: string },
+    { getState, rejectWithValue },
+  ) => {
+    try {
+      const token = (getState() as { auth: AuthState }).auth.token;
+
+      if (!token) {
+        return rejectWithValue('Please log in to update your profile.');
+      }
+
+      return await authApi.updateProfile(token, data);
+    } catch (error) {
+      return rejectWithValue(error instanceof Error ? error.message : 'Profile update failed');
+    }
+  },
+);
+
+export const changePassword = createAsyncThunk(
+  'auth/changePassword',
+  async (data: { currentPassword: string; newPassword: string }, { getState, rejectWithValue }) => {
+    try {
+      const token = (getState() as { auth: AuthState }).auth.token;
+
+      if (!token) {
+        return rejectWithValue('Please log in to change your password.');
+      }
+
+      await authApi.changePassword(token, data);
+      return true;
+    } catch (error) {
+      return rejectWithValue(error instanceof Error ? error.message : 'Password change failed');
+    }
+  },
+);
+
+export const logoutAllSessions = createAsyncThunk(
+  'auth/logoutAllSessions',
+  async (_, { getState, rejectWithValue }) => {
+    try {
+      const token = (getState() as { auth: AuthState }).auth.token;
+
+      if (!token) {
+        return rejectWithValue('Please log in to manage your sessions.');
+      }
+
+      await authSessionApi.logoutAll(token);
+      return true;
+    } catch (error) {
+      return rejectWithValue(error instanceof Error ? error.message : 'Failed to log out all sessions');
+    }
+  },
 );
 
 export const logoutUser = createAsyncThunk('auth/logoutUser', async (_, { getState }) => {
@@ -86,6 +148,8 @@ const initialState: AuthState = {
     lastname: null,
     email: null,
     role: null,
+    phone: null,
+    avatarUrl: null,
   },
   token: null,
   refreshToken: null,
@@ -96,6 +160,14 @@ const authSlice = createSlice({
   name: 'auth',
   initialState,
   reducers: {
+    setSession: (state, action: { payload: { user: AuthUser; token: string; refreshToken: string } }) => {
+      state.user = action.payload.user;
+      state.token = action.payload.token;
+      state.refreshToken = action.payload.refreshToken;
+      state.error = false;
+      state.errorMessage = null;
+      state.loading = false;
+    },
     logout: (state) => {
       state.user = initialState.user;
       state.token = null;
@@ -143,6 +215,59 @@ const authSlice = createSlice({
         state.error = true;
         state.errorMessage = (action.payload as string) || 'Signup failed';
       })
+      .addCase(updateProfile.pending, (state) => {
+        state.loading = true;
+        state.error = false;
+        state.errorMessage = null;
+      })
+      .addCase(updateProfile.fulfilled, (state, action) => {
+        state.loading = false;
+        state.user = {
+          id: action.payload.id,
+          firstname: action.payload.firstname,
+          lastname: action.payload.lastname,
+          email: action.payload.email,
+          role: action.payload.role,
+          phone: action.payload.phone ?? null,
+          avatarUrl: action.payload.avatarUrl ?? null,
+        };
+      })
+      .addCase(updateProfile.rejected, (state, action) => {
+        state.loading = false;
+        state.error = true;
+        state.errorMessage = (action.payload as string) || 'Profile update failed';
+      })
+      .addCase(changePassword.pending, (state) => {
+        state.loading = true;
+        state.error = false;
+        state.errorMessage = null;
+      })
+      .addCase(changePassword.fulfilled, (state) => {
+        state.loading = false;
+      })
+      .addCase(changePassword.rejected, (state, action) => {
+        state.loading = false;
+        state.error = true;
+        state.errorMessage = (action.payload as string) || 'Password change failed';
+      })
+      .addCase(logoutAllSessions.pending, (state) => {
+        state.loading = true;
+        state.error = false;
+        state.errorMessage = null;
+      })
+      .addCase(logoutAllSessions.fulfilled, (state) => {
+        state.user = initialState.user;
+        state.token = null;
+        state.refreshToken = null;
+        state.error = false;
+        state.errorMessage = null;
+        state.loading = false;
+      })
+      .addCase(logoutAllSessions.rejected, (state, action) => {
+        state.loading = false;
+        state.error = true;
+        state.errorMessage = (action.payload as string) || 'Failed to log out all sessions';
+      })
       .addCase(logoutUser.pending, (state) => {
         state.loading = true;
       })
@@ -165,5 +290,5 @@ const authSlice = createSlice({
   },
 });
 
-export const { logout, clearError } = authSlice.actions;
+export const { setSession, logout, clearError } = authSlice.actions;
 export default authSlice.reducer;

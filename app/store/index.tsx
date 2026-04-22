@@ -3,7 +3,8 @@ import { configureStore } from '@reduxjs/toolkit';
 import { TypedUseSelectorHook, useDispatch, useSelector } from 'react-redux';
 import { combineReducers } from 'redux';
 import { persistReducer, persistStore } from 'redux-persist';
-import authReducer from './slices/authSlice';
+import { configureAuthSessionHandlers } from '../services/api';
+import authReducer, { logout, setSession } from './slices/authSlice';
 import bookingsReducer from './slices/bookingsSlice';
 import wishlistReducer from './slices/wishlistSlice';
 
@@ -36,6 +37,33 @@ export const store = configureStore({
                 ],
             },
         }),
+});
+
+configureAuthSessionHandlers({
+    getSession: () => ({
+        token: store.getState().auth.token,
+        refreshToken: store.getState().auth.refreshToken,
+    }),
+    onRefreshSuccess: (session) => {
+        store.dispatch(
+            setSession({
+                user: {
+                    id: session.user.id,
+                    firstname: session.user.firstname,
+                    lastname: session.user.lastname,
+                    email: session.user.email,
+                    role: session.user.role,
+                    phone: session.user.phone ?? null,
+                    avatarUrl: session.user.avatarUrl ?? null,
+                },
+                token: session.accessToken,
+                refreshToken: session.refreshToken,
+            }),
+        );
+    },
+    onAuthFailure: () => {
+        store.dispatch(logout());
+    },
 });
 
 export const persistor = persistStore(store);
