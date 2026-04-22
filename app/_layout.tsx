@@ -9,7 +9,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFonts } from 'expo-font';
 import { Slot, SplashScreen, usePathname, useRouter } from "expo-router";
 import { useEffect, useState } from 'react';
-import Animated, { FadeIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Provider, useDispatch, useSelector } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
@@ -37,13 +36,11 @@ function AppShell({ isOnboardingRoute }: { isOnboardingRoute: boolean }) {
   }, [dispatch, token]);
 
   return (
-    <Animated.View style={{ flex: 1 }} entering={FadeIn.duration(600)}>
-      <SafeAreaView style={{ flex: 1, paddingBottom: isOnboardingRoute ? 0 : 45 }} className="bg-sand-100">
-        {!isOnboardingRoute ? <Header /> : null}
-        {!isOnboardingRoute ? <Navbar /> : null}
-        <Slot />
-      </SafeAreaView>
-    </Animated.View>
+    <SafeAreaView style={{ flex: 1, paddingBottom: isOnboardingRoute ? 0 : 45 }} className="bg-sand-100">
+      {!isOnboardingRoute ? <Header /> : null}
+      {!isOnboardingRoute ? <Navbar /> : null}
+      <Slot />
+    </SafeAreaView>
   );
 }
 

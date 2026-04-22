@@ -1,8 +1,8 @@
 import { FontAwesome6 } from '@expo/vector-icons';
+import { useFocusEffect } from '@react-navigation/native';
 import { useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, ImageBackground, Pressable, ScrollView, StatusBar, Text, View } from "react-native";
-import Animated, { FadeInDown, FadeInUp } from "react-native-reanimated";
 import Featured from "../components/Home/Featured";
 import GuidCard from "../components/Home/GuidCard";
 import Services from "../components/Home/Services";
@@ -27,6 +27,13 @@ export default function Index() {
   const [guideHighlight, setGuideHighlight] = useState<HomeGuideHighlight>(fallbackGuideHighlight);
   const [featured, setFeatured] = useState(featuredExperiences);
   const [loading, setLoading] = useState(true);
+  const [animationSeed, setAnimationSeed] = useState(0);
+
+  useFocusEffect(
+    useCallback(() => {
+      setAnimationSeed((current) => current + 1);
+    }, []),
+  );
 
   useEffect(() => {
     let mounted = true;
@@ -68,16 +75,11 @@ export default function Index() {
         showsVerticalScrollIndicator={false}
         className="" // bottom navbar hides features
       >
-        {/* hero slider */}
-        <Animated.View 
-          entering={FadeInDown.duration(800).delay(200)}
-          className="justify-center items-center z-[1] mt-5"
-        >
-          {/* Slider component */}
+        <View key={`slider-${animationSeed}`} className="justify-center items-center z-[1] mt-5">
           <Slider slides={slides} />
-        </Animated.View>
+        </View>
 
-        <Animated.View entering={FadeInUp.duration(700).delay(260)} className="px-6 mt-2">
+        <View key={`search-${animationSeed}`} className="px-6 mt-2">
           <Pressable
             onPress={() => router.push('/(tabs)/Search' as any)}
             className="flex-row items-center justify-between bg-sand-50 rounded-2xl px-4 py-3 border border-sand-200"
@@ -95,20 +97,18 @@ export default function Index() {
               <FontAwesome6 name="sliders" size={16} color="white" />
             </Pressable>
           </Pressable>
-        </Animated.View>
+        </View>
         
 
-          {/* services section */}
-          <Animated.View entering={FadeInUp.duration(800).delay(400)}>
+          <View key={`services-${animationSeed}`}>
             <Services services={services} />
-          </Animated.View>
+          </View>
 
-          {/* Featured Experience */}
-          <Animated.View entering={FadeInUp.duration(800).delay(600)}>
+          <View key={`guide-${animationSeed}`}>
             <GuidCard guide={guideHighlight} />
-          </Animated.View>
+          </View>
           
-          <Animated.View entering={FadeInUp.duration(800).delay(800)}>
+          <View key={`featured-${animationSeed}`}>
             {loading ? (
               <View className="items-center py-8">
                 <ActivityIndicator size="small" color="#0F3D5E" />
@@ -116,7 +116,7 @@ export default function Index() {
             ) : (
               <Featured data={featured} />
             )}
-          </Animated.View>
+          </View>
       </ScrollView>
       </ImageBackground>
     </>

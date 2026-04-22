@@ -94,30 +94,58 @@ const Guides = () => {
 
       <View className="mt-6 px-5">
         <Text style={styles.sectionTitle}>Language</Text>
-        <Pressable onPress={() => setLanguageDropdownOpen(!languageDropdownOpen)} className="mt-3 bg-white rounded-xl border border-gray-200 px-4 py-3.5 flex-row items-center justify-between">
-          <Text className="text-gray-700" style={{ fontFamily: 'PoppinsMed', fontSize: 14 }}>{selectedLanguage}</Text>
-          <Ionicons name={languageDropdownOpen ? 'chevron-up' : 'chevron-down'} size={20} color="#6B7280" />
+        <Pressable
+          onPress={() => setLanguageDropdownOpen(!languageDropdownOpen)}
+          style={styles.languageTrigger}
+        >
+          <View style={styles.languageTriggerLeft}>
+            <View style={styles.languageIconWrap}>
+              <MaterialIcons name="translate" size={18} color="#0F3D5E" />
+            </View>
+            <View>
+              <Text style={styles.languageEyebrow}>Guide language</Text>
+              <Text style={styles.languageSelected}>{selectedLanguage}</Text>
+            </View>
+          </View>
+          <View style={styles.languageTriggerRight}>
+            <Text style={styles.languageHint}>{languageDropdownOpen ? 'Hide' : 'Choose'}</Text>
+            <Ionicons name={languageDropdownOpen ? 'chevron-up' : 'chevron-down'} size={18} color="#6B7280" />
+          </View>
         </Pressable>
 
         {languageDropdownOpen && (
-          <View className="mt-2 bg-white rounded-xl border border-gray-200 overflow-hidden">
-            {languages.map((language, index) => (
-              <Pressable
-                key={language}
-                onPress={() => {
-                  setSelectedLanguage(language);
-                  setLanguageDropdownOpen(false);
-                }}
-                className={`px-4 py-3.5 flex-row items-center justify-between ${index !== languages.length - 1 ? 'border-b border-gray-100' : ''}`}
-                style={{ backgroundColor: selectedLanguage === language ? '#FFF7ED' : 'white' }}
-              >
-                <Text className={selectedLanguage === language ? 'text-orange-600' : 'text-gray-700'} style={{ fontFamily: selectedLanguage === language ? 'PoppinsMed' : 'Inter', fontSize: 14 }}>
-                  {language}
-                </Text>
-                {selectedLanguage === language && <Ionicons name="checkmark" size={20} color="#F97316" />}
-              </Pressable>
-            ))}
-          </View>
+          <Animated.View entering={FadeIn.duration(220)} style={styles.languagePanel}>
+            <Text style={styles.languagePanelTitle}>Popular picks</Text>
+            <View style={styles.languageChipGrid}>
+              {languages.map((language) => (
+                <Pressable
+                  key={language}
+                  onPress={() => {
+                    setSelectedLanguage(language);
+                    setLanguageDropdownOpen(false);
+                  }}
+                  style={[
+                    styles.languageChip,
+                    selectedLanguage === language && styles.languageChipActive,
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.languageChipText,
+                      selectedLanguage === language && styles.languageChipTextActive,
+                    ]}
+                  >
+                    {language}
+                  </Text>
+                  {selectedLanguage === language ? (
+                    <View style={styles.languageChipCheck}>
+                      <Ionicons name="checkmark" size={14} color="#FFFFFF" />
+                    </View>
+                  ) : null}
+                </Pressable>
+              ))}
+            </View>
+          </Animated.View>
         )}
       </View>
 
@@ -270,6 +298,113 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#FAFAFA',
+  },
+  languageTrigger: {
+    marginTop: 12,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.04,
+    shadowRadius: 14,
+    elevation: 2,
+  },
+  languageTriggerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  languageIconWrap: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: '#EFF6FF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12,
+  },
+  languageEyebrow: {
+    fontFamily: 'Inter',
+    fontSize: 11,
+    color: '#94A3B8',
+    textTransform: 'uppercase',
+    letterSpacing: 0.6,
+  },
+  languageSelected: {
+    marginTop: 2,
+    fontFamily: 'PoppinsMed',
+    fontSize: 15,
+    color: '#111827',
+  },
+  languageTriggerRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  languageHint: {
+    fontFamily: 'Inter',
+    fontSize: 12,
+    color: '#94A3B8',
+  },
+  languagePanel: {
+    marginTop: 10,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    padding: 14,
+  },
+  languagePanelTitle: {
+    fontFamily: 'PoppinsMed',
+    fontSize: 13,
+    color: '#475569',
+    marginBottom: 10,
+  },
+  languageChipGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+  },
+  languageChip: {
+    minWidth: 92,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    backgroundColor: '#F8FAFC',
+    paddingLeft: 14,
+    paddingRight: 10,
+    paddingVertical: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  languageChipActive: {
+    borderColor: '#FDBA74',
+    backgroundColor: '#FFF7ED',
+  },
+  languageChipText: {
+    fontFamily: 'InterMed',
+    fontSize: 13,
+    color: '#334155',
+  },
+  languageChipTextActive: {
+    fontFamily: 'PoppinsMed',
+    color: '#EA580C',
+  },
+  languageChipCheck: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: '#F97316',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 8,
   },
   sectionTitle: {
     fontFamily: 'PoppinsBold',

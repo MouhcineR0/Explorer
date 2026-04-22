@@ -1,6 +1,6 @@
 import { FontAwesome6, MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, { FadeInRight } from 'react-native-reanimated';
 import { featuredExperiences } from '../../data/featuredExperiences';
 import { useAppDispatch, useAppSelector } from '../../store';
@@ -35,8 +35,13 @@ const Featured = ({ data = featuredExperiences }: FeaturedProps) => {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const wishlistItems = useAppSelector((state) => state.wishlist.items);
+  const { width } = useWindowDimensions();
 
   const featuredData = data.slice(0, 4);
+  const cardWidth = Math.min(Math.max(width - 76, 280), 340);
+  const sidePadding = 24;
+  const cardGap = 12;
+  const snapInterval = cardWidth + cardGap;
 
   const isWishlisted = (id: string) => wishlistItems.some((item: (typeof wishlistItems)[number]) => item.id === id);
 
@@ -51,12 +56,18 @@ const Featured = ({ data = featuredExperiences }: FeaturedProps) => {
       <FlatList
         data={featuredData}
         horizontal
-        pagingEnabled
         showsHorizontalScrollIndicator={false}
+        snapToInterval={snapInterval}
+        snapToAlignment="start"
+        decelerationRate="fast"
+        disableIntervalMomentum
+        contentContainerStyle={{ paddingHorizontal: sidePadding }}
+        ItemSeparatorComponent={() => <View style={{ width: cardGap }} />}
+        keyExtractor={(item) => item.id}
         renderItem={({ item, index }) => (
           <Animated.View
             entering={FadeInRight.duration(600).delay(100 * index)}
-            style={{ paddingVertical: 16, width: 300 }}
+            style={{ paddingVertical: 16, width: cardWidth }}
           >
             <Pressable
               onPress={() => router.push({
@@ -72,12 +83,15 @@ const Featured = ({ data = featuredExperiences }: FeaturedProps) => {
                   color: item.color,
                 },
               })}
-              className="mx-3"
               style={{
                 backgroundColor: '#FCFBF8',
                 borderRadius: 22,
                 overflow: 'hidden',
                 elevation: 6,
+                shadowColor: '#0F172A',
+                shadowOffset: { width: 0, height: 6 },
+                shadowOpacity: 0.08,
+                shadowRadius: 12,
               }}
             >
               <Pressable

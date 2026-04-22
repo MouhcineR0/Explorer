@@ -6,17 +6,19 @@ import { persistReducer, persistStore } from 'redux-persist';
 import { configureAuthSessionHandlers } from '../services/api';
 import authReducer, { logout, setSession } from './slices/authSlice';
 import bookingsReducer from './slices/bookingsSlice';
+import preferencesReducer from './slices/preferencesSlice';
 import wishlistReducer from './slices/wishlistSlice';
 
 const persistConfig = {
     key: 'root',
     storage: AsyncStorage,
-    whitelist: ['auth', 'bookings', 'wishlist'],
+    whitelist: ['auth', 'bookings', 'wishlist', 'preferences'],
 };
 
 const rootReducer = combineReducers({
     auth: authReducer,
     bookings: bookingsReducer,
+    preferences: preferencesReducer,
     wishlist: wishlistReducer,
 });
 
