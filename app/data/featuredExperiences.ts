@@ -11,7 +11,7 @@ export type FeaturedExperience = {
 
 export const featuredExperiences: FeaturedExperience[] = [
   {
-    id: '1',
+    id: '11111111-1111-1111-1111-111111111111',
     title: 'Desert Glamping',
     category: 'POPULAR',
     description: 'Sleep under a canopy of stars in the luxury dunes of Agafay.',
@@ -21,7 +21,7 @@ export const featuredExperiences: FeaturedExperience[] = [
     color: '#ff7a00',
   },
   {
-    id: '2',
+    id: '22222222-2222-2222-2222-222222222222',
     title: 'Mountain Cabin',
     category: 'ECO-LIVING',
     description: 'Cozy wooden cabin surrounded by pine forests and mountain air.',
@@ -31,7 +31,7 @@ export const featuredExperiences: FeaturedExperience[] = [
     color: 'green',
   },
   {
-    id: '3',
+    id: '33333333-3333-3333-3333-333333333334',
     title: 'Beach Hut',
     category: 'TRENDING',
     description: 'Minimalist beach hut with a stunning ocean sunrise view.',
@@ -41,7 +41,7 @@ export const featuredExperiences: FeaturedExperience[] = [
     color: 'red',
   },
   {
-    id: '4',
+    id: '44444444-4444-4444-4444-444444444445',
     title: 'Forest Dome',
     category: 'NATURE',
     description: 'Transparent dome inside a peaceful green forest retreat.',
@@ -51,7 +51,7 @@ export const featuredExperiences: FeaturedExperience[] = [
     color: 'green',
   },
   {
-    id: '5',
+    id: '55555555-5555-5555-5555-555555555556',
     title: 'Coastal Villa',
     category: 'LUXURY',
     description: 'Stunning villa with panoramic views of the Atlantic Ocean.',
@@ -61,7 +61,7 @@ export const featuredExperiences: FeaturedExperience[] = [
     color: '#ff7a00',
   },
   {
-    id: '6',
+    id: '66666666-6666-6666-6666-666666666667',
     title: 'Riad Experience',
     category: 'CULTURAL',
     description: 'Traditional Moroccan riad in the heart of the medina.',
@@ -71,7 +71,7 @@ export const featuredExperiences: FeaturedExperience[] = [
     color: '#8b5cf6',
   },
   {
-    id: '7',
+    id: '77777777-7777-7777-7777-777777777777',
     title: 'Nomad Camp',
     category: 'ADVENTURE',
     description: 'Authentic Berber tent camp deep in the Sahara.',
@@ -81,7 +81,7 @@ export const featuredExperiences: FeaturedExperience[] = [
     color: '#f59e0b',
   },
   {
-    id: '8',
+    id: '88888888-8888-8888-8888-888888888888',
     title: 'Atlas Retreat',
     category: 'WELLNESS',
     description: 'Peaceful mountain retreat with spa and yoga facilities.',

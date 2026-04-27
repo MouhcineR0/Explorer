@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInUp } from 'react-native-reanimated';
 import Login from '../modals/Login';
+import { useTranslation } from '../i18n';
 import { useAppDispatch, useAppSelector } from '../store';
 import { Booking, BookingStatus, fetchBookings } from '../store/slices/bookingsSlice';
 
@@ -18,6 +19,8 @@ export default function Orders() {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const { token } = useAppSelector((state) => state.auth);
+  const language = useAppSelector((state) => state.preferences.language);
+  const { t } = useTranslation(language);
   const { items: bookings, loading, errorMessage } = useAppSelector((state) => state.bookings);
   const isLoggedIn = !!token;
   const shouldShowLogin = loginVisible && !isLoggedIn;
@@ -37,7 +40,7 @@ export default function Orders() {
     if (isLoggedIn) {
       dispatch(fetchBookings());
     }
-  }, [dispatch, isLoggedIn]);
+  }, [dispatch, isLoggedIn, language]);
 
   const onRefresh = useCallback(() => {
     if (!isLoggedIn) {
@@ -55,7 +58,7 @@ export default function Orders() {
       refreshControl={<RefreshControl refreshing={loading} onRefresh={onRefresh} />}
     >
       <Animated.View entering={FadeInUp.duration(500)}>
-        <Text style={styles.title}>My Guide Bookings</Text>
+        <Text style={styles.title}>{t('bookings')}</Text>
         <Text style={styles.subtitle}>Track your confirmed and upcoming guide reservations.</Text>
       </Animated.View>
 

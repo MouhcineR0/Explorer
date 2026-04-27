@@ -5,6 +5,7 @@ import { ActivityIndicator, FlatList, Image, Modal, Pressable, Animated as RNAni
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { featuredExperiences } from '../data/featuredExperiences';
 import { experiencesApi, toFeaturedExperience } from '../services/api';
+import { logAndUseFallback, simpleErrorMessage } from '../utils/errorHandling';
 
 const Search = () => {
   const router = useRouter();
@@ -18,6 +19,7 @@ const Search = () => {
   const [maxPrice, setMaxPrice] = useState('');
   const [filterVisible, setFilterVisible] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [notice, setNotice] = useState('');
   const slideAnim = useRef(new RNAnimated.Value(500)).current;
 
   useEffect(() => {
@@ -27,12 +29,14 @@ const Search = () => {
       .list({ limit: 40 })
       .then((payload) => {
         if (mounted) {
+          setNotice('');
           setItems(payload.map((item, index) => toFeaturedExperience(item, index)));
         }
       })
-      .catch(() => {
+      .catch((error) => {
         if (mounted) {
-          setItems(featuredExperiences);
+          setNotice(simpleErrorMessage('Showing saved experiences. Search results may be limited.'));
+          setItems(logAndUseFallback(error, { area: 'Search', action: 'list' }, featuredExperiences));
         }
       })
       .finally(() => {
@@ -123,6 +127,8 @@ const Search = () => {
           style={styles.searchInput}
         />
       </View>
+
+      {notice ? <Text style={styles.notice}>{notice}</Text> : null}
 
       <View style={styles.resultsRow}>
         <Text style={styles.resultsText}>{filtered.length} results</Text>
@@ -283,6 +289,17 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#111827',
     flex: 1,
+  },
+  notice: {
+    backgroundColor: '#FFF7ED',
+    borderColor: '#FED7AA',
+    borderWidth: 1,
+    borderRadius: 12,
+    color: '#9A3412',
+    fontSize: 13,
+    marginHorizontal: 16,
+    marginBottom: 12,
+    padding: 12,
   },
   resultsRow: {
     marginHorizontal: 16,

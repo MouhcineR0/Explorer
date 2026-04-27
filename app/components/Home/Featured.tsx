@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { FlatList, Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, { FadeInRight } from 'react-native-reanimated';
 import { featuredExperiences } from '../../data/featuredExperiences';
+import { useTranslation } from '../../i18n';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { toggleWishlistAsync } from '../../store/slices/wishlistSlice';
 
@@ -35,6 +36,8 @@ const Featured = ({ data = featuredExperiences }: FeaturedProps) => {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const wishlistItems = useAppSelector((state) => state.wishlist.items);
+  const language = useAppSelector((state) => state.preferences.language);
+  const { t, isRtl } = useTranslation(language);
   const { width } = useWindowDimensions();
 
   const featuredData = data.slice(0, 4);
@@ -48,9 +51,9 @@ const Featured = ({ data = featuredExperiences }: FeaturedProps) => {
   return (
     <View className="flex items-start justify-start flex-col gap-2 mt-6">
       <View className="flex-row justify-between items-center w-full px-6">
-        <Text className="text-lg" style={{ fontFamily: 'PoppinsMed' }}>Featured Experiences</Text>
+        <Text className="text-lg" style={{ fontFamily: 'PoppinsMed' }}>{t('featuredExperiences')}</Text>
         <Pressable onPress={() => router.push('/(tabs)/AllFeatured')}>
-          <Text className="text-accent-500" style={{ fontFamily: 'PoppinsMed' }}>View All</Text>
+          <Text className="text-accent-500" style={{ fontFamily: 'PoppinsMed' }}>{t('viewAll')}</Text>
         </Pressable>
       </View>
       <FlatList
@@ -107,7 +110,7 @@ const Featured = ({ data = featuredExperiences }: FeaturedProps) => {
 
               <Image source={{ uri: item.image }} style={{ width: '100%', height: 220 }} />
 
-              <View style={{ padding: 14 }} className="flex flex-col gap-2">
+              <View style={{ padding: 14, direction: isRtl ? 'rtl' : 'ltr' }} className="flex flex-col gap-2">
                 <View className="flex flex-row items-center gap-1">
                   {getCategoryIcon(item.category)}
                   <Text style={{ fontSize: 12, color: item.color, fontWeight: '600' }}>
@@ -121,7 +124,7 @@ const Featured = ({ data = featuredExperiences }: FeaturedProps) => {
 
                 <View className="mt-2 flex flex-row items-center">
                   <Text style={{ color: '#ff7a00', fontWeight: '600' }}>
-                    From ${item.price}/night
+                    {t('fromNight', { price: item.price })}
                   </Text>
                   <MaterialIcons name="arrow-forward" size={16} color="orange" />
                 </View>

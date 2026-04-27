@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { agenciesApi, AgencyApiItem } from '../services/api';
+import { logAndUseFallback, logError } from '../utils/errorHandling';
 
 const AgencyDetail = () => {
   const router = useRouter();
@@ -28,9 +29,9 @@ const AgencyDetail = () => {
           setAgency(payload);
         }
       })
-      .catch(() => {
+      .catch((error) => {
         if (mounted) {
-          setAgency(null);
+          setAgency(logAndUseFallback(error, { area: 'AgencyDetail', action: 'getById', metadata: { id: params.id } }, null));
         }
       })
       .finally(() => {
@@ -52,7 +53,8 @@ const AgencyDetail = () => {
     try {
       const value = JSON.parse(params.locations);
       return Array.isArray(value) ? value.map((item) => String(item)) : ['Main store'];
-    } catch {
+    } catch (error) {
+      logError(error, { area: 'AgencyDetail', action: 'parseLocations' });
       return ['Main store'];
     }
   }, [params.locations]);
@@ -65,7 +67,8 @@ const AgencyDetail = () => {
     try {
       const value = JSON.parse(params.plans);
       return Array.isArray(value) ? value.map((item) => String(item)) : ['Basic 5GB', 'Traveler 10GB', 'Unlimited'];
-    } catch {
+    } catch (error) {
+      logError(error, { area: 'AgencyDetail', action: 'parsePlans' });
       return ['Basic 5GB', 'Traveler 10GB', 'Unlimited'];
     }
   }, [params.plans]);

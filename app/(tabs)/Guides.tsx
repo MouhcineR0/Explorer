@@ -3,7 +3,10 @@ import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
+import { languageToCode } from '../i18n';
 import { guidesApi, GuideApiItem } from '../services/api';
+import { useAppSelector } from '../store';
+import { logAndUseFallback, simpleErrorMessage } from '../utils/errorHandling';
 
 const Guides = () => {
   const router = useRouter();
@@ -17,6 +20,8 @@ const Guides = () => {
   const [genderDropdownOpen, setGenderDropdownOpen] = useState(false);
   const [guides, setGuides] = useState<GuideApiItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [notice, setNotice] = useState('');
+  const appLanguage = useAppSelector((state) => state.preferences.language);
 
   const interests = ['All', 'History', 'Food Tours', 'Adventure', 'Nature', 'Culture'];
   const languages = ['English', 'French', 'Spanish', 'Arabic', 'German', 'Italian'];
@@ -33,15 +38,18 @@ const Guides = () => {
         language: selectedLanguage === 'English' ? undefined : selectedLanguage,
         specialty: selectedInterest === 'All' ? undefined : selectedInterest,
         city: selectedCity === 'All Cities' ? undefined : selectedCity,
+        lang: languageToCode(appLanguage),
       })
       .then((payload) => {
         if (mounted) {
+          setNotice('');
           setGuides(payload);
         }
       })
-      .catch(() => {
+      .catch((error) => {
         if (mounted) {
-          setGuides([]);
+          setNotice(simpleErrorMessage('Guides are unavailable right now. Please try again shortly.'));
+          setGuides(logAndUseFallback(error, { area: 'Guides', action: 'list' }, []));
         }
       })
       .finally(() => {
@@ -53,7 +61,7 @@ const Guides = () => {
     return () => {
       mounted = false;
     };
-  }, [search, selectedCity, selectedInterest, selectedLanguage]);
+  }, [appLanguage, search, selectedCity, selectedInterest, selectedLanguage]);
 
   const visibleGuides = useMemo(() => guides, [guides]);
 
@@ -219,6 +227,10 @@ const Guides = () => {
           <View style={{ paddingVertical: 24 }}>
             <ActivityIndicator size="small" color="#0F3D5E" />
           </View>
+        ) : notice ? (
+          <Text style={{ color: '#6B7280', fontFamily: 'Inter', paddingBottom: 24 }}>
+            {notice}
+          </Text>
         ) : visibleGuides.length === 0 ? (
           <Text style={{ color: '#6B7280', fontFamily: 'Inter', paddingBottom: 24 }}>
             No guides matched your current filters.

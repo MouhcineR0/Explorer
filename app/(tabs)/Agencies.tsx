@@ -2,7 +2,10 @@ import { AntDesign } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { languageToCode } from '../i18n';
 import { agenciesApi } from '../services/api';
+import { useAppSelector } from '../store';
+import { logAndUseFallback, simpleErrorMessage } from '../utils/errorHandling';
 
 const agenciesData = [
   {
@@ -22,17 +25,20 @@ const Agencies = () => {
   const router = useRouter();
   const [agencies, setAgencies] = useState<any[]>(agenciesData);
   const [loading, setLoading] = useState(true);
+  const [notice, setNotice] = useState('');
+  const language = useAppSelector((state) => state.preferences.language);
 
   useEffect(() => {
     let mounted = true;
 
     agenciesApi
-      .list()
+      .list(languageToCode(language))
       .then((payload) => {
         if (!mounted) {
           return;
         }
 
+        setNotice('');
         setAgencies(
           payload.map((agency) => ({
                id: agency.id,
@@ -59,9 +65,10 @@ const Agencies = () => {
           })),
         );
       })
-      .catch(() => {
+      .catch((error) => {
         if (mounted) {
-          setAgencies(agenciesData);
+          setNotice(simpleErrorMessage('Showing saved agency info. Some details may be unavailable.'));
+          setAgencies(logAndUseFallback(error, { area: 'Agencies', action: 'list' }, agenciesData));
         }
       })
       .finally(() => {
@@ -73,7 +80,7 @@ const Agencies = () => {
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [language]);
 
   return (
     <ScrollView style={styles.container}>
@@ -83,6 +90,7 @@ const Agencies = () => {
       </View>
 
       <View style={styles.agenciesList}>
+        {notice ? <Text style={styles.notice}>{notice}</Text> : null}
         {loading ? (
           <View style={{ paddingVertical: 24 }}>
             <ActivityIndicator size="small" color="#0F3D5E" />
@@ -177,6 +185,16 @@ const styles = StyleSheet.create({
   },
   agenciesList: {
     padding: 16,
+  },
+  notice: {
+    backgroundColor: '#FFF7ED',
+    borderColor: '#FED7AA',
+    borderWidth: 1,
+    borderRadius: 12,
+    color: '#9A3412',
+    fontSize: 13,
+    marginBottom: 12,
+    padding: 12,
   },
   agencyCard: {
     backgroundColor: '#FFFFFF',

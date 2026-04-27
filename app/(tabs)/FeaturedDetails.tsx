@@ -6,6 +6,7 @@ import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { experienceDetailsApi, toFeaturedExperience } from '../services/api';
 import { useAppDispatch, useAppSelector } from '../store';
 import { createExperienceBooking } from '../store/slices/bookingsSlice';
+import { logAndUseFallback } from '../utils/errorHandling';
 
 const FeaturedDetails = () => {
   const router = useRouter();
@@ -39,9 +40,15 @@ const FeaturedDetails = () => {
           setExperience(toFeaturedExperience(payload));
         }
       })
-      .catch(() => {
+      .catch((error) => {
         if (mounted) {
-          setExperience(toFeaturedExperience({ id, title, category, description, price, location, image, color }));
+          setExperience(
+            logAndUseFallback(
+              error,
+              { area: 'FeaturedDetails', action: 'getById', metadata: { id } },
+              toFeaturedExperience({ id, title, category, description, price, location, image, color }),
+            ),
+          );
         }
       })
       .finally(() => {

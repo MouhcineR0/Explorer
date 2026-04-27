@@ -13,9 +13,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Provider, useDispatch, useSelector } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 import Navbar from './(tabs)/Navbar';
+import AppErrorBoundary from './components/AppErrorBoundary';
 import Header from './components/Header';
 import LoadingScreen from './components/LoadingScreen';
 import { fetchWishlist } from './store/slices/wishlistSlice';
+import { logError } from './utils/errorHandling';
 
 import './global.css';
 import { AppDispatch, persistor, RootState, store } from "./store";
@@ -91,7 +93,8 @@ export default function RootLayout() {
         if (hasSeenOnboarding && isOnboardingRoute) {
           router.replace('/' as any);
         }
-      } catch {
+      } catch (error) {
+        logError(error, { area: 'RootLayout', action: 'syncOnboardingRoute' });
         // Fall through to avoid blocking app render when storage is unavailable.
       }
       setIsOnboardingChecked(true);
@@ -107,10 +110,12 @@ export default function RootLayout() {
   const isOnboardingRoute = pathname === '/onboarding';
 
   return (
-    <Provider store={store}>
-      <PersistGate loading={<LoadingScreen />} persistor={persistor}>
-        <AppShell isOnboardingRoute={isOnboardingRoute} />
-      </PersistGate>
-    </Provider>
+    <AppErrorBoundary>
+      <Provider store={store}>
+        <PersistGate loading={<LoadingScreen />} persistor={persistor}>
+          <AppShell isOnboardingRoute={isOnboardingRoute} />
+        </PersistGate>
+      </Provider>
+    </AppErrorBoundary>
   );
 }

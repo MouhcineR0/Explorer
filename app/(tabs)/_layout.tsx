@@ -101,6 +101,13 @@ const _layout = () => {
                 headerShown: false
             }}
         />
+        <Tabs.Screen 
+            name="AdminDashboard"
+            options={{
+                title: "Admin Dashboard",
+                headerShown: false
+            }}
+        />
     </Tabs>
   )
 }

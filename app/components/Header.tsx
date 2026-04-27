@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Animated as RNAnimated, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import Login from '../modals/Login';
+import { useTranslation } from '../i18n';
 import { useAppDispatch, useAppSelector } from '../store';
 import { AppLanguage, setLanguage } from '../store/slices/preferencesSlice';
 
@@ -19,6 +20,8 @@ const Header = () => {
   const [loginVisible, setLoginVisible] = useState(false);
   const [languageModalVisible, setLanguageModalVisible] = useState(false);
   const currentLanguage = useAppSelector((state) => state.preferences.language);
+  const isAdmin = useAppSelector((state) => state.auth.user.role === 'ADMIN');
+  const { t, isRtl } = useTranslation(currentLanguage);
   const languageSheetAnim = useRef(new RNAnimated.Value(420)).current;
 
   const languages: LanguageOption[] = [
@@ -62,6 +65,14 @@ const Header = () => {
           </View>
 
           <View className="flex-row gap-3">
+            {isAdmin ? (
+              <Pressable onPress={() => router.push('/AdminDashboard' as any)}>
+                <View className="w-11 h-11 rounded-full bg-brand-900 border border-brand-900 shadow-sm items-center justify-center">
+                  <MaterialIcons name="admin-panel-settings" size={21} color="#FFFFFF" />
+                </View>
+              </Pressable>
+            ) : null}
+
             <Pressable onPress={() => router.push('/Notifications' as any)}>
               <View className="w-11 h-11 rounded-full bg-sand-50 border border-sand-200 shadow-sm items-center justify-center relative">
                 <Feather name="bell" size={20} color="#64748B" />
@@ -95,13 +106,13 @@ const Header = () => {
       >
         <View style={styles.overlay}>
           <Pressable style={StyleSheet.absoluteFill} onPress={() => setLanguageModalVisible(false)} />
-          <RNAnimated.View style={[styles.sheet, { transform: [{ translateY: languageSheetAnim }] }]}>
+          <RNAnimated.View style={[styles.sheet, { direction: isRtl ? 'rtl' : 'ltr', transform: [{ translateY: languageSheetAnim }] }]}> 
             <View style={styles.handle} />
 
             <View style={styles.headerRow}>
               <View>
-                <Text style={styles.title}>Choose Language</Text>
-                <Text style={styles.subtitle}>Switch the interface language for your trip planning.</Text>
+                <Text style={styles.title}>{t('chooseLanguage')}</Text>
+                <Text style={styles.subtitle}>{t('languageSubtitle')}</Text>
               </View>
               <View style={styles.currentBadge}>
                 <Text style={styles.currentBadgeText}>{currentLanguage}</Text>
@@ -139,7 +150,7 @@ const Header = () => {
             </View>
 
             <Pressable onPress={() => setLanguageModalVisible(false)} style={styles.cancelButton}>
-              <Text style={styles.cancelText}>Close</Text>
+              <Text style={styles.cancelText}>{t('close')}</Text>
             </Pressable>
           </RNAnimated.View>
         </View>

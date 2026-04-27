@@ -1,5 +1,7 @@
 import { Feather, Ionicons, MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
+import Constants from 'expo-constants';
+import * as Linking from 'expo-linking';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -29,6 +31,7 @@ type SheetMode = 'profile' | 'password' | null;
 export default function User() {
   const [loginVisible, setLoginVisible] = useState(false);
   const [sheetMode, setSheetMode] = useState<SheetMode>(null);
+  const [aboutVisible, setAboutVisible] = useState(false);
   const [profileForm, setProfileForm] = useState({ firstname: '', lastname: '', phone: '', avatarUrl: '' });
   const [passwordForm, setPasswordForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
   const sheetSlideAnim = useRef(new RNAnimated.Value(500)).current;
@@ -101,6 +104,8 @@ export default function User() {
   const memberSince = useMemo(() => {
     return isLoggedIn ? 'Explorer Member' : 'Guest';
   }, [isLoggedIn]);
+
+  const appVersion = Constants.expoConfig?.version ?? '1.0.0';
 
   const closeSheet = () => {
     setSheetMode(null);
@@ -289,7 +294,7 @@ export default function User() {
             <Text style={styles.menuLabel}>Help Center</Text>
             <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
           </Pressable>
-          <Pressable style={styles.menuRow} onPress={() => Alert.alert('About', 'Explorer v1.0.0 — Discover Morocco')}>
+          <Pressable style={styles.menuRow} onPress={() => setAboutVisible(true)}>
             <View style={styles.menuIcon}>
               <Ionicons name="information-circle-outline" size={22} color="#0F3D5E" />
             </View>
@@ -391,6 +396,46 @@ export default function User() {
               </>
             )}
           </RNAnimated.View>
+        </View>
+      </Modal>
+
+      <Modal visible={aboutVisible} animationType="fade" transparent onRequestClose={() => setAboutVisible(false)}>
+        <View style={styles.aboutOverlay}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => setAboutVisible(false)} />
+          <View style={styles.aboutCard}>
+            <View style={styles.aboutLogo}>
+              <MaterialCommunityIcons name="compass-outline" size={34} color="#fff" />
+            </View>
+            <Text style={styles.aboutTitle}>Explorer</Text>
+            <Text style={styles.aboutSubtitle}>Discover Morocco with trusted guides, stays, and agencies.</Text>
+
+            <View style={styles.versionBadge}>
+              <Text style={styles.versionLabel}>App version</Text>
+              <Text style={styles.versionValue}>v{appVersion}</Text>
+            </View>
+
+            <View style={styles.aboutInfoRow}>
+              <View style={styles.aboutInfoIcon}>
+                <Ionicons name="cloud-done-outline" size={19} color="#0F3D5E" />
+              </View>
+              <View style={styles.aboutInfoTextWrap}>
+                <Text style={styles.aboutInfoTitle}>You are up to date</Text>
+                <Text style={styles.aboutInfoText}>Updates will appear here when a new version is available.</Text>
+              </View>
+            </View>
+
+            <Pressable
+              style={styles.aboutAction}
+              onPress={() => Linking.openURL('mailto:support@explorer.ma')}
+            >
+              <Ionicons name="mail-outline" size={18} color="#0F3D5E" />
+              <Text style={styles.aboutActionText}>Contact support</Text>
+            </Pressable>
+
+            <Pressable style={styles.aboutCloseButton} onPress={() => setAboutVisible(false)}>
+              <Text style={styles.aboutCloseText}>Close</Text>
+            </Pressable>
+          </View>
         </View>
       </Modal>
     </>
@@ -631,5 +676,137 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontFamily: 'PoppinsMed',
     fontSize: 15,
+  },
+  aboutOverlay: {
+    flex: 1,
+    justifyContent: 'center',
+    paddingHorizontal: 22,
+    backgroundColor: 'rgba(15, 23, 42, 0.45)',
+  },
+  aboutCard: {
+    backgroundColor: '#fff',
+    borderRadius: 26,
+    paddingHorizontal: 22,
+    paddingTop: 28,
+    paddingBottom: 20,
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.18,
+    shadowRadius: 20,
+    elevation: 8,
+  },
+  aboutLogo: {
+    width: 70,
+    height: 70,
+    borderRadius: 22,
+    backgroundColor: '#0F3D5E',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 14,
+    shadowColor: '#0F3D5E',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.24,
+    shadowRadius: 10,
+    elevation: 6,
+  },
+  aboutTitle: {
+    fontFamily: 'PoppinsBold',
+    fontSize: 24,
+    color: '#111827',
+  },
+  aboutSubtitle: {
+    fontFamily: 'Inter',
+    fontSize: 14,
+    lineHeight: 21,
+    color: '#6B7280',
+    textAlign: 'center',
+    marginTop: 6,
+    marginBottom: 18,
+  },
+  versionBadge: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#FFF7ED',
+    borderRadius: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 13,
+    marginBottom: 14,
+  },
+  versionLabel: {
+    fontFamily: 'InterMed',
+    fontSize: 13,
+    color: '#9A3412',
+  },
+  versionValue: {
+    fontFamily: 'PoppinsBold',
+    fontSize: 15,
+    color: '#F97316',
+  },
+  aboutInfoRow: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#F8FAFC',
+    borderRadius: 18,
+    padding: 14,
+    marginBottom: 12,
+  },
+  aboutInfoIcon: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    backgroundColor: '#E0F2FE',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12,
+  },
+  aboutInfoTextWrap: {
+    flex: 1,
+  },
+  aboutInfoTitle: {
+    fontFamily: 'PoppinsMed',
+    fontSize: 14,
+    color: '#111827',
+  },
+  aboutInfoText: {
+    fontFamily: 'Inter',
+    fontSize: 12,
+    lineHeight: 17,
+    color: '#6B7280',
+    marginTop: 2,
+  },
+  aboutAction: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    borderWidth: 1,
+    borderColor: '#BAE6FD',
+    backgroundColor: '#F0F9FF',
+    borderRadius: 16,
+    paddingVertical: 13,
+    marginTop: 2,
+  },
+  aboutActionText: {
+    fontFamily: 'PoppinsMed',
+    fontSize: 14,
+    color: '#0F3D5E',
+  },
+  aboutCloseButton: {
+    width: '100%',
+    backgroundColor: '#0F3D5E',
+    borderRadius: 16,
+    paddingVertical: 14,
+    alignItems: 'center',
+    marginTop: 12,
+  },
+  aboutCloseText: {
+    fontFamily: 'PoppinsMed',
+    fontSize: 15,
+    color: '#fff',
   },
 });

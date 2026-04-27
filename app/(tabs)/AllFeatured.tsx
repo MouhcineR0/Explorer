@@ -4,9 +4,11 @@ import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, Image, Pressable, StatusBar, Text, View } from 'react-native';
 import Animated, { FadeInDown, FadeInRight } from 'react-native-reanimated';
 import { featuredExperiences } from '../data/featuredExperiences';
+import { languageToCode, useTranslation } from '../i18n';
 import { experiencesApi, toFeaturedExperience } from '../services/api';
 import { useAppDispatch, useAppSelector } from '../store';
 import { toggleWishlistAsync } from '../store/slices/wishlistSlice';
+import { logAndUseFallback, simpleErrorMessage } from '../utils/errorHandling';
 
 const getCategoryIcon = (category: string) => {
   switch (category) {
@@ -33,22 +35,27 @@ const AllFeatured = () => {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const wishlistItems = useAppSelector((state) => state.wishlist.items);
+  const language = useAppSelector((state) => state.preferences.language);
+  const { t } = useTranslation(language);
   const [items, setItems] = useState(featuredExperiences);
   const [loading, setLoading] = useState(true);
+  const [notice, setNotice] = useState('');
 
   useEffect(() => {
     let mounted = true;
 
     experiencesApi
-      .list({ limit: 20 })
+      .list({ limit: 20, lang: languageToCode(language) })
       .then((payload) => {
         if (mounted) {
+          setNotice('');
           setItems(payload.map((item, index) => toFeaturedExperience(item, index)));
         }
       })
-      .catch(() => {
+      .catch((error) => {
         if (mounted) {
-          setItems(featuredExperiences);
+          setNotice(simpleErrorMessage('Showing saved experiences. Some details may be unavailable.'));
+          setItems(logAndUseFallback(error, { area: 'AllFeatured', action: 'list' }, featuredExperiences));
         }
       })
       .finally(() => {
@@ -60,7 +67,7 @@ const AllFeatured = () => {
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [language]);
 
   const isWishlisted = (id: string) => wishlistItems.some((item: (typeof wishlistItems)[number]) => item.id === id);
 
@@ -90,7 +97,7 @@ const AllFeatured = () => {
               <Ionicons name="arrow-back" size={24} color="#000" />
             </Pressable>
             <Text style={{ fontFamily: 'PoppinsBold' }} className="text-2xl">
-              Featured Experiences
+              {t('featuredExperiences')}
             </Text>
             <View className="w-8" />
           </View>
@@ -103,6 +110,7 @@ const AllFeatured = () => {
         ) : (
           <FlatList
             data={items}
+            ListHeaderComponent={notice ? <Text style={{ color: '#9A3412', backgroundColor: '#FFF7ED', borderColor: '#FED7AA', borderWidth: 1, borderRadius: 12, margin: 8, padding: 12 }}>{notice}</Text> : null}
             numColumns={2}
             contentContainerStyle={{ padding: 16, paddingBottom: 24 }}
             showsVerticalScrollIndicator={false}
@@ -152,7 +160,7 @@ const AllFeatured = () => {
 
                     <View className="mt-1 flex flex-row items-center justify-between">
                       <Text style={{ color: '#ff7a00', fontWeight: '600', fontSize: 12 }}>
-                        ${item.price}/night
+                        {t('fromNight', { price: item.price }).replace('From ', '')}
                       </Text>
                       <MaterialIcons name="arrow-forward" size={14} color="orange" />
                     </View>

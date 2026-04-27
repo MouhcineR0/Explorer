@@ -17,6 +17,8 @@ import {
     HomeSlide,
 } from '../data/homeContent';
 import { fetchHomePayload } from '../services/homeApi';
+import { useTranslation } from '../i18n';
+import { useAppSelector } from '../store';
 
 // import './global.css';
 
@@ -28,6 +30,8 @@ export default function Index() {
   const [featured, setFeatured] = useState(featuredExperiences);
   const [loading, setLoading] = useState(true);
   const [animationSeed, setAnimationSeed] = useState(0);
+  const language = useAppSelector((state) => state.preferences.language);
+  const { code, t, isRtl } = useTranslation(language);
 
   useFocusEffect(
     useCallback(() => {
@@ -39,7 +43,7 @@ export default function Index() {
     let mounted = true;
 
     const loadHome = async () => {
-      const payload = await fetchHomePayload();
+      const payload = await fetchHomePayload(code);
       if (!mounted) {
         return;
       }
@@ -56,7 +60,7 @@ export default function Index() {
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [code]);
 
   return (
     <>
@@ -84,10 +88,10 @@ export default function Index() {
             onPress={() => router.push('/(tabs)/Search' as any)}
             className="flex-row items-center justify-between bg-sand-50 rounded-2xl px-4 py-3 border border-sand-200"
           >
-            <View className="flex-row items-center gap-3">
+            <View className="flex-row items-center gap-3" style={{ direction: isRtl ? 'rtl' : 'ltr' }}>
               <View>
-                <Text className="text-gray-400 text-xs">Search experiences</Text>
-                <Text style={{ fontFamily: 'PoppinsMed', color: '#111827' }}>Where do you want to go?</Text>
+                <Text className="text-gray-400 text-xs">{t('searchExperiences')}</Text>
+                <Text style={{ fontFamily: 'PoppinsMed', color: '#111827' }}>{t('whereToGo')}</Text>
               </View>
             </View>
             <Pressable
