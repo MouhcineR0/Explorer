@@ -4,6 +4,7 @@ import { prisma } from '../config/prisma';
 import { asyncHandler } from '../utils/async-handler';
 import { diffInDays } from '../utils/date';
 import { HttpError } from '../utils/http-error';
+import { getRequestLanguage, translatedField } from '../utils/translations';
 
 type BookingWithRelations = Prisma.BookingGetPayload<{
   include: {
@@ -133,7 +134,7 @@ const calculateBookingTotal = async (input: {
   return totalPrice;
 };
 
-const serializeBooking = (booking: BookingWithRelations) => ({
+const serializeBooking = (booking: BookingWithRelations, lang = 'en') => ({
   id: booking.id,
   user_id: booking.userId,
   type: booking.type.toLowerCase(),
@@ -157,14 +158,15 @@ const serializeBooking = (booking: BookingWithRelations) => ({
   experience: booking.experience
     ? {
         id: booking.experience.id,
-        title: booking.experience.title,
-        location: booking.experience.location,
+        title: translatedField(booking.experience.translations, lang, 'title', booking.experience.title),
+        location: translatedField(booking.experience.translations, lang, 'location', booking.experience.location),
         price_per_night: booking.experience.pricePerNight,
       }
     : null,
 });
 
 export const listBookings = asyncHandler(async (req: Request, res: Response) => {
+  const lang = getRequestLanguage(req.query.lang);
   const bookings = await prisma.booking.findMany({
     where: req.auth!.role === 'ADMIN' ? undefined : { userId: req.auth!.userId },
     include: {
@@ -183,7 +185,7 @@ export const listBookings = asyncHandler(async (req: Request, res: Response) => 
     orderBy: { createdAt: 'desc' },
   });
 
-  res.json({ data: bookings.map((booking) => serializeBooking(booking)) });
+  res.json({ data: bookings.map((booking) => serializeBooking(booking, lang)) });
 });
 
 export const createBooking = asyncHandler(async (req: Request, res: Response) => {

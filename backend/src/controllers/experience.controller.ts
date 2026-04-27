@@ -3,9 +3,11 @@ import { prisma } from '../config/prisma';
 import { asyncHandler } from '../utils/async-handler';
 import { HttpError } from '../utils/http-error';
 import { parsePositiveInt } from '../utils/pagination';
+import { getRequestLanguage, translatedField } from '../utils/translations';
 
 export const listExperiences = asyncHandler(async (req: Request, res: Response) => {
   const { category, location, search } = req.query as Record<string, string | undefined>;
+  const lang = getRequestLanguage(req.query.lang);
   const minPrice = req.query.minPrice ? Number(req.query.minPrice) : undefined;
   const maxPrice = req.query.maxPrice ? Number(req.query.maxPrice) : undefined;
   const featured = req.query.featured === 'true' ? true : req.query.featured === 'false' ? false : undefined;
@@ -42,11 +44,11 @@ export const listExperiences = asyncHandler(async (req: Request, res: Response) 
   res.json({
     data: experiences.map((experience) => ({
       id: experience.id,
-      title: experience.title,
-      category: experience.category,
-      description: experience.description,
+      title: translatedField(experience.translations, lang, 'title', experience.title),
+      category: translatedField(experience.translations, lang, 'category', experience.category),
+      description: translatedField(experience.translations, lang, 'description', experience.description),
       price_per_night: experience.pricePerNight,
-      location: experience.location,
+      location: translatedField(experience.translations, lang, 'location', experience.location),
       image_url: experience.imageUrl,
       is_featured: experience.isFeatured,
       created_at: experience.createdAt,
@@ -57,6 +59,7 @@ export const listExperiences = asyncHandler(async (req: Request, res: Response) 
 
 export const getExperienceById = asyncHandler(async (req: Request, res: Response) => {
   const { id } = req.params as { id: string };
+  const lang = getRequestLanguage(req.query.lang);
 
   const experience = await prisma.experience.findUnique({
     where: { id },
@@ -69,11 +72,11 @@ export const getExperienceById = asyncHandler(async (req: Request, res: Response
   res.json({
     data: {
       id: experience.id,
-      title: experience.title,
-      category: experience.category,
-      description: experience.description,
+      title: translatedField(experience.translations, lang, 'title', experience.title),
+      category: translatedField(experience.translations, lang, 'category', experience.category),
+      description: translatedField(experience.translations, lang, 'description', experience.description),
       price_per_night: experience.pricePerNight,
-      location: experience.location,
+      location: translatedField(experience.translations, lang, 'location', experience.location),
       image_url: experience.imageUrl,
       is_featured: experience.isFeatured,
       created_at: experience.createdAt,

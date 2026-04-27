@@ -18,6 +18,7 @@ export const experienceUpsertSchema = z.object({
   title: z.string().min(2),
   category: z.string().min(2),
   description: z.string().min(10),
+  translations: z.record(z.string(), z.record(z.string(), z.string())).optional(),
   pricePerNight: z.number().positive(),
   location: z.string().min(2),
   imageUrl: z.string().url(),

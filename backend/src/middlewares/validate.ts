@@ -15,6 +15,11 @@ export const validate =
       });
     }
 
-    req[target] = result.data as Request[typeof target];
+    if (target === 'query') {
+      Object.assign(req.query, result.data);
+    } else {
+      req[target] = result.data as Request[typeof target];
+    }
+
     return next();
   };

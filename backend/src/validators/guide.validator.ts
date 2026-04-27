@@ -17,6 +17,7 @@ export const guideIdParamSchema = z.object({
 export const guideUpsertSchema = z.object({
   userId: z.string().uuid().optional().nullable(),
   bio: z.string().min(10),
+  translations: z.record(z.string(), z.record(z.string(), z.string())).optional(),
   languages: z.array(z.string().min(1)).min(1),
   specialties: z.array(z.string().min(1)).min(1),
   city: z.string().min(2),

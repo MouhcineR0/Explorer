@@ -4,6 +4,7 @@ import { prisma } from '../config/prisma';
 import { asyncHandler } from '../utils/async-handler';
 import { HttpError } from '../utils/http-error';
 import { parsePositiveInt } from '../utils/pagination';
+import { getRequestLanguage, translatedField } from '../utils/translations';
 
 type GuideWithUser = Prisma.GuideGetPayload<{
   include: {
@@ -20,6 +21,7 @@ type GuideWithUser = Prisma.GuideGetPayload<{
 
 export const listGuides = asyncHandler(async (req: Request, res: Response) => {
   const { city, language, specialty, search, sort } = req.query as Record<string, string | undefined>;
+  const lang = getRequestLanguage(req.query.lang);
   const minRating = req.query.minRating ? Number(req.query.minRating) : undefined;
   const limit = parsePositiveInt(req.query.limit, 20);
 
@@ -64,8 +66,8 @@ export const listGuides = asyncHandler(async (req: Request, res: Response) => {
     data: guides.map((guide) => ({
       id: guide.id,
       name: guide.user ? `${guide.user.firstname} ${guide.user.lastname}` : 'Local Guide',
-      bio: guide.bio,
-      city: guide.city,
+      bio: translatedField(guide.translations, lang, 'bio', guide.bio),
+      city: translatedField(guide.translations, lang, 'city', guide.city),
       languages: guide.languages,
       specialties: guide.specialties,
       rating_avg: guide.ratingAvg,
@@ -81,6 +83,7 @@ export const listGuides = asyncHandler(async (req: Request, res: Response) => {
 
 export const getGuideById = asyncHandler(async (req: Request, res: Response) => {
   const { id } = req.params as { id: string };
+  const lang = getRequestLanguage(req.query.lang);
 
   const guide = await prisma.guide.findUnique({
     where: { id },
@@ -108,10 +111,10 @@ export const getGuideById = asyncHandler(async (req: Request, res: Response) => 
       user_id: guideWithUser.userId,
       name: guideWithUser.user ? `${guideWithUser.user.firstname} ${guideWithUser.user.lastname}` : 'Local Guide',
       email: guideWithUser.user?.email ?? null,
-      bio: guideWithUser.bio,
+      bio: translatedField(guideWithUser.translations, lang, 'bio', guideWithUser.bio),
       languages: guideWithUser.languages,
       specialties: guideWithUser.specialties,
-      city: guideWithUser.city,
+      city: translatedField(guideWithUser.translations, lang, 'city', guideWithUser.city),
       rating_avg: guideWithUser.ratingAvg,
       reviews_count: guideWithUser.reviewsCount,
       hourly_rate: guideWithUser.hourlyRate,
