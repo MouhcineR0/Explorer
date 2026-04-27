@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import adminRoutes from './admin.routes';
 import agencyRoutes from './agency.routes';
 import authRoutes from './auth.routes';
 import bookingRoutes from './booking.routes';
@@ -14,6 +15,7 @@ router.get('/health', (_req, res) => {
 });
 
 router.use('/api/v1/auth', authRoutes);
+router.use('/api/v1/admin', adminRoutes);
 router.use('/api/v1/guides', guideRoutes);
 router.use('/api/v1/experiences', experienceRoutes);
 router.use('/api/v1/bookings', bookingRoutes);
