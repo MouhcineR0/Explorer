@@ -1,4 +1,5 @@
 import { FeaturedExperience } from '../data/featuredExperiences';
+import { logError } from '../utils/errorHandling';
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL;
 
@@ -12,6 +13,16 @@ type RequestOptions = {
 type ApiEnvelope<T> = {
   data: T;
 };
+
+const REQUEST_TIMEOUT_MS = 15000;
+const MAX_REQUEST_ATTEMPTS = 4;
+const RETRY_BASE_DELAY_MS = 500;
+const NETWORK_ERROR_MESSAGE =
+  'We could not connect to the server. Please check your internet connection and try again.';
+const TIMEOUT_ERROR_MESSAGE =
+  'The request is taking too long. Please check your connection and try again.';
+const TEMPORARY_ERROR_MESSAGE =
+  'The service is temporarily unavailable. Please try again in a moment.';
 
 type AuthUser = {
   id: string;
@@ -96,6 +107,54 @@ export type BookingApiItem = {
   } | null;
 };
 
+export type AdminStatsApiItem = {
+  total_users: number;
+  total_bookings: number;
+  pending_bookings: number;
+  confirmed_bookings: number;
+  total_guides: number;
+  total_agencies: number;
+  total_experiences: number;
+  gross_revenue: number;
+};
+
+export type AdminUserApiItem = {
+  id: string;
+  firstname: string;
+  lastname: string;
+  email: string;
+  role: string;
+  phone?: string | null;
+  avatar_url?: string | null;
+  created_at: string;
+};
+
+export type AdminBookingApiItem = {
+  id: string;
+  type: 'guide' | 'experience';
+  status: 'pending' | 'confirmed' | 'cancelled';
+  start_date: string;
+  end_date: string;
+  guests: number;
+  total_price: number;
+  created_at: string;
+  user: {
+    id: string;
+    name: string;
+    email: string;
+  };
+  guide?: {
+    id: string;
+    name: string;
+    city: string;
+  } | null;
+  experience?: {
+    id: string;
+    title: string;
+    location: string;
+  } | null;
+};
+
 const ensureApiBaseUrl = () => {
   if (!API_BASE_URL) {
     throw new Error('EXPO_PUBLIC_API_URL is not configured.');
@@ -124,6 +183,78 @@ const extractErrorMessage = async (response: Response) => {
   return message;
 };
 
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const getRetryDelay = (attempt: number) => RETRY_BASE_DELAY_MS * 2 ** attempt;
+
+const isRetryableStatus = (status: number) =>
+  status === 408 || status === 429 || (status >= 500 && status <= 599);
+
+const getRuntimeErrorMessage = (error: unknown) => {
+  if (
+    (typeof DOMException !== 'undefined' && error instanceof DOMException && error.name === 'AbortError') ||
+    (error instanceof Error && error.name === 'AbortError')
+  ) {
+    return TIMEOUT_ERROR_MESSAGE;
+  }
+
+  if (error instanceof TypeError) {
+    return NETWORK_ERROR_MESSAGE;
+  }
+
+  return TEMPORARY_ERROR_MESSAGE;
+};
+
+const SIMPLE_REQUEST_ERROR = 'Something went wrong. Please try again.';
+
+const isRuntimeErrorMessage = (message: string) =>
+  message === NETWORK_ERROR_MESSAGE ||
+  message === TIMEOUT_ERROR_MESSAGE ||
+  message === TEMPORARY_ERROR_MESSAGE;
+
+export const fetchWithRetry = async (url: string, init?: RequestInit) => {
+  let lastErrorMessage = TEMPORARY_ERROR_MESSAGE;
+
+  for (let attempt = 0; attempt < MAX_REQUEST_ATTEMPTS; attempt += 1) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
+    try {
+      const response = await fetch(url, {
+        ...init,
+        signal: controller.signal,
+      });
+
+      if (!isRetryableStatus(response.status)) {
+        return response;
+      }
+
+      lastErrorMessage = TEMPORARY_ERROR_MESSAGE;
+
+      if (attempt === MAX_REQUEST_ATTEMPTS - 1) {
+        throw new Error(lastErrorMessage);
+      }
+    } catch (error) {
+      logError(error, {
+        area: 'api',
+        action: 'fetchWithRetry',
+        metadata: { url, attempt: attempt + 1 },
+      });
+      lastErrorMessage = getRuntimeErrorMessage(error);
+
+      if (attempt === MAX_REQUEST_ATTEMPTS - 1) {
+        throw new Error(lastErrorMessage);
+      }
+    } finally {
+      clearTimeout(timeoutId);
+    }
+
+    await wait(getRetryDelay(attempt));
+  }
+
+  throw new Error(lastErrorMessage);
+};
+
 const refreshAccessToken = async () => {
   if (!authSessionHandlers) {
     throw new Error('Authentication is not configured.');
@@ -136,7 +267,7 @@ const refreshAccessToken = async () => {
   }
 
   const baseUrl = ensureApiBaseUrl();
-  const response = await fetch(`${baseUrl}/api/v1/auth/refresh`, {
+  const response = await fetchWithRetry(`${baseUrl}/api/v1/auth/refresh`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -145,7 +276,15 @@ const refreshAccessToken = async () => {
   });
 
   if (!response.ok) {
-    throw new Error(await extractErrorMessage(response));
+    const technicalMessage = await extractErrorMessage(response);
+    logError(new Error(technicalMessage), {
+      area: 'api',
+      action: 'refreshAccessTokenResponse',
+      metadata: {
+        status: response.status,
+      },
+    });
+    throw new Error(response.status === 401 ? 'Please log in again.' : SIMPLE_REQUEST_ERROR);
   }
 
   const payload = (await response.json()) as ApiEnvelope<RefreshPayload> | RefreshPayload;
@@ -156,7 +295,7 @@ const refreshAccessToken = async () => {
 
 async function request<T>(path: string, options: RequestOptions = {}, retried = false): Promise<T> {
   const baseUrl = ensureApiBaseUrl();
-  const response = await fetch(`${baseUrl}${path}`, {
+  const response = await fetchWithRetry(`${baseUrl}${path}`, {
     method: options.method ?? 'GET',
     headers: {
       'Content-Type': 'application/json',
@@ -192,21 +331,38 @@ async function request<T>(path: string, options: RequestOptions = {}, retried = 
           },
           true,
         );
-      } catch {
+      } catch (error) {
+        logError(error, { area: 'api', action: 'refreshAccessToken', metadata: { path } });
+
+        if (error instanceof Error && isRuntimeErrorMessage(error.message)) {
+          throw error;
+        }
+
         sessionHandlers!.onAuthFailure();
         throw new Error('Your session has expired. Please log in again.');
       }
     }
 
-    throw new Error(await extractErrorMessage(response));
+    const technicalMessage = await extractErrorMessage(response);
+    logError(new Error(technicalMessage), {
+      area: 'api',
+      action: 'requestResponse',
+      metadata: { path, status: response.status },
+    });
+    throw new Error(SIMPLE_REQUEST_ERROR);
   }
 
   if (response.status === 204) {
     return undefined as T;
   }
 
-  const payload = (await response.json()) as ApiEnvelope<T> | T;
-  return 'data' in (payload as ApiEnvelope<T>) ? (payload as ApiEnvelope<T>).data : (payload as T);
+  try {
+    const payload = (await response.json()) as ApiEnvelope<T> | T;
+    return 'data' in (payload as ApiEnvelope<T>) ? (payload as ApiEnvelope<T>).data : (payload as T);
+  } catch (error) {
+    logError(error, { area: 'api', action: 'parseResponse', metadata: { path } });
+    throw new Error(SIMPLE_REQUEST_ERROR);
+  }
 }
 
 export const authApi = {
@@ -275,21 +431,21 @@ export const guidesApi = {
     const suffix = query.toString() ? `?${query.toString()}` : '';
     return request<GuideApiItem[]>(`/api/v1/guides${suffix}`);
   },
-  getById: (id: string) => request<GuideApiItem & { email?: string | null }>(`/api/v1/guides/${id}`),
+  getById: (id: string, lang = 'en') => request<GuideApiItem & { email?: string | null }>(`/api/v1/guides/${id}?lang=${lang}`),
 };
 
 export const agenciesApi = {
-  list: () => request<AgencyApiItem[]>('/api/v1/agencies'),
-  getById: (id: string) => request<AgencyApiItem>(`/api/v1/agencies/${id}`),
+  list: (lang = 'en') => request<AgencyApiItem[]>(`/api/v1/agencies?lang=${lang}`),
+  getById: (id: string, lang = 'en') => request<AgencyApiItem>(`/api/v1/agencies/${id}?lang=${lang}`),
 };
 
 export const experienceDetailsApi = {
-  getById: (id: string) => request<any>(`/api/v1/experiences/${id}`),
+  getById: (id: string, lang = 'en') => request<any>(`/api/v1/experiences/${id}?lang=${lang}`),
 };
 
 export const bookingsApi = {
-  list: (token: string) =>
-    request<BookingApiItem[]>('/api/v1/bookings', { token }),
+  list: (token: string, lang = 'en') =>
+    request<BookingApiItem[]>(`/api/v1/bookings?lang=${lang}`, { token }),
   create: (
     token: string,
     payload: {
@@ -326,6 +482,13 @@ export const wishlistApi = {
       method: 'DELETE',
       token,
     }),
+};
+
+export const adminApi = {
+  stats: (token: string) => request<AdminStatsApiItem>('/api/v1/admin/stats', { token }),
+  users: (token: string, limit = 10) => request<AdminUserApiItem[]>(`/api/v1/admin/users?limit=${limit}`, { token }),
+  bookings: (token: string, limit = 10, lang = 'en') =>
+    request<AdminBookingApiItem[]>(`/api/v1/admin/bookings?limit=${limit}&lang=${lang}`, { token }),
 };
 
 export const authSessionApi = {

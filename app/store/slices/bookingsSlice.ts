@@ -1,5 +1,7 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
+import { languageToCode } from '../../i18n';
 import { bookingsApi } from '../../services/api';
+import { logError, simpleErrorMessage, USER_ERROR_MESSAGES } from '../../utils/errorHandling';
 import type { RootState } from '../index';
 import { logout, logoutUser } from './authSlice';
 
@@ -71,10 +73,12 @@ export const fetchBookings = createAsyncThunk(
         return rejectWithValue('Please log in to view your bookings.');
       }
 
-      const payload = await bookingsApi.list(token);
+      const language = (getState() as RootState).preferences.language;
+      const payload = await bookingsApi.list(token, languageToCode(language));
       return payload.map(mapBooking);
     } catch (error) {
-      return rejectWithValue(error instanceof Error ? error.message : 'Failed to fetch bookings');
+      logError(error, { area: 'bookingsSlice', action: 'fetchBookings' });
+      return rejectWithValue(simpleErrorMessage(USER_ERROR_MESSAGES.bookingsLoad, error));
     }
   }
 );
@@ -110,7 +114,41 @@ export const createExperienceBooking = createAsyncThunk(
       });
       return mapBooking(payload);
     } catch (error) {
-      return rejectWithValue(error instanceof Error ? error.message : 'Booking failed');
+      logError(error, { area: 'bookingsSlice', action: 'createExperienceBooking' });
+      return rejectWithValue(simpleErrorMessage(USER_ERROR_MESSAGES.bookingCreate, error));
+    }
+  }
+);
+
+export const createGuideBooking = createAsyncThunk(
+  'bookings/createGuideBooking',
+  async (
+    data: {
+      guideId: string;
+      startDate: string;
+      endDate: string;
+      guests: number;
+    },
+    { getState, rejectWithValue },
+  ) => {
+    try {
+      const token = (getState() as RootState).auth.token;
+
+      if (!token) {
+        return rejectWithValue('Please log in before booking.');
+      }
+
+      const payload = await bookingsApi.create(token, {
+        type: 'guide',
+        guideId: data.guideId,
+        startDate: data.startDate,
+        endDate: data.endDate,
+        guests: data.guests,
+      });
+      return mapBooking(payload);
+    } catch (error) {
+      logError(error, { area: 'bookingsSlice', action: 'createGuideBooking' });
+      return rejectWithValue(simpleErrorMessage(USER_ERROR_MESSAGES.bookingCreate, error));
     }
   }
 );
@@ -149,6 +187,13 @@ const bookingsSlice = createSlice({
         state.errorMessage = null;
       })
       .addCase(createExperienceBooking.rejected, (state, action) => {
+        state.errorMessage = (action.payload as string) || 'Booking failed.';
+      })
+      .addCase(createGuideBooking.fulfilled, (state, action) => {
+        state.items = [action.payload, ...state.items];
+        state.errorMessage = null;
+      })
+      .addCase(createGuideBooking.rejected, (state, action) => {
         state.errorMessage = (action.payload as string) || 'Booking failed.';
       })
       .addCase(logout, (state) => {

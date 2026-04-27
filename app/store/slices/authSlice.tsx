@@ -1,5 +1,6 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import { authApi, authSessionApi } from '../../services/api';
+import { logError, simpleErrorMessage, USER_ERROR_MESSAGES } from '../../utils/errorHandling';
 
 type AuthUser = {
   id: string | null;
@@ -40,7 +41,8 @@ export const login = createAsyncThunk(
         refreshToken: payload.refreshToken,
       };
     } catch (error) {
-      return rejectWithValue(error instanceof Error ? error.message : 'Login failed');
+      logError(error, { area: 'authSlice', action: 'login' });
+      return rejectWithValue(simpleErrorMessage(USER_ERROR_MESSAGES.login, error));
     }
   }
 );
@@ -68,7 +70,8 @@ export const signup = createAsyncThunk(
         refreshToken: payload.refreshToken,
       };
     } catch (error) {
-      return rejectWithValue(error instanceof Error ? error.message : 'Signup failed');
+      logError(error, { area: 'authSlice', action: 'signup' });
+      return rejectWithValue(simpleErrorMessage(USER_ERROR_MESSAGES.signup, error));
     }
   }
 );
@@ -88,7 +91,8 @@ export const updateProfile = createAsyncThunk(
 
       return await authApi.updateProfile(token, data);
     } catch (error) {
-      return rejectWithValue(error instanceof Error ? error.message : 'Profile update failed');
+      logError(error, { area: 'authSlice', action: 'updateProfile' });
+      return rejectWithValue(simpleErrorMessage(USER_ERROR_MESSAGES.profileUpdate, error));
     }
   },
 );
@@ -106,7 +110,8 @@ export const changePassword = createAsyncThunk(
       await authApi.changePassword(token, data);
       return true;
     } catch (error) {
-      return rejectWithValue(error instanceof Error ? error.message : 'Password change failed');
+      logError(error, { area: 'authSlice', action: 'changePassword' });
+      return rejectWithValue(simpleErrorMessage(USER_ERROR_MESSAGES.passwordChange, error));
     }
   },
 );
@@ -124,7 +129,8 @@ export const logoutAllSessions = createAsyncThunk(
       await authSessionApi.logoutAll(token);
       return true;
     } catch (error) {
-      return rejectWithValue(error instanceof Error ? error.message : 'Failed to log out all sessions');
+      logError(error, { area: 'authSlice', action: 'logoutAllSessions' });
+      return rejectWithValue(simpleErrorMessage(USER_ERROR_MESSAGES.sessionsLogout, error));
     }
   },
 );
@@ -134,7 +140,8 @@ export const logoutUser = createAsyncThunk('auth/logoutUser', async (_, { getSta
 
   try {
     await authSessionApi.logout(refreshToken);
-  } catch {
+  } catch (error) {
+    logError(error, { area: 'authSlice', action: 'logoutUser' });
     // Clear local auth state even if the server session is already invalid.
   }
 });

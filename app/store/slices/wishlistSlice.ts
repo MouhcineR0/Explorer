@@ -1,6 +1,7 @@
 import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { FeaturedExperience } from '../../data/featuredExperiences';
 import { toFeaturedExperience, wishlistApi } from '../../services/api';
+import { logError, USER_ERROR_MESSAGES } from '../../utils/errorHandling';
 import type { RootState } from '../index';
 import { logout, logoutUser } from './authSlice';
 
@@ -25,7 +26,8 @@ export const fetchWishlist = createAsyncThunk(
       const payload = await wishlistApi.list(token);
       return payload.map((item, index) => toFeaturedExperience(item.experience, index));
     } catch (error) {
-      return rejectWithValue(error instanceof Error ? error.message : 'Failed to load wishlist');
+      logError(error, { area: 'wishlistSlice', action: 'fetchWishlist' });
+      return rejectWithValue(USER_ERROR_MESSAGES.wishlistLoad);
     }
   }
 );
@@ -42,10 +44,14 @@ export const toggleWishlistAsync = createAsyncThunk(
     const currentItems = (getState() as RootState).wishlist.items;
     const exists = currentItems.some((wishlistItem: FeaturedExperience) => wishlistItem.id === item.id);
 
-    if (exists) {
-      await wishlistApi.remove(token, item.id);
-    } else {
-      await wishlistApi.add(token, item.id);
+    try {
+      if (exists) {
+        await wishlistApi.remove(token, item.id);
+      } else {
+        await wishlistApi.add(token, item.id);
+      }
+    } catch (error) {
+      logError(error, { area: 'wishlistSlice', action: 'toggleWishlistAsync', metadata: { itemId: item.id } });
     }
 
     return item;

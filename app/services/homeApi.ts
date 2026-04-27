@@ -8,6 +8,8 @@ import {
     HomeSlide,
     normalizeFeaturedExperiences,
 } from '../data/homeContent';
+import { logError } from '../utils/errorHandling';
+import { fetchWithRetry } from './api';
 
 type HomePayload = {
   slides: HomeSlide[];
@@ -18,12 +20,13 @@ type HomePayload = {
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL;
 
-const requestJson = async (path: string) => {
+const requestJson = async (path: string, lang = 'en') => {
   if (!API_BASE_URL) {
     throw new Error('EXPO_PUBLIC_API_URL is not configured.');
   }
 
-  const response = await fetch(`${API_BASE_URL}${path}`);
+  const separator = path.includes('?') ? '&' : '?';
+  const response = await fetchWithRetry(`${API_BASE_URL}${path}${separator}lang=${lang}`);
   if (!response.ok) {
     throw new Error(`Request failed: ${response.status}`);
   }
@@ -78,7 +81,7 @@ const normalizeGuide = (items: any[]): HomeGuideHighlight => {
   };
 };
 
-export const fetchHomePayload = async (): Promise<HomePayload> => {
+export const fetchHomePayload = async (lang = 'en'): Promise<HomePayload> => {
   if (!API_BASE_URL) {
     return {
       slides: fallbackSlides,
@@ -90,10 +93,10 @@ export const fetchHomePayload = async (): Promise<HomePayload> => {
 
   try {
     const [slidesRes, servicesRes, guidesRes, featuredRes] = await Promise.all([
-      requestJson('/api/v1/home/slides'),
-      requestJson('/api/v1/home/services'),
-      requestJson('/api/v1/guides?limit=1&sort=rating_desc'),
-      requestJson('/api/v1/experiences?featured=true&limit=8'),
+      requestJson('/api/v1/home/slides', lang),
+      requestJson('/api/v1/home/services', lang),
+      requestJson('/api/v1/guides?limit=1&sort=rating_desc', lang),
+      requestJson('/api/v1/experiences?featured=true&limit=8', lang),
     ]);
 
     return {
@@ -102,7 +105,8 @@ export const fetchHomePayload = async (): Promise<HomePayload> => {
       guideHighlight: normalizeGuide(guidesRes?.data ?? guidesRes),
       featured: normalizeFeaturedExperiences(featuredRes?.data ?? featuredRes),
     };
-  } catch {
+  } catch (error) {
+    logError(error, { area: 'homeApi', action: 'fetchHomePayload' });
     return {
       slides: fallbackSlides,
       services: fallbackServices,
