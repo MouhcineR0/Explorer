@@ -1,14 +1,14 @@
 import bcrypt from 'bcryptjs';
 import type { Request, Response } from 'express';
-import { UserRole } from '@prisma/client';
+import { Prisma, UserRole } from '@prisma/client';
 import { prisma } from '../config/prisma';
 import { env } from '../config/env';
 import { signAccessToken, signRefreshToken, verifyRefreshToken } from '../services/token.service';
 import { asyncHandler } from '../utils/async-handler';
 import { HttpError } from '../utils/http-error';
 
-const authResponse = async (userId: string) => {
-  const user = await prisma.user.findUnique({
+const authResponse = async (userId: string, db: Prisma.TransactionClient = prisma) => {
+  const user = await db.user.findUnique({
     where: { id: userId },
     select: {
       id: true,
@@ -26,7 +26,7 @@ const authResponse = async (userId: string) => {
     throw new HttpError(404, 'User not found');
   }
 
-  const session = await prisma.refreshToken.create({
+  const session = await db.refreshToken.create({
     data: {
       userId,
       expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * env.REFRESH_TOKEN_TTL_DAYS),
@@ -145,10 +145,13 @@ export const changePassword = asyncHandler(async (req: Request, res: Response) =
 
   const passwordHash = await bcrypt.hash(req.body.newPassword, 10);
 
-  await prisma.user.update({
-    where: { id: user.id },
-    data: { passwordHash },
-  });
+  await prisma.$transaction([
+    prisma.user.update({ where: { id: user.id }, data: { passwordHash } }),
+    prisma.refreshToken.updateMany({
+      where: { userId: user.id, revokedAt: null },
+      data: { revokedAt: new Date() },
+    }),
+  ], { isolationLevel: 'Serializable' });
 
   res.status(204).send();
 });
@@ -162,20 +165,23 @@ export const refresh = asyncHandler(async (req: Request, res: Response) => {
     throw new HttpError(401, 'Refresh token is invalid or expired');
   }
 
-  const session = await prisma.refreshToken.findUnique({
-    where: { id: payload.sessionId },
+  const data = await prisma.$transaction(async (db) => {
+    const now = new Date();
+    const consumed = await db.refreshToken.updateMany({
+      where: { id: payload.sessionId, userId: payload.userId, revokedAt: null, expiresAt: { gt: now } },
+      data: { revokedAt: now },
+    });
+    if (consumed.count !== 1) {
+      throw new HttpError(401, 'Refresh token is invalid or expired');
+    }
+    return authResponse(payload.userId, db);
+  }, { isolationLevel: 'Serializable' }).catch((error: unknown) => {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2034') {
+      throw new HttpError(401, 'Refresh session changed');
+    }
+    throw error;
   });
-
-  if (!session || session.userId !== payload.userId || session.revokedAt || session.expiresAt < new Date()) {
-    throw new HttpError(401, 'Refresh token is invalid or expired');
-  }
-
-  await prisma.refreshToken.update({
-    where: { id: session.id },
-    data: { revokedAt: new Date() },
-  });
-
-  res.json({ data: await authResponse(payload.userId) });
+  res.json({ data });
 });
 
 export const logout = asyncHandler(async (req: Request, res: Response) => {
