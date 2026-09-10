@@ -1,10 +1,11 @@
 import { BookingStatus, BookingType } from '@prisma/client';
 import type { NextFunction, Request, Response } from 'express';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HttpError } from '../utils/http-error';
 
 const { prismaMock } = vi.hoisted(() => ({
   prismaMock: {
+    $transaction: vi.fn(),
     guide: {
       findUnique: vi.fn(),
     },
@@ -103,6 +104,25 @@ const bookingResponseFromCreate = (data: Record<string, unknown>) => ({
 describe('booking.controller', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-04-01T12:00:00Z'));
+    prismaMock.$transaction.mockImplementation((operation) => operation(prismaMock));
+  });
+
+  afterEach(() => { vi.useRealTimers(); });
+
+  it.each([
+    ['CLIENT', BookingStatus.PENDING, 403],
+    ['ADMIN', BookingStatus.CANCELLED, 409],
+  ] as const)('rejects confirmation by %s of a %s booking', async (role, status, expected) => {
+    prismaMock.booking.findUnique.mockResolvedValueOnce({ id: 'booking-1', userId: 'user-1', status });
+    const result = await runHandler(updateBooking, {
+      auth: { userId: 'user-1', role },
+      params: { id: 'booking-1' },
+      body: { status: BookingStatus.CONFIRMED },
+    } as Partial<Request>);
+    expect(result.error).toMatchObject({ statusCode: expected });
+    expect(prismaMock.booking.update).not.toHaveBeenCalled();
   });
 
   it('calculates guide booking total on the server and ignores client totalPrice', async () => {
@@ -118,7 +138,7 @@ describe('booking.controller', () => {
         type: BookingType.GUIDE,
         guideId: 'guide-1',
         startDate: '2026-05-01T00:00:00.000Z',
-        endDate: '2026-05-03T00:00:00.000Z',
+        endDate: '2026-05-01T02:00:00.000Z',
         guests: 2,
         totalPrice: 1,
       },

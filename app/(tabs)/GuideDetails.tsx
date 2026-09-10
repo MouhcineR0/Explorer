@@ -8,6 +8,11 @@ import { useAppDispatch, useAppSelector } from '../store';
 import { createGuideBooking } from '../store/slices/bookingsSlice';
 import { logAndUseFallback } from '../utils/errorHandling';
 
+const parseBookingTime = (input: string) => {
+  const match = /^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?$/.exec(input.trim());
+  return new Date(match ? `${match[1]}T${match[2] ?? '00:00'}:00` : NaN);
+};
+
 const GuideDetails = () => {
   const router = useRouter();
   const params = useLocalSearchParams();
@@ -77,25 +82,25 @@ const GuideDetails = () => {
   const avatarSource = guide?.avatar_url ? { uri: guide.avatar_url } : require('../../assets/images/guideperson.png');
   const hourlyRate = guide?.hourly_rate ?? 0;
 
-  const bookingDays = useMemo(() => {
+  const bookingHours = useMemo(() => {
     if (!startDate || !endDate) {
       return 1;
     }
 
-    const start = new Date(startDate);
-    const end = new Date(endDate);
+    const start = parseBookingTime(startDate);
+    const end = parseBookingTime(endDate);
     const diff = end.getTime() - start.getTime();
 
     if (Number.isNaN(diff) || diff < 0) {
       return 1;
     }
 
-    return Math.max(1, Math.ceil(diff / (1000 * 60 * 60 * 24)) || 1);
+    return Math.max(1, Math.ceil(diff / (1000 * 60 * 60)) || 1);
   }, [endDate, startDate]);
 
-  const estimatedTotal = hourlyRate * bookingDays;
+  const estimatedTotal = hourlyRate * bookingHours;
 
-  const isValidDateString = (value: string) => !Number.isNaN(new Date(value).getTime());
+  const isValidDateString = (value: string) => !Number.isNaN(parseBookingTime(value).getTime());
 
   const handleConfirmBooking = async () => {
     const guideId = guide?.id ?? (typeof params.id === 'string' ? params.id : '');
@@ -116,19 +121,19 @@ const GuideDetails = () => {
     }
 
     if (!isValidDateString(startDate) || !isValidDateString(endDate)) {
-      Alert.alert('Invalid format', 'Please use valid dates in YYYY-MM-DD format.');
+      Alert.alert('Invalid format', 'Use YYYY-MM-DD or YYYY-MM-DD HH:mm in local time.');
       return;
     }
 
-    if (new Date(endDate).getTime() < new Date(startDate).getTime()) {
+    if (parseBookingTime(endDate).getTime() < parseBookingTime(startDate).getTime()) {
       Alert.alert('Invalid range', 'End date must be on or after start date.');
       return;
     }
 
     const result = await dispatch(createGuideBooking({
       guideId,
-      startDate: `${startDate}T00:00:00.000Z`,
-      endDate: `${endDate}T00:00:00.000Z`,
+      startDate: parseBookingTime(startDate).toISOString(),
+      endDate: parseBookingTime(endDate).toISOString(),
       guests,
     }));
 
@@ -221,12 +226,12 @@ const GuideDetails = () => {
 
           <View style={styles.fieldRow}>
             <View style={styles.fieldBlock}>
-              <Text style={styles.fieldLabel}>Start date</Text>
-              <TextInput placeholder="YYYY-MM-DD" placeholderTextColor="#9CA3AF" value={startDate} onChangeText={setStartDate} style={styles.fieldInput} />
+              <Text style={styles.fieldLabel}>Start (local time)</Text>
+              <TextInput placeholder="YYYY-MM-DD HH:mm" placeholderTextColor="#9CA3AF" value={startDate} onChangeText={setStartDate} style={styles.fieldInput} />
             </View>
             <View style={styles.fieldBlock}>
-              <Text style={styles.fieldLabel}>End date</Text>
-              <TextInput placeholder="YYYY-MM-DD" placeholderTextColor="#9CA3AF" value={endDate} onChangeText={setEndDate} style={styles.fieldInput} />
+              <Text style={styles.fieldLabel}>End (local time)</Text>
+              <TextInput placeholder="YYYY-MM-DD HH:mm" placeholderTextColor="#9CA3AF" value={endDate} onChangeText={setEndDate} style={styles.fieldInput} />
             </View>
           </View>
 
@@ -245,7 +250,7 @@ const GuideDetails = () => {
 
           <View style={styles.summaryCard}>
             <Text style={styles.summaryTitle}>Price summary</Text>
-            <Text style={styles.summaryLine}>${hourlyRate || 0} x {bookingDays} day(s)</Text>
+            <Text style={styles.summaryLine}>${hourlyRate || 0} x {bookingHours} hour(s)</Text>
             <Text style={styles.summaryTotal}>Estimated total: ${estimatedTotal}</Text>
           </View>
 

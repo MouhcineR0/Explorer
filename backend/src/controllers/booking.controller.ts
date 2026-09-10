@@ -35,7 +35,18 @@ const assertBookingWindowIsAllowed = (startDate: Date, endDate: Date) => {
   }
 };
 
-const assertBookingConflicts = async (input: {
+const bookingTransaction = async <T>(operation: (db: Prisma.TransactionClient) => Promise<T>) => {
+  try {
+    return await prisma.$transaction(operation, { isolationLevel: 'Serializable' });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2034') {
+      throw new HttpError(409, 'Booking availability changed. Please try again.');
+    }
+    throw error;
+  }
+};
+
+const assertBookingConflicts = async (db: Prisma.TransactionClient, input: {
   bookingId?: string;
   userId: string;
   type: BookingType;
@@ -55,7 +66,7 @@ const assertBookingConflicts = async (input: {
     ...(input.bookingId ? { id: { not: input.bookingId } } : {}),
   };
 
-  const conflictingUserBooking = await prisma.booking.findFirst({
+  const conflictingUserBooking = await db.booking.findFirst({
     where: {
       userId: input.userId,
       ...overlapWhere,
@@ -70,7 +81,7 @@ const assertBookingConflicts = async (input: {
     return;
   }
 
-  const conflictingGuideBooking = await prisma.booking.findFirst({
+  const conflictingGuideBooking = await db.booking.findFirst({
     where: {
       guideId: input.guideId,
       type: BookingType.GUIDE,
@@ -83,7 +94,7 @@ const assertBookingConflicts = async (input: {
   }
 };
 
-const calculateBookingTotal = async (input: {
+const calculateBookingTotal = async (db: Prisma.TransactionClient, input: {
   type: BookingType;
   guideId?: string | null;
   experienceId?: string | null;
@@ -98,7 +109,7 @@ const calculateBookingTotal = async (input: {
       throw new HttpError(400, 'guideId is required for guide bookings');
     }
 
-    const guide = await prisma.guide.findUnique({ where: { id: input.guideId } });
+    const guide = await db.guide.findUnique({ where: { id: input.guideId } });
     if (!guide) {
       throw new HttpError(404, 'Guide not found');
     }
@@ -107,7 +118,7 @@ const calculateBookingTotal = async (input: {
       throw new HttpError(409, 'Guide is currently unavailable for booking');
     }
 
-    const totalPrice = (guide.hourlyRate ?? 0) * diffInDays(input.startDate, input.endDate);
+    const totalPrice = (guide.hourlyRate ?? 0) * Math.max(1, Math.ceil((input.endDate.getTime() - input.startDate.getTime()) / 3_600_000));
 
     if (totalPrice <= 0) {
       throw new HttpError(400, 'Unable to calculate totalPrice for this booking');
@@ -120,7 +131,7 @@ const calculateBookingTotal = async (input: {
     throw new HttpError(400, 'experienceId is required for experience bookings');
   }
 
-  const experience = await prisma.experience.findUnique({ where: { id: input.experienceId } });
+  const experience = await db.experience.findUnique({ where: { id: input.experienceId } });
   if (!experience) {
     throw new HttpError(404, 'Experience not found');
   }
@@ -192,49 +203,51 @@ export const createBooking = asyncHandler(async (req: Request, res: Response) =>
   const startDate = new Date(req.body.startDate);
   const endDate = new Date(req.body.endDate);
 
-  await assertBookingConflicts({
-    userId: req.auth!.userId,
-    type: req.body.type,
-    guideId: req.body.guideId,
-    startDate,
-    endDate,
-    status: BookingStatus.PENDING,
-  });
-
-  const totalPrice = await calculateBookingTotal({
-    type: req.body.type,
-    guideId: req.body.guideId,
-    experienceId: req.body.experienceId,
-    startDate,
-    endDate,
-    guests: req.body.guests,
-  });
-
-  const booking = await prisma.booking.create({
-    data: {
+  const booking = await bookingTransaction(async (db) => {
+    await assertBookingConflicts(db, {
       userId: req.auth!.userId,
       type: req.body.type,
-      guideId: req.body.type === BookingType.GUIDE ? req.body.guideId : null,
-      experienceId: req.body.type === BookingType.EXPERIENCE ? req.body.experienceId : null,
+      guideId: req.body.guideId,
+      startDate,
+      endDate,
+      status: BookingStatus.PENDING,
+    });
+
+    const totalPrice = await calculateBookingTotal(db, {
+      type: req.body.type,
+      guideId: req.body.guideId,
+      experienceId: req.body.experienceId,
       startDate,
       endDate,
       guests: req.body.guests,
-      totalPrice,
-      status: BookingStatus.PENDING,
-    },
-    include: {
-      guide: {
-        include: {
-          user: {
-            select: {
-              firstname: true,
-              lastname: true,
+    });
+
+    return db.booking.create({
+      data: {
+        userId: req.auth!.userId,
+        type: req.body.type,
+        guideId: req.body.type === BookingType.GUIDE ? req.body.guideId : null,
+        experienceId: req.body.type === BookingType.EXPERIENCE ? req.body.experienceId : null,
+        startDate,
+        endDate,
+        guests: req.body.guests,
+        totalPrice,
+        status: BookingStatus.PENDING,
+      },
+      include: {
+        guide: {
+          include: {
+            user: {
+              select: {
+                firstname: true,
+                lastname: true,
+              },
             },
           },
         },
+        experience: true,
       },
-      experience: true,
-    },
+    });
   });
 
   res.status(201).json({ data: serializeBooking(booking) });
@@ -242,67 +255,81 @@ export const createBooking = asyncHandler(async (req: Request, res: Response) =>
 
 export const updateBooking = asyncHandler(async (req: Request, res: Response) => {
   const { id } = req.params as { id: string };
-  const existing = await prisma.booking.findUnique({ where: { id } });
+  const booking = await bookingTransaction(async (db) => {
+    const existing = await db.booking.findUnique({ where: { id } });
 
-  if (!existing) {
-    throw new HttpError(404, 'Booking not found');
-  }
+    if (!existing) {
+      throw new HttpError(404, 'Booking not found');
+    }
 
-  if (req.auth!.role !== 'ADMIN' && existing.userId !== req.auth!.userId) {
-    throw new HttpError(403, 'You do not have access to this booking');
-  }
+    if (req.auth!.role !== 'ADMIN' && existing.userId !== req.auth!.userId) {
+      throw new HttpError(403, 'You do not have access to this booking');
+    }
 
-  const startDate = req.body.startDate ? new Date(req.body.startDate) : existing.startDate;
-  const endDate = req.body.endDate ? new Date(req.body.endDate) : existing.endDate;
-  const guests = req.body.guests ?? existing.guests;
-  const status = req.body.status ?? existing.status;
-  const shouldRecalculateTotal = Boolean(req.body.startDate || req.body.endDate || req.body.guests);
+    const startDate = req.body.startDate ? new Date(req.body.startDate) : existing.startDate;
+    const endDate = req.body.endDate ? new Date(req.body.endDate) : existing.endDate;
+    const guests = req.body.guests ?? existing.guests;
+    const status = req.body.status ?? existing.status;
+    if (existing.status === BookingStatus.CANCELLED) {
+      throw new HttpError(409, 'Cancelled bookings cannot be changed');
+    }
+    if (req.body.status && req.body.status !== BookingStatus.CANCELLED &&
+        (req.auth!.role !== 'ADMIN' || existing.status !== BookingStatus.PENDING || status !== BookingStatus.CONFIRMED)) {
+      throw new HttpError(403, 'Only an administrator can confirm a pending booking');
+    }
 
-  if (shouldRecalculateTotal || req.body.status) {
-    await assertBookingConflicts({
-      bookingId: existing.id,
-      userId: existing.userId,
-      type: existing.type,
-      guideId: existing.guideId,
-      startDate,
-      endDate,
-      status,
-    });
-  }
+    const shouldRecalculateTotal = Boolean(req.body.startDate || req.body.endDate || req.body.guests);
 
-  const booking = await prisma.booking.update({
-    where: { id },
-    data: {
-      ...(req.body.status ? { status } : {}),
-      ...(req.body.startDate ? { startDate } : {}),
-      ...(req.body.endDate ? { endDate } : {}),
-      ...(req.body.guests ? { guests } : {}),
-      ...(shouldRecalculateTotal
-        ? {
-            totalPrice: await calculateBookingTotal({
-              type: existing.type,
-              guideId: existing.guideId,
-              experienceId: existing.experienceId,
-              startDate,
-              endDate,
-              guests,
-            }),
-          }
-        : {}),
-    },
-    include: {
-      guide: {
-        include: {
-          user: {
-            select: {
-              firstname: true,
-              lastname: true,
+    if (req.body.status === BookingStatus.CONFIRMED && !shouldRecalculateTotal) {
+      await calculateBookingTotal(db, { ...existing, startDate, endDate, guests });
+    }
+
+    if (shouldRecalculateTotal || req.body.status) {
+      await assertBookingConflicts(db, {
+        bookingId: existing.id,
+        userId: existing.userId,
+        type: existing.type,
+        guideId: existing.guideId,
+        startDate,
+        endDate,
+        status,
+      });
+    }
+
+    return db.booking.update({
+      where: { id },
+      data: {
+        ...(req.body.status ? { status } : {}),
+        ...(req.body.startDate ? { startDate } : {}),
+        ...(req.body.endDate ? { endDate } : {}),
+        ...(req.body.guests ? { guests } : {}),
+        ...(shouldRecalculateTotal
+          ? {
+              totalPrice: await calculateBookingTotal(db, {
+                type: existing.type,
+                guideId: existing.guideId,
+                experienceId: existing.experienceId,
+                startDate,
+                endDate,
+                guests,
+              }),
+            }
+          : {}),
+      },
+      include: {
+        guide: {
+          include: {
+            user: {
+              select: {
+                firstname: true,
+                lastname: true,
+              },
             },
           },
         },
+        experience: true,
       },
-      experience: true,
-    },
+    });
   });
 
   res.json({ data: serializeBooking(booking) });
