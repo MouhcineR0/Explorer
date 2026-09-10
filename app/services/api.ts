@@ -511,8 +511,8 @@ export const toFeaturedExperience = (item: any, index = 0): FeaturedExperience =
   title: String(item?.title ?? 'Featured Stay'),
   category: String(item?.category ?? 'POPULAR'),
   description: String(item?.description ?? 'Discover Morocco in a different way.'),
-  price: Number(item?.price_per_night ?? item?.price ?? 100),
+  price: Number(item?.price_per_night ?? item?.pricePerNight ?? item?.price ?? 100),
   location: String(item?.location ?? 'Morocco'),
-  image: String(item?.image_url ?? item?.image ?? 'https://images.unsplash.com/photo-1505691938895-1758d7feb511'),
+  image: String(item?.image_url ?? item?.imageUrl ?? item?.image ?? 'https://images.unsplash.com/photo-1505691938895-1758d7feb511'),
   color: String(item?.color ?? '#ff7a00'),
 });
