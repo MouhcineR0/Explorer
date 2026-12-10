@@ -16,6 +16,7 @@ type ApiEnvelope<T> = {
 
 const REQUEST_TIMEOUT_MS = 15000;
 const MAX_REQUEST_ATTEMPTS = 4;
+const RETRYABLE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS', 'PUT', 'DELETE']);
 const RETRY_BASE_DELAY_MS = 500;
 const NETWORK_ERROR_MESSAGE =
   'We could not connect to the server. Please check your internet connection and try again.';
@@ -214,8 +215,11 @@ const isRuntimeErrorMessage = (message: string) =>
 
 export const fetchWithRetry = async (url: string, init?: RequestInit) => {
   let lastErrorMessage = TEMPORARY_ERROR_MESSAGE;
+  const method = init?.method?.toUpperCase() ?? 'GET';
+  // A lost response may hide a committed write, so only retry idempotent methods.
+  const maxAttempts = RETRYABLE_METHODS.has(method) ? MAX_REQUEST_ATTEMPTS : 1;
 
-  for (let attempt = 0; attempt < MAX_REQUEST_ATTEMPTS; attempt += 1) {
+  for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
@@ -231,7 +235,7 @@ export const fetchWithRetry = async (url: string, init?: RequestInit) => {
 
       lastErrorMessage = TEMPORARY_ERROR_MESSAGE;
 
-      if (attempt === MAX_REQUEST_ATTEMPTS - 1) {
+      if (attempt === maxAttempts - 1) {
         throw new Error(lastErrorMessage);
       }
     } catch (error) {
@@ -242,7 +246,7 @@ export const fetchWithRetry = async (url: string, init?: RequestInit) => {
       });
       lastErrorMessage = getRuntimeErrorMessage(error);
 
-      if (attempt === MAX_REQUEST_ATTEMPTS - 1) {
+      if (attempt === maxAttempts - 1) {
         throw new Error(lastErrorMessage);
       }
     } finally {
