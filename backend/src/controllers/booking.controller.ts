@@ -129,7 +129,7 @@ const calculateBookingTotal = async (db: Prisma.TransactionClient, input: {
 
     const totalPrice = (guide.hourlyRate ?? 0) * Math.max(1, Math.ceil((input.endDate.getTime() - input.startDate.getTime()) / 3_600_000));
 
-    if (totalPrice <= 0) {
+    if (!Number.isFinite(totalPrice) || totalPrice <= 0 || totalPrice > 100_000_000) {
       throw new HttpError(400, 'Unable to calculate totalPrice for this booking');
     }
 
@@ -147,7 +147,7 @@ const calculateBookingTotal = async (db: Prisma.TransactionClient, input: {
 
   const totalPrice = experience.pricePerNight * diffInDays(input.startDate, input.endDate) * input.guests;
 
-  if (totalPrice <= 0) {
+  if (!Number.isFinite(totalPrice) || totalPrice <= 0 || totalPrice > 100_000_000) {
     throw new HttpError(400, 'Unable to calculate totalPrice for this booking');
   }
 

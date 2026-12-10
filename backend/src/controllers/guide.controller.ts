@@ -127,6 +127,10 @@ export const getGuideById = asyncHandler(async (req: Request, res: Response) => 
 });
 
 export const createGuide = asyncHandler(async (req: Request, res: Response) => {
+  if ((req.body.isAvailable ?? true) && req.body.hourlyRate == null) {
+    throw new HttpError(400, 'Available guides must have an hourlyRate');
+  }
+
   const guide = await prisma.guide.create({ data: req.body });
   res.status(201).json({ data: guide });
 });
@@ -137,6 +141,12 @@ export const updateGuide = asyncHandler(async (req: Request, res: Response) => {
 
   if (!existing) {
     throw new HttpError(404, 'Guide not found');
+  }
+
+  const isAvailable = req.body.isAvailable ?? existing.isAvailable;
+  const hourlyRate = req.body.hourlyRate !== undefined ? req.body.hourlyRate : existing.hourlyRate;
+  if (isAvailable && hourlyRate == null) {
+    throw new HttpError(400, 'Available guides must have an hourlyRate');
   }
 
   const guide = await prisma.guide.update({

@@ -1,13 +1,14 @@
 import { z } from 'zod';
+import { queryLimitSchema, ratingQuerySchema } from './common';
 
 export const guideQuerySchema = z.object({
   city: z.string().optional(),
   language: z.string().optional(),
   specialty: z.string().optional(),
-  minRating: z.string().optional(),
+  minRating: ratingQuerySchema,
   search: z.string().optional(),
-  limit: z.string().optional(),
-  sort: z.string().optional(),
+  limit: queryLimitSchema,
+  sort: z.enum(['rating_desc', 'reviews_desc']).optional(),
 });
 
 export const guideIdParamSchema = z.object({
@@ -22,7 +23,7 @@ export const guideUpsertSchema = z.object({
   specialties: z.array(z.string().min(1)).min(1),
   city: z.string().min(2),
   ratingAvg: z.number().min(0).max(5).optional(),
-  reviewsCount: z.number().int().min(0).optional(),
-  hourlyRate: z.number().positive().optional().nullable(),
+  reviewsCount: z.number().int().min(0).max(1_000_000_000).optional(),
+  hourlyRate: z.number().finite().positive().max(1_000_000).optional().nullable(),
   isAvailable: z.boolean().optional(),
 });

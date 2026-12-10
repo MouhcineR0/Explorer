@@ -1,17 +1,18 @@
 import { z } from 'zod';
+import { currentPasswordSchema, newPasswordSchema } from './common';
 
 export const signupSchema = z.object({
   firstname: z.string().trim().min(2),
   lastname: z.string().trim().min(2),
   email: z.string().email().transform((value) => value.toLowerCase()),
-  password: z.string().min(8),
+  password: newPasswordSchema,
   phone: z.string().trim().optional(),
   avatarUrl: z.string().url().optional(),
 });
 
 export const loginSchema = z.object({
   email: z.string().email().transform((value) => value.toLowerCase()),
-  password: z.string().min(1),
+  password: currentPasswordSchema,
 });
 
 export const refreshSchema = z.object({
@@ -30,6 +31,6 @@ export const updateProfileSchema = z.object({
 });
 
 export const changePasswordSchema = z.object({
-  currentPassword: z.string().min(1),
-  newPassword: z.string().min(8),
+  currentPassword: currentPasswordSchema,
+  newPassword: newPasswordSchema,
 });
