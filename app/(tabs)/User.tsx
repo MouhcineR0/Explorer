@@ -153,7 +153,7 @@ export default function User() {
 
     if (changePassword.fulfilled.match(result)) {
       closeSheet();
-      Alert.alert('Password updated', 'Your password was changed successfully.');
+      Alert.alert('Password updated', 'Your password was changed. Please log in again.');
     }
   };
 

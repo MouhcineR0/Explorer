@@ -250,6 +250,11 @@ const authSlice = createSlice({
         state.errorMessage = null;
       })
       .addCase(changePassword.fulfilled, (state) => {
+        state.user = initialState.user;
+        state.token = null;
+        state.refreshToken = null;
+        state.error = false;
+        state.errorMessage = null;
         state.loading = false;
       })
       .addCase(changePassword.rejected, (state, action) => {

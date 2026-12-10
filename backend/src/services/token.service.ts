@@ -8,6 +8,7 @@ const REFRESH_AUDIENCE = 'explorer-auth';
 type AccessTokenPayload = {
   userId: string;
   role: string;
+  sessionId: string;
 };
 
 type RefreshTokenPayload = {
@@ -47,11 +48,11 @@ export const signAccessToken = (payload: AccessTokenPayload) =>
 export const verifyAccessToken = (token: string): AccessTokenPayload => {
   const payload = verifyToken(token, env.JWT_SECRET, ACCESS_AUDIENCE, 'access');
 
-  if (typeof payload.role !== 'string' || !payload.role) {
+  if (typeof payload.role !== 'string' || !payload.role || typeof payload.sessionId !== 'string' || !payload.sessionId) {
     throw new Error('Invalid access token payload');
   }
 
-  return { userId: payload.userId as string, role: payload.role };
+  return { userId: payload.userId as string, role: payload.role, sessionId: payload.sessionId };
 };
 
 export const signRefreshToken = (payload: RefreshTokenPayload) =>

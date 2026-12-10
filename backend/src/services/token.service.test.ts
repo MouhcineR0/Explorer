@@ -26,16 +26,16 @@ describe('token.service', () => {
 
   it('round-trips valid access and refresh tokens', async () => {
     const tokens = await loadTokenService();
-    const accessToken = tokens.signAccessToken({ userId: 'user-1', role: 'CLIENT' });
+    const accessToken = tokens.signAccessToken({ userId: 'user-1', role: 'CLIENT', sessionId: 'session-1' });
     const refreshToken = tokens.signRefreshToken({ userId: 'user-1', sessionId: 'session-1' });
 
-    expect(tokens.verifyAccessToken(accessToken)).toEqual({ userId: 'user-1', role: 'CLIENT' });
+    expect(tokens.verifyAccessToken(accessToken)).toEqual({ userId: 'user-1', role: 'CLIENT', sessionId: 'session-1' });
     expect(tokens.verifyRefreshToken(refreshToken)).toEqual({ userId: 'user-1', sessionId: 'session-1' });
   });
 
   it('rejects access and refresh tokens when used for the wrong purpose', async () => {
     const tokens = await loadTokenService();
-    const accessToken = tokens.signAccessToken({ userId: 'user-1', role: 'CLIENT' });
+    const accessToken = tokens.signAccessToken({ userId: 'user-1', role: 'CLIENT', sessionId: 'session-1' });
     const refreshToken = tokens.signRefreshToken({ userId: 'user-1', sessionId: 'session-1' });
 
     expect(() => tokens.verifyAccessToken(refreshToken)).toThrow();

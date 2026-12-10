@@ -35,7 +35,7 @@ const authResponse = async (userId: string, db: Prisma.TransactionClient = prism
 
   return {
     user,
-    accessToken: signAccessToken({ userId, role: user.role }),
+    accessToken: signAccessToken({ userId, role: user.role, sessionId: session.id }),
     refreshToken: signRefreshToken({ userId, sessionId: session.id }),
   };
 };
