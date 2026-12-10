@@ -1,6 +1,6 @@
 # Explorer Backend
 
-TypeScript/Express backend for the React Native Morocco travel explorer app. It follows the structure and API scope defined in [`BACKEND_PLAN.md`](../BACKEND_PLAN.md), with Prisma models for users, guides, experiences, bookings, agencies, wishlist items, and refresh-token sessions.
+TypeScript/Express backend for the React Native Morocco travel explorer app. See the [endpoint reference](../project-info/backend-endpoints.md) for routes and the [database guide](../project-info/database-structure.md) for Prisma models and relationships.
 
 ## Included
 
