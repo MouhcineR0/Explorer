@@ -3,7 +3,7 @@ import { languageToCode } from '../../i18n';
 import { bookingsApi } from '../../services/api';
 import { logError, simpleErrorMessage, USER_ERROR_MESSAGES } from '../../utils/errorHandling';
 import type { RootState } from '../index';
-import { logout, logoutUser } from './authSlice';
+import { changePassword, login, logout, logoutAllSessions, logoutUser, signup } from './authSlice';
 
 export type BookingStatus = 'Confirmed' | 'Pending' | 'Cancelled';
 export type BookingType = 'guide' | 'experience';
@@ -28,12 +28,21 @@ type BookingsState = {
   items: Booking[];
   loading: boolean;
   errorMessage: string | null;
+  activeFetchId: string | null;
 };
 
 const initialState: BookingsState = {
   items: [],
   loading: false,
   errorMessage: null,
+  activeFetchId: null,
+};
+
+const resetBookings = (state: BookingsState) => {
+  state.items = [];
+  state.loading = false;
+  state.errorMessage = null;
+  state.activeFetchId = null;
 };
 
 const mapStatus = (status: string): BookingStatus => {
@@ -157,28 +166,30 @@ const bookingsSlice = createSlice({
   name: 'bookings',
   initialState,
   reducers: {
-    clearBookings(state) {
-      state.items = [];
-      state.errorMessage = null;
-    },
+    clearBookings: resetBookings,
   },
   extraReducers: (builder) => {
     builder
-      .addCase(fetchBookings.pending, (state) => {
+      .addCase(fetchBookings.pending, (state, action) => {
+        state.activeFetchId = action.meta.requestId;
         state.loading = true;
         state.errorMessage = null;
       })
       .addCase(fetchBookings.fulfilled, (state, action) => {
-        state.loading = false;
-        const fetchedItems = action.payload;
-        const fetchedIds = new Set(fetchedItems.map((item) => item.id));
-        const preservedLocalExperienceBookings = state.items.filter(
-          (item) => item.type === 'experience' && !fetchedIds.has(item.id),
-        );
+        if (state.activeFetchId !== action.meta.requestId) {
+          return;
+        }
 
-        state.items = [...preservedLocalExperienceBookings, ...fetchedItems];
+        state.activeFetchId = null;
+        state.loading = false;
+        state.items = action.payload;
       })
       .addCase(fetchBookings.rejected, (state, action) => {
+        if (state.activeFetchId !== action.meta.requestId) {
+          return;
+        }
+
+        state.activeFetchId = null;
         state.loading = false;
         state.errorMessage = (action.payload as string) || 'Failed to load bookings. Pull to refresh and try again.';
       })
@@ -196,16 +207,13 @@ const bookingsSlice = createSlice({
       .addCase(createGuideBooking.rejected, (state, action) => {
         state.errorMessage = (action.payload as string) || 'Booking failed.';
       })
-      .addCase(logout, (state) => {
-        state.items = [];
-        state.loading = false;
-        state.errorMessage = null;
-      })
-      .addCase(logoutUser.fulfilled, (state) => {
-        state.items = [];
-        state.loading = false;
-        state.errorMessage = null;
-      });
+      .addCase(login.fulfilled, resetBookings)
+      .addCase(signup.fulfilled, resetBookings)
+      .addCase(changePassword.fulfilled, resetBookings)
+      .addCase(logoutAllSessions.fulfilled, resetBookings)
+      .addCase(logout, resetBookings)
+      .addCase(logoutUser.fulfilled, resetBookings)
+      .addCase(logoutUser.rejected, resetBookings);
   },
 });
 

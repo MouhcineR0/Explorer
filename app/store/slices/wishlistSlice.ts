@@ -3,14 +3,21 @@ import { FeaturedExperience } from '../../data/featuredExperiences';
 import { toFeaturedExperience, wishlistApi } from '../../services/api';
 import { logError, USER_ERROR_MESSAGES } from '../../utils/errorHandling';
 import type { RootState } from '../index';
-import { logout, logoutUser } from './authSlice';
+import { changePassword, login, logout, logoutAllSessions, logoutUser, signup } from './authSlice';
 
 type WishlistState = {
   items: FeaturedExperience[];
+  activeFetchId: string | null;
 };
 
 const initialState: WishlistState = {
   items: [],
+  activeFetchId: null,
+};
+
+const resetWishlist = (state: WishlistState) => {
+  state.items = [];
+  state.activeFetchId = null;
 };
 
 export const fetchWishlist = createAsyncThunk(
@@ -79,14 +86,23 @@ const wishlistSlice = createSlice({
         state.items.push(action.payload);
       }
     },
-    clearWishlist: (state) => {
-      state.items = [];
-    },
+    clearWishlist: resetWishlist,
   },
   extraReducers: (builder) => {
     builder
+      .addCase(fetchWishlist.pending, (state, action) => {
+        state.activeFetchId = action.meta.requestId;
+      })
       .addCase(fetchWishlist.fulfilled, (state, action) => {
-        state.items = action.payload;
+        if (state.activeFetchId === action.meta.requestId) {
+          state.activeFetchId = null;
+          state.items = action.payload;
+        }
+      })
+      .addCase(fetchWishlist.rejected, (state, action) => {
+        if (state.activeFetchId === action.meta.requestId) {
+          state.activeFetchId = null;
+        }
       })
       .addCase(toggleWishlistAsync.fulfilled, (state, action) => {
         const exists = state.items.some((item) => item.id === action.payload.id);
@@ -96,12 +112,13 @@ const wishlistSlice = createSlice({
           state.items.push(action.payload);
         }
       })
-      .addCase(logout, (state) => {
-        state.items = [];
-      })
-      .addCase(logoutUser.fulfilled, (state) => {
-        state.items = [];
-      });
+      .addCase(login.fulfilled, resetWishlist)
+      .addCase(signup.fulfilled, resetWishlist)
+      .addCase(changePassword.fulfilled, resetWishlist)
+      .addCase(logoutAllSessions.fulfilled, resetWishlist)
+      .addCase(logout, resetWishlist)
+      .addCase(logoutUser.fulfilled, resetWishlist)
+      .addCase(logoutUser.rejected, resetWishlist);
   },
 });
 
