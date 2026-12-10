@@ -1,60 +1,50 @@
-# Welcome to your Expo app 👋
+# Explorer
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Explorer helps travelers plan trips in Morocco. The Expo mobile app connects to a TypeScript Express API that stores accounts, travel listings, wishlists, and bookings in PostgreSQL through Prisma.
 
-## Get started
+## Features
 
-1. Install dependencies
+- Explore featured stays and experiences, search and filter listings, and open detail pages.
+- Browse guides and agencies, compare guide profiles, and explore nearby options.
+- Create an account, sign in, manage your profile, and save experiences to your wishlist.
+- Book guides and experiences and view your orders and booking status.
+- Explore the app through onboarding, language selection, and a notifications screen.
+- Use the admin dashboard to review statistics, users, and bookings. Admin API routes also manage guide, agency, and experience listings.
 
-   ```bash
-   npm install
-   ```
+## Set up the backend
 
-2. Start the app
+Install Node.js with npm and prepare an empty development PostgreSQL database. A Supabase-hosted PostgreSQL database also works. From the project root in PowerShell:
 
-   ```bash
-   npx expo start
-   ```
-
-3. Optional: enable live API data for Home sections
-
-   Create a `.env` file and set:
-
-   ```bash
-   EXPO_PUBLIC_API_URL=http://YOUR_API_HOST:PORT
-   ```
-
-   If not provided, the app uses built-in fallback demo data.
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```powershell
+cd backend
+npm ci
+Copy-Item .env.example .env
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+In `backend/.env`, set `DATABASE_URL` to the database connection URI and set `JWT_SECRET` and `JWT_REFRESH_SECRET` to separate random secrets. For web development, include the Expo web origin in `CORS_ORIGIN`.
 
-## Learn more
+```powershell
+npm run prisma:generate
+npm run prisma:push
+npm run prisma:seed
+npm run dev
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+The push creates the tables in your development database. The optional seed adds sample listings and demo accounts. Open `http://localhost:4000/health` to check that the API is running.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Run the app
 
-## Join the community
+Open a second terminal in the project root:
 
-Join our community of developers creating universal apps.
+```powershell
+npm ci
+Copy-Item .env.example .env
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Set `EXPO_PUBLIC_API_URL` in the root `.env` to the backend address reachable from your device. Use `http://localhost:4000` for a browser on the same computer, `http://10.0.2.2:4000` for the standard Android emulator, or your computer's LAN IP on port 4000 for a phone on the same Wi-Fi network.
+
+Run `npm start` and scan the QR code with a compatible Expo Go client, or press `w` to open the web app. Keep the backend running in the first terminal.
+
+## Development checks
+
+Run `npm run lint` from the project root. In `backend`, run `npm test` for the backend suite and `npm run build` to compile the API.
