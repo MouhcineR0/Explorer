@@ -35,6 +35,7 @@ export const USER_ERROR_MESSAGES = {
   sessionsLogout: 'We could not log out all sessions. Please try again.',
   adminLoad: 'We could not load the dashboard. Showing available data instead.',
   wishlistLoad: 'We could not refresh your wishlist. Showing saved items instead.',
+  wishlistSave: 'We could not update your wishlist. Please try again.',
   sessionExpired: 'Your session has expired. Please log in again.',
 } as const;
 
