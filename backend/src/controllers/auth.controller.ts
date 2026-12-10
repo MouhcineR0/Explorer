@@ -53,29 +53,41 @@ const profileSelect = {
 } as const;
 
 export const signup = asyncHandler(async (req: Request, res: Response) => {
-  const existingUser = await prisma.user.findUnique({
-    where: { email: req.body.email },
-  });
-
-  if (existingUser) {
-    throw new HttpError(409, 'Email is already registered');
-  }
-
   const passwordHash = await bcrypt.hash(req.body.password, 10);
 
-  const user = await prisma.user.create({
-    data: {
-      firstname: req.body.firstname,
-      lastname: req.body.lastname,
-      email: req.body.email,
-      passwordHash,
-      phone: req.body.phone,
-      avatarUrl: req.body.avatarUrl,
-      role: UserRole.CLIENT,
-    },
-  });
+  try {
+    const data = await prisma.$transaction(async (db) => {
+      const existingUser = await db.user.findUnique({
+        where: { email: req.body.email },
+      });
 
-  res.status(201).json({ data: await authResponse(user.id) });
+      if (existingUser) {
+        throw new HttpError(409, 'Email is already registered');
+      }
+
+      const user = await db.user.create({
+        data: {
+          firstname: req.body.firstname,
+          lastname: req.body.lastname,
+          email: req.body.email,
+          passwordHash,
+          phone: req.body.phone,
+          avatarUrl: req.body.avatarUrl,
+          role: UserRole.CLIENT,
+        },
+      });
+
+      return authResponse(user.id, db);
+    }, { isolationLevel: 'Serializable' });
+
+    res.status(201).json({ data });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+      throw new HttpError(409, 'Email is already registered');
+    }
+
+    throw error;
+  }
 });
 
 export const login = asyncHandler(async (req: Request, res: Response) => {
