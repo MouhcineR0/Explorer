@@ -8,14 +8,17 @@ dotenv.config({
 
 const envSchema = z.object({
   DATABASE_URL: z.string().min(1),
-  JWT_SECRET: z.string().min(1),
-  JWT_REFRESH_SECRET: z.string().min(1),
-  PORT: z.coerce.number().default(4000),
+  JWT_SECRET: z.string().min(32),
+  JWT_REFRESH_SECRET: z.string().min(32),
+  PORT: z.coerce.number().int().min(1).max(65535).default(4000),
   CORS_ORIGIN: z.string().default('http://localhost:8081'),
   ACCESS_TOKEN_TTL: z.string().default('15m'),
-  REFRESH_TOKEN_TTL_DAYS: z.coerce.number().default(30),
+  REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().max(365).default(30),
   STORAGE_BUCKET: z.string().optional(),
-});
+}).refine(
+  ({ JWT_SECRET, JWT_REFRESH_SECRET }) => JWT_SECRET !== JWT_REFRESH_SECRET,
+  { message: 'JWT_SECRET and JWT_REFRESH_SECRET must be different', path: ['JWT_REFRESH_SECRET'] },
+);
 
 const parsed = envSchema.safeParse(process.env);
 

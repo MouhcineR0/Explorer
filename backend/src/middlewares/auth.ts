@@ -14,6 +14,10 @@ export const requireAuth = (req: Request, _res: Response, next: NextFunction) =>
 
   try {
     const payload = verifyAccessToken(token);
+    if (!Object.values(UserRole).includes(payload.role as UserRole)) {
+      throw new Error('Invalid user role');
+    }
+
     req.auth = {
       userId: payload.userId,
       role: payload.role as UserRole,
