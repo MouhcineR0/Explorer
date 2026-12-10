@@ -23,6 +23,19 @@ export const errorHandler = (error: Error, req: Request, res: Response, _next: N
     });
   }
 
+  const bodyParserError = error as Error & { type?: string };
+  if (bodyParserError.type === 'entity.parse.failed') {
+    return res.status(400).json({
+      error: { message: 'Request body contains invalid JSON' },
+    });
+  }
+
+  if (bodyParserError.type === 'entity.too.large') {
+    return res.status(413).json({
+      error: { message: 'Request body is too large' },
+    });
+  }
+
   if (error instanceof Prisma.PrismaClientInitializationError) {
     return res.status(503).json({
       error: {
