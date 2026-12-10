@@ -79,7 +79,7 @@ export const signup = createAsyncThunk(
 export const updateProfile = createAsyncThunk(
   'auth/updateProfile',
   async (
-    data: { firstname?: string; lastname?: string; phone?: string; avatarUrl?: string },
+    data: { firstname?: string; lastname?: string; phone?: string | null; avatarUrl?: string | null },
     { getState, rejectWithValue },
   ) => {
     try {

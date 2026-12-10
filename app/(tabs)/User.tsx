@@ -122,8 +122,8 @@ export default function User() {
       updateProfile({
         firstname: profileForm.firstname.trim(),
         lastname: profileForm.lastname.trim(),
-        phone: profileForm.phone.trim() || undefined,
-        avatarUrl: profileForm.avatarUrl.trim() || undefined,
+        phone: profileForm.phone.trim() || null,
+        avatarUrl: profileForm.avatarUrl.trim() || null,
       }),
     );
 

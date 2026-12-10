@@ -1,6 +1,6 @@
 import { BookingType } from '@prisma/client';
 import { describe, expect, it } from 'vitest';
-import { loginSchema, signupSchema } from './auth.validator';
+import { loginSchema, signupSchema, updateProfileSchema } from './auth.validator';
 import { createBookingSchema } from './booking.validator';
 import { experienceQuerySchema } from './experience.validator';
 import { guideQuerySchema } from './guide.validator';
@@ -25,6 +25,11 @@ describe('request validation', () => {
     expect(loginSchema.safeParse({ email: validSignup.email, password: 'a'.repeat(73) }).success).toBe(false);
     expect(signupSchema.safeParse({ ...validSignup, password: '🔑'.repeat(19) }).success).toBe(false);
     expect(signupSchema.safeParse({ ...validSignup, password: '🔑'.repeat(18) }).success).toBe(true);
+  });
+
+  it('allows profile contact fields to be cleared explicitly', () => {
+    expect(updateProfileSchema.safeParse({ phone: null, avatarUrl: null }).success).toBe(true);
+    expect(updateProfileSchema.safeParse({ phone: '' }).success).toBe(false);
   });
 
   it('accepts ISO offsets and rejects unsafe guest counts', () => {

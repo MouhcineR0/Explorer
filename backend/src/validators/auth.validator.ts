@@ -26,8 +26,8 @@ export const logoutSchema = z.object({
 export const updateProfileSchema = z.object({
   firstname: z.string().trim().min(2).optional(),
   lastname: z.string().trim().min(2).optional(),
-  phone: z.string().trim().min(6).max(30).optional(),
-  avatarUrl: z.string().url().optional(),
+  phone: z.string().trim().min(6).max(30).optional().nullable(),
+  avatarUrl: z.string().url().optional().nullable(),
 });
 
 export const changePasswordSchema = z.object({

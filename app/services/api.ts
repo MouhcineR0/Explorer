@@ -386,7 +386,7 @@ export const authApi = {
     }),
   updateProfile: (
     token: string,
-    data: { firstname?: string; lastname?: string; phone?: string; avatarUrl?: string },
+    data: { firstname?: string; lastname?: string; phone?: string | null; avatarUrl?: string | null },
   ) =>
     request<AuthUser>('/api/v1/auth/me', {
       method: 'PATCH',
