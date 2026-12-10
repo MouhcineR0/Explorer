@@ -18,6 +18,7 @@ const FeaturedDetails = () => {
   );
   const [loading, setLoading] = useState(Boolean(id));
   const [bookingVisible, setBookingVisible] = useState(false);
+  const [bookingSubmitting, setBookingSubmitting] = useState(false);
   const [checkIn, setCheckIn] = useState('');
   const [checkOut, setCheckOut] = useState('');
   const [guests, setGuests] = useState(1);
@@ -118,6 +119,10 @@ const FeaturedDetails = () => {
   };
 
   const handleConfirmBooking = async () => {
+    if (bookingSubmitting) {
+      return;
+    }
+
     if (!token) {
       Alert.alert('Login required', 'Please log in before booking this experience.');
       return;
@@ -135,21 +140,26 @@ const FeaturedDetails = () => {
       return;
     }
 
-    const result = await dispatch(createExperienceBooking({
-      experienceId: String(id ?? ''),
-      experienceTitle: String(experience.title ?? 'Experience'),
-      location: String(experience.location ?? ''),
-      startDate: `${checkIn}T00:00:00.000Z`,
-      endDate: `${checkOut}T00:00:00.000Z`,
-      guests,
-      totalPrice,
-    }));
+    setBookingSubmitting(true);
+    try {
+      const result = await dispatch(createExperienceBooking({
+        experienceId: String(id ?? ''),
+        experienceTitle: String(experience.title ?? 'Experience'),
+        location: String(experience.location ?? ''),
+        startDate: `${checkIn}T00:00:00.000Z`,
+        endDate: `${checkOut}T00:00:00.000Z`,
+        guests,
+        totalPrice,
+      }));
 
-    if (createExperienceBooking.fulfilled.match(result)) {
-      setBookingVisible(false);
-      Alert.alert('Booked', 'Your experience has been added to Orders.');
-    } else {
-      Alert.alert('Booking failed', (result.payload as string) || 'Please try again.');
+      if (createExperienceBooking.fulfilled.match(result)) {
+        setBookingVisible(false);
+        Alert.alert('Booked', 'Your experience has been added to Orders.');
+      } else {
+        Alert.alert('Booking failed', (result.payload as string) || 'Please try again.');
+      }
+    } finally {
+      setBookingSubmitting(false);
     }
   };
 
@@ -259,8 +269,12 @@ const FeaturedDetails = () => {
               <Text style={styles.summaryTotal}>Total: ${totalPrice}</Text>
             </View>
 
-            <Pressable style={styles.confirmButton} onPress={handleConfirmBooking}>
-              <Text style={styles.confirmText}>Confirm Booking</Text>
+            <Pressable
+              style={[styles.confirmButton, bookingSubmitting && { opacity: 0.7 }]}
+              onPress={handleConfirmBooking}
+              disabled={bookingSubmitting}
+            >
+              {bookingSubmitting ? <ActivityIndicator size="small" color="#fff" /> : <Text style={styles.confirmText}>Confirm Booking</Text>}
             </Pressable>
           </RNAnimated.View>
         </View>

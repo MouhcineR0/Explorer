@@ -21,6 +21,7 @@ const GuideDetails = () => {
   const [guide, setGuide] = useState<GuideApiItem | null>(null);
   const [loading, setLoading] = useState(Boolean(params.id));
   const [bookingVisible, setBookingVisible] = useState(false);
+  const [bookingSubmitting, setBookingSubmitting] = useState(false);
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [guests, setGuests] = useState(1);
@@ -103,6 +104,10 @@ const GuideDetails = () => {
   const isValidDateString = (value: string) => !Number.isNaN(parseBookingTime(value).getTime());
 
   const handleConfirmBooking = async () => {
+    if (bookingSubmitting) {
+      return;
+    }
+
     const guideId = guide?.id ?? (typeof params.id === 'string' ? params.id : '');
 
     if (!token) {
@@ -130,18 +135,23 @@ const GuideDetails = () => {
       return;
     }
 
-    const result = await dispatch(createGuideBooking({
-      guideId,
-      startDate: parseBookingTime(startDate).toISOString(),
-      endDate: parseBookingTime(endDate).toISOString(),
-      guests,
-    }));
+    setBookingSubmitting(true);
+    try {
+      const result = await dispatch(createGuideBooking({
+        guideId,
+        startDate: parseBookingTime(startDate).toISOString(),
+        endDate: parseBookingTime(endDate).toISOString(),
+        guests,
+      }));
 
-    if (createGuideBooking.fulfilled.match(result)) {
-      setBookingVisible(false);
-      Alert.alert('Booked', 'Your guide booking has been added to Orders.');
-    } else {
-      Alert.alert('Booking failed', (result.payload as string) || 'Please try again.');
+      if (createGuideBooking.fulfilled.match(result)) {
+        setBookingVisible(false);
+        Alert.alert('Booked', 'Your guide booking has been added to Orders.');
+      } else {
+        Alert.alert('Booking failed', (result.payload as string) || 'Please try again.');
+      }
+    } finally {
+      setBookingSubmitting(false);
     }
   };
 
@@ -254,8 +264,12 @@ const GuideDetails = () => {
             <Text style={styles.summaryTotal}>Estimated total: ${estimatedTotal}</Text>
           </View>
 
-          <Pressable style={styles.confirmButton} onPress={handleConfirmBooking}>
-            <Text style={styles.confirmText}>Confirm Booking</Text>
+          <Pressable
+            style={[styles.confirmButton, bookingSubmitting && { opacity: 0.7 }]}
+            onPress={handleConfirmBooking}
+            disabled={bookingSubmitting}
+          >
+            {bookingSubmitting ? <ActivityIndicator size="small" color="#fff" /> : <Text style={styles.confirmText}>Confirm Booking</Text>}
           </Pressable>
         </View>
       </View>
