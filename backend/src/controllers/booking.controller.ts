@@ -269,7 +269,7 @@ export const updateBooking = asyncHandler(async (req: Request, res: Response) =>
     const startDate = req.body.startDate ? new Date(req.body.startDate) : existing.startDate;
     const endDate = req.body.endDate ? new Date(req.body.endDate) : existing.endDate;
     const guests = req.body.guests ?? existing.guests;
-    const status = req.body.status ?? existing.status;
+    let status = req.body.status ?? existing.status;
     if (existing.status === BookingStatus.CANCELLED) {
       throw new HttpError(409, 'Cancelled bookings cannot be changed');
     }
@@ -279,6 +279,15 @@ export const updateBooking = asyncHandler(async (req: Request, res: Response) =>
     }
 
     const shouldRecalculateTotal = Boolean(req.body.startDate || req.body.endDate || req.body.guests);
+
+    if (
+      req.auth!.role !== 'ADMIN' &&
+      existing.status === BookingStatus.CONFIRMED &&
+      shouldRecalculateTotal &&
+      status !== BookingStatus.CANCELLED
+    ) {
+      status = BookingStatus.PENDING;
+    }
 
     if (req.body.status === BookingStatus.CONFIRMED && !shouldRecalculateTotal) {
       await calculateBookingTotal(db, { ...existing, startDate, endDate, guests });
@@ -299,7 +308,7 @@ export const updateBooking = asyncHandler(async (req: Request, res: Response) =>
     return db.booking.update({
       where: { id },
       data: {
-        ...(req.body.status ? { status } : {}),
+        ...(req.body.status || status !== existing.status ? { status } : {}),
         ...(req.body.startDate ? { startDate } : {}),
         ...(req.body.endDate ? { endDate } : {}),
         ...(req.body.guests ? { guests } : {}),

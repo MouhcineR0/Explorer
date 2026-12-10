@@ -298,6 +298,48 @@ describe('booking.controller', () => {
     );
   });
 
+  it('returns confirmed bookings to pending when a customer changes reservation details', async () => {
+    prismaMock.booking.findUnique.mockResolvedValue({
+      id: 'booking-1',
+      userId: 'user-1',
+      type: BookingType.EXPERIENCE,
+      guideId: null,
+      experienceId: 'experience-1',
+      startDate: new Date('2026-05-01T00:00:00.000Z'),
+      endDate: new Date('2026-05-02T00:00:00.000Z'),
+      guests: 1,
+      totalPrice: 120,
+      status: BookingStatus.CONFIRMED,
+    });
+    prismaMock.booking.findFirst.mockResolvedValueOnce(null);
+    prismaMock.experience.findUnique.mockResolvedValue(baseExperience);
+    prismaMock.booking.update.mockImplementation(async ({ data }: { data: Record<string, unknown> }) =>
+      bookingResponseFromCreate({
+        ...data,
+        userId: 'user-1',
+        type: BookingType.EXPERIENCE,
+        experienceId: 'experience-1',
+      }),
+    );
+
+    const result = await runHandler(updateBooking, {
+      auth: { userId: 'user-1', role: 'CLIENT' },
+      params: { id: 'booking-1' },
+      body: { guests: 2 },
+    } as Partial<Request>);
+
+    expect(result.error).toBeUndefined();
+    expect(prismaMock.booking.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          guests: 2,
+          totalPrice: 240,
+          status: BookingStatus.PENDING,
+        }),
+      }),
+    );
+  });
+
   it('allows cancelling a booking without running overlap checks', async () => {
     prismaMock.booking.findUnique.mockResolvedValue({
       id: 'booking-1',
