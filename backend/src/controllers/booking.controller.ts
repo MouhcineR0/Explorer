@@ -2,7 +2,7 @@ import { BookingStatus, BookingType, Prisma } from '@prisma/client';
 import type { Request, Response } from 'express';
 import { prisma } from '../config/prisma';
 import { asyncHandler } from '../utils/async-handler';
-import { diffInDays } from '../utils/date';
+import { calendarDayNumber, diffInDays } from '../utils/date';
 import { HttpError } from '../utils/http-error';
 import { getRequestLanguage, translatedField } from '../utils/translations';
 
@@ -22,16 +22,25 @@ type BookingWithRelations = Prisma.BookingGetPayload<{
   };
 }>;
 
-const assertBookingWindowIsAllowed = (startDate: Date, endDate: Date) => {
+const assertBookingWindowIsAllowed = (type: BookingType, startDate: Date, endDate: Date) => {
+  if (type === BookingType.EXPERIENCE) {
+    if (endDate <= startDate) {
+      throw new HttpError(400, 'Experience check-out must be after check-in');
+    }
+
+    if (calendarDayNumber(startDate) < calendarDayNumber(new Date())) {
+      throw new HttpError(400, 'startDate must be today or later');
+    }
+
+    return;
+  }
+
   if (endDate < startDate) {
     throw new HttpError(400, 'endDate must be on or after startDate');
   }
 
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
-  if (startDate < today) {
-    throw new HttpError(400, 'startDate must be today or later');
+  if (startDate < new Date()) {
+    throw new HttpError(400, 'Guide bookings must start now or later');
   }
 };
 
@@ -60,8 +69,8 @@ const assertBookingConflicts = async (db: Prisma.TransactionClient, input: {
   }
 
   const overlapWhere = {
-    startDate: { lte: input.endDate },
-    endDate: { gte: input.startDate },
+    startDate: { lt: input.endDate },
+    endDate: { gt: input.startDate },
     status: { in: [BookingStatus.PENDING, BookingStatus.CONFIRMED] },
     ...(input.bookingId ? { id: { not: input.bookingId } } : {}),
   };
@@ -102,7 +111,7 @@ const calculateBookingTotal = async (db: Prisma.TransactionClient, input: {
   endDate: Date;
   guests: number;
 }) => {
-  assertBookingWindowIsAllowed(input.startDate, input.endDate);
+  assertBookingWindowIsAllowed(input.type, input.startDate, input.endDate);
 
   if (input.type === BookingType.GUIDE) {
     if (!input.guideId) {
@@ -202,6 +211,7 @@ export const listBookings = asyncHandler(async (req: Request, res: Response) => 
 export const createBooking = asyncHandler(async (req: Request, res: Response) => {
   const startDate = new Date(req.body.startDate);
   const endDate = new Date(req.body.endDate);
+  assertBookingWindowIsAllowed(req.body.type, startDate, endDate);
 
   const booking = await bookingTransaction(async (db) => {
     await assertBookingConflicts(db, {
@@ -279,6 +289,10 @@ export const updateBooking = asyncHandler(async (req: Request, res: Response) =>
     }
 
     const shouldRecalculateTotal = Boolean(req.body.startDate || req.body.endDate || req.body.guests);
+
+    if (shouldRecalculateTotal) {
+      assertBookingWindowIsAllowed(existing.type, startDate, endDate);
+    }
 
     if (
       req.auth!.role !== 'ADMIN' &&

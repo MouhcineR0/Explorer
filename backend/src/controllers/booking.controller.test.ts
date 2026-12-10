@@ -103,7 +103,7 @@ const bookingResponseFromCreate = (data: Record<string, unknown>) => ({
 
 describe('booking.controller', () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    vi.resetAllMocks();
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-04-01T12:00:00Z'));
     prismaMock.$transaction.mockImplementation((operation) => operation(prismaMock));
@@ -186,9 +186,6 @@ describe('booking.controller', () => {
   });
 
   it('rejects bookings in the past', async () => {
-    prismaMock.booking.findFirst.mockResolvedValueOnce(null);
-    prismaMock.experience.findUnique.mockResolvedValue(baseExperience);
-
     const result = await runHandler(createBooking, {
       auth: { userId: 'user-1', role: 'CLIENT' },
       body: {
@@ -203,6 +200,69 @@ describe('booking.controller', () => {
     expect(result.error).toBeInstanceOf(HttpError);
     expect((result.error as HttpError).statusCode).toBe(400);
     expect((result.error as Error).message).toBe('startDate must be today or later');
+  });
+
+  it('rejects guide bookings that start earlier today', async () => {
+    const result = await runHandler(createBooking, {
+      auth: { userId: 'user-1', role: 'CLIENT' },
+      body: {
+        type: BookingType.GUIDE,
+        guideId: 'guide-1',
+        startDate: '2026-04-01T08:00:00.000Z',
+        endDate: '2026-04-01T09:00:00.000Z',
+        guests: 1,
+      },
+    } as Partial<Request>);
+
+    expect(result.error).toMatchObject({ statusCode: 400 });
+    expect((result.error as Error).message).toBe('Guide bookings must start now or later');
+    expect(prismaMock.booking.findFirst).not.toHaveBeenCalled();
+  });
+
+  it('rejects zero-night experience bookings before checking conflicts', async () => {
+    const result = await runHandler(createBooking, {
+      auth: { userId: 'user-1', role: 'CLIENT' },
+      body: {
+        type: BookingType.EXPERIENCE,
+        experienceId: 'experience-1',
+        startDate: '2026-05-01T00:00:00.000Z',
+        endDate: '2026-05-01T00:00:00.000Z',
+        guests: 1,
+      },
+    } as Partial<Request>);
+
+    expect(result.error).toMatchObject({ statusCode: 400 });
+    expect((result.error as Error).message).toBe('Experience check-out must be after check-in');
+    expect(prismaMock.booking.findFirst).not.toHaveBeenCalled();
+  });
+
+  it('allows reservations to start exactly when another reservation ends', async () => {
+    prismaMock.booking.findFirst.mockResolvedValueOnce(null).mockResolvedValueOnce(null);
+    prismaMock.guide.findUnique.mockResolvedValue(baseGuide);
+    prismaMock.booking.create.mockImplementation(async ({ data }: { data: Record<string, unknown> }) =>
+      bookingResponseFromCreate(data),
+    );
+
+    const result = await runHandler(createBooking, {
+      auth: { userId: 'user-1', role: 'CLIENT' },
+      body: {
+        type: BookingType.GUIDE,
+        guideId: 'guide-1',
+        startDate: '2026-05-01T10:00:00.000Z',
+        endDate: '2026-05-01T11:00:00.000Z',
+        guests: 1,
+      },
+    } as Partial<Request>);
+
+    expect(result.error).toBeUndefined();
+    expect(prismaMock.booking.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          startDate: { lt: new Date('2026-05-01T11:00:00.000Z') },
+          endDate: { gt: new Date('2026-05-01T10:00:00.000Z') },
+        }),
+      }),
+    );
   });
 
   it('rejects overlapping active bookings for the same user', async () => {
