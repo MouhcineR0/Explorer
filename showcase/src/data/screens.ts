@@ -1,4 +1,4 @@
-export type ScreenVariant = 'home' | 'search' | 'guide' | 'experience' | 'wishlist' | 'orders';
+export type ScreenVariant = 'home' | 'featured' | 'search' | 'guide' | 'experience' | 'wishlist' | 'orders';
 
 export type ScreenEntry = {
   id: ScreenVariant;
@@ -9,39 +9,47 @@ export type ScreenEntry = {
   sourceType: 'capture' | 'illustration';
 };
 
-// Replace null with /screens/<file>.webp after adding real app captures.
+// Replace null with /screens/<file>.png after adding real app captures.
 export const screens: ScreenEntry[] = [
   {
     id: 'home',
     title: 'Home',
-    assetPath: null,
-    alt: 'Explorer home with a destination slider, service shortcuts, and featured stays',
+    assetPath: '/screens/home.png',
+    alt: 'Explorer home showing a Chefchaouen destination card, search, trip essentials, and a local guide',
     caption: 'Start with a place that catches your eye.',
-    sourceType: 'illustration',
+    sourceType: 'capture',
+  },
+  {
+    id: 'featured',
+    title: 'Featured Stays',
+    assetPath: '/screens/home2.png',
+    alt: 'Explorer featured experiences with an Atlas Retreat card and wishlist controls',
+    caption: 'Keep the experiences you love close.',
+    sourceType: 'capture',
   },
   {
     id: 'search',
     title: 'Search',
-    assetPath: null,
-    alt: 'Explorer search with filters and a list of experiences',
+    assetPath: '/screens/filter.png',
+    alt: 'Explorer Search and Filters sheet with category, location, and price controls',
     caption: 'Narrow the list before opening a stay.',
-    sourceType: 'illustration',
+    sourceType: 'capture',
   },
   {
     id: 'guide',
-    title: 'Guide Details',
-    assetPath: null,
-    alt: 'Local guide profile with city, languages, and specialties',
-    caption: 'Choose a guide who speaks your language.',
-    sourceType: 'illustration',
+    title: 'Guide Discovery',
+    assetPath: '/screens/guide-order.png',
+    alt: 'Explorer guide discovery with interest, language, city, and gender filters',
+    caption: 'Find a guide who matches your trip.',
+    sourceType: 'capture',
   },
   {
     id: 'experience',
     title: 'Experience Details',
-    assetPath: null,
-    alt: 'Experience details with a description and booking action',
+    assetPath: '/screens/experience.png',
+    alt: 'Forest Dome experience details with inclusions, nightly price, and booking action',
     caption: 'See the details before you book.',
-    sourceType: 'illustration',
+    sourceType: 'capture',
   },
   {
     id: 'wishlist',

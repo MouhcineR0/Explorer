@@ -30,7 +30,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-The suite covers the complete sample journey, duplicate prevention, gallery focus restoration, reduced motion, API independence, and horizontal overflow at 360, 768, and 1440 pixels. Review captures are available in `review/desktop-1440.png`, `review/tablet-768.png`, and `review/mobile-360.png`.
+The seven tests cover the complete sample journey, duplicate prevention, real-capture loading, gallery focus restoration, reduced motion, API independence, and horizontal overflow at 360, 768, and 1440 pixels. Review captures are available in `review/desktop-1440.png`, `review/tablet-768.png`, and `review/mobile-360.png`.
 
 ## Interactive preview
 
@@ -38,20 +38,21 @@ The preview uses two local fixtures from `src/data/stays.ts`: Desert Glamping an
 
 ## Add real app screenshots
 
-The gallery currently uses labeled HTML illustrations. Add portrait screenshots under `public/screens/`, then update only `src/data/screens.ts`:
+The gallery uses five real app captures and two labeled HTML illustrations (Wishlist and Orders). Add or replace portrait screenshots under `public/screens/`, then update only `src/data/screens.ts`:
 
 1. Set the entry's `assetPath` to `/screens/home.webp`, `/screens/search.webp`, etc.
 2. Update `alt` and `caption` to describe the actual capture.
 3. Change `sourceType` from `illustration` to `capture`.
 
-Suggested files:
+Current capture files:
 
-- `home.webp`
-- `search.webp`
-- `guide-details.webp`
-- `experience-details.webp`
-- `wishlist.webp`
-- `orders.webp`
+- `home.png` — Home and hero
+- `home2.png` — Featured stays
+- `filter.png` — Search and filters
+- `guide-order.png` — Guide discovery
+- `experience.png` — Experience details and product tour
+
+Optional remaining captures: `wishlist.webp` and `orders.webp`.
 
 Use one portrait aspect ratio and fictional account data. Null asset paths intentionally render illustrations, so missing captures never create broken images.
 

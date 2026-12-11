@@ -1,5 +1,4 @@
 import { Icon } from './Icon';
-import { ScreenIllustration } from './ScreenIllustration';
 
 export function Hero() {
   return (
@@ -26,11 +25,11 @@ export function Hero() {
           </picture>
           <figcaption><span>Chefchaouen, Morocco</span><span>35.1688° N · 5.2636° W</span></figcaption>
         </figure>
-        <div className="hero-phone" aria-label="Illustrated preview of the Explorer home screen">
+        <div className="hero-phone" aria-label="Real capture of the Explorer home screen">
           <div className="phone-frame">
-            <ScreenIllustration variant="home" />
+            <img className="phone-capture" src="/screens/home.png" alt="Explorer home with Chefchaouen, search, trip essentials, and a local guide" />
           </div>
-          <span className="preview-label">Illustrated preview</span>
+          <span className="preview-label">Real app capture</span>
         </div>
         <div className="hero-stamp" aria-hidden="true"><span>EXPLORE</span><Icon name="compass" size={30} /><span>MOROCCO</span></div>
       </div>

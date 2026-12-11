@@ -26,7 +26,7 @@ function StayRow({ compact = false }: { compact?: boolean }) {
 export function ScreenIllustration({ variant, className = '' }: { variant: ScreenVariant; className?: string }) {
   return (
     <div className={`screen-illustration ${className}`} aria-hidden="true">
-      {variant === 'home' && (
+      {(variant === 'home' || variant === 'featured') && (
         <div className="illustration-page">
           <AppChrome title="Explorer" />
           <div className="home-photo-wrap">

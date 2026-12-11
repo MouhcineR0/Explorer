@@ -30,10 +30,31 @@ test('gallery navigation closes with Escape and restores the original trigger fo
   await homeTrigger.click();
   await expect(page.locator('.screen-dialog')).toBeVisible();
   await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await expect(page.locator('#gallery-dialog-title')).toHaveText('Featured Stays');
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
   await expect(page.locator('#gallery-dialog-title')).toHaveText('Search');
   await page.keyboard.press('Escape');
   await expect(page.locator('.screen-dialog')).not.toBeVisible();
   await expect(homeTrigger).toBeFocused();
+});
+
+test('all five real captures load and the remaining panels are labeled illustrations', async ({ page }) => {
+  await page.goto('/');
+  const captures = page.locator('.gallery-image-wrap > img');
+  await expect(captures).toHaveCount(5);
+  await expect(page.locator('.gallery-item figcaption small').filter({ hasText: 'App capture' })).toHaveCount(5);
+  await expect(page.locator('.gallery-item figcaption small').filter({ hasText: 'Illustrated preview' })).toHaveCount(2);
+
+  for (let index = 0; index < 5; index += 1) {
+    const image = captures.nth(index);
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate((element) => (element as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  }
+
+  const failedImages = await captures.evaluateAll((images) => images
+    .filter((image) => !(image as HTMLImageElement).complete || (image as HTMLImageElement).naturalWidth === 0)
+    .map((image) => (image as HTMLImageElement).src));
+  expect(failedImages).toEqual([]);
 });
 
 for (const width of [360, 768, 1440]) {

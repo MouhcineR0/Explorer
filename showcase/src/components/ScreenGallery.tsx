@@ -34,7 +34,7 @@ export function ScreenGallery() {
         {screens.map((screen, index) => (
           <figure className={`gallery-item gallery-item-${index + 1}`} key={screen.id}>
             <div className="gallery-image-wrap">
-              {screen.assetPath ? <img src={screen.assetPath} alt={screen.alt} loading="lazy" /> : <ScreenIllustration variant={screen.id} />}
+              {screen.assetPath ? <img src={screen.assetPath} alt={screen.alt} loading="eager" /> : <ScreenIllustration variant={screen.id} />}
               <button
                 type="button"
                 className="gallery-trigger"

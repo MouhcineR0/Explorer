@@ -30,9 +30,21 @@ const steps: { id: ScreenVariant; number: string; title: string; kicker: string;
   },
 ];
 
+const captures: Partial<Record<ScreenVariant, { src: string; alt: string }>> = {
+  experience: {
+    src: '/screens/experience.png',
+    alt: 'Forest Dome details with inclusions and booking action',
+  },
+  guide: {
+    src: '/screens/guide-order.png',
+    alt: 'Guide discovery with interest, language, city, and gender filters',
+  },
+};
+
 export function ProductTour() {
   const [activeId, setActiveId] = useState<ScreenVariant>('experience');
   const active = steps.find((step) => step.id === activeId) ?? steps[0];
+  const capture = captures[active.id];
 
   return (
     <section className="tour section-shell" id="tour" aria-labelledby="tour-title">
@@ -60,7 +72,9 @@ export function ProductTour() {
         </div>
         <div className="tour-stage">
           <div className="tour-screen-wrap" id="tour-screen" key={active.id}>
-            <div className="phone-frame tour-phone"><ScreenIllustration variant={active.id} /></div>
+            <div className="phone-frame tour-phone">
+              {capture ? <img className="phone-capture" src={capture.src} alt={capture.alt} loading="lazy" /> : <ScreenIllustration variant={active.id} />}
+            </div>
           </div>
           <p className="tour-caption"><span>{active.number} / 03</span>{active.caption}</p>
         </div>
