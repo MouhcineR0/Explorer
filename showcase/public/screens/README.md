@@ -1,0 +1,1 @@
+Place owner-supplied Explorer captures here. Recommended names: home.webp, search.webp, guide-details.webp, experience-details.webp, wishlist.webp, and orders.webp. Update src/data/screens.ts after adding them. Null manifest paths render intentional illustrated previews instead of broken images.
