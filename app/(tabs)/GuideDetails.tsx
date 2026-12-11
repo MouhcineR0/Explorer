@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, Image, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { languageToCode } from '@/src/i18n';
-import { GuideApiItem, guidesApi } from '@/src/services/api';
+import { ApiUnavailableError, GuideApiItem, guidesApi } from '@/src/services/api';
 import { useAppDispatch, useAppSelector } from '@/src/store';
 import { createGuideBooking } from '@/src/store/slices/bookingsSlice';
 import { logAndUseFallback } from '@/src/utils/errorHandling';
@@ -22,6 +22,8 @@ const GuideDetails = () => {
   const language = useAppSelector((state) => state.preferences.language);
   const [guide, setGuide] = useState<GuideApiItem | null>(null);
   const [loading, setLoading] = useState(Boolean(params.id));
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [bookingVisible, setBookingVisible] = useState(false);
   const [bookingSubmitting, setBookingSubmitting] = useState(false);
   const [startDate, setStartDate] = useState('');
@@ -30,6 +32,9 @@ const GuideDetails = () => {
 
   useEffect(() => {
     let mounted = true;
+    setGuide(null);
+    setLoadFailed(false);
+    setBookingVisible(false);
 
     if (!params.id || typeof params.id !== 'string') {
       setLoading(false);
@@ -38,6 +43,7 @@ const GuideDetails = () => {
       };
     }
 
+    setLoading(true);
     guidesApi
       .getById(params.id, languageToCode(language))
       .then((payload) => {
@@ -47,7 +53,12 @@ const GuideDetails = () => {
       })
       .catch((error) => {
         if (mounted) {
-          setGuide(logAndUseFallback(error, { area: 'GuideDetails', action: 'getById', metadata: { id: params.id } }, null));
+          setLoadFailed(true);
+          if (error instanceof ApiUnavailableError) {
+            console.info('[GuideDetails] Profile unavailable', error.status ?? error.message);
+          } else {
+            logAndUseFallback(error, { area: 'GuideDetails', action: 'getById', metadata: { id: params.id } }, null);
+          }
         }
       })
       .finally(() => {
@@ -59,7 +70,14 @@ const GuideDetails = () => {
     return () => {
       mounted = false;
     };
-  }, [language, params.id]);
+  }, [language, params.id, attempt]);
+
+  useEffect(() => {
+    if (params.book === '1' && guide && guide.id === params.id) {
+      setBookingVisible(true);
+      router.setParams({ book: undefined });
+    }
+  }, [guide, params.id, params.book, router]);
 
   const parsedTags = useMemo(() => {
     if (!params.tags || typeof params.tags !== 'string') {
@@ -161,6 +179,28 @@ const GuideDetails = () => {
     Alert.alert('Unavailable', `${label} is not available yet.`);
   };
 
+  if (loadFailed || loading) {
+    return (
+      <View style={styles.container}>
+        <View style={styles.headerRow}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Back" style={styles.backButton}
+            onPress={() => router.canGoBack() ? router.back() : router.replace('/Guides')}>
+            <Ionicons name="arrow-back" size={22} color="#111827" />
+          </Pressable>
+          <Text style={styles.headerTitle}>Guide Details</Text>
+        </View>
+        {loading ? <ActivityIndicator color="#0F3D5E" /> : (
+          <View style={styles.profileCard}>
+            <Text accessibilityLiveRegion="polite">We couldn't load this guide's profile.</Text>
+            <Pressable accessibilityRole="button" style={styles.primaryButton} onPress={() => setAttempt(value => value + 1)}>
+              <Text style={styles.primaryButtonText}>Try again</Text>
+            </Pressable>
+          </View>
+        )}
+      </View>
+    );
+  }
+
   return (
     <>
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
@@ -173,7 +213,6 @@ const GuideDetails = () => {
       </Animated.View>
 
       <Animated.View entering={FadeInDown.duration(500).delay(120)} style={styles.profileCard}>
-        {loading ? <ActivityIndicator size="small" color="#0F3D5E" style={{ marginBottom: 12 }} /> : null}
         <Image
           source={avatarSource}
           style={styles.avatar}

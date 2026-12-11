@@ -4,12 +4,14 @@ import React from 'react';
 import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useAppDispatch, useAppSelector } from '@/src/store';
-import { toggleWishlistAsync } from '@/src/store/slices/wishlistSlice';
+import { fetchWishlist, toggleWishlistAsync } from '@/src/store/slices/wishlistSlice';
+import { USER_ERROR_MESSAGES } from '@/src/utils/errorHandling';
 
 const Love = () => {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const wishlistItems = useAppSelector((state) => state.wishlist.items);
+  const refreshFailed = useAppSelector(state => state.wishlist.errorMessage === USER_ERROR_MESSAGES.wishlistLoad);
 
   return (
     <View style={styles.container}>
@@ -20,7 +22,15 @@ const Love = () => {
         </View>
       </Animated.View>
 
-      {wishlistItems.length === 0 ? (
+      {refreshFailed && (
+        <View style={{ margin: 16, gap: 8 }}>
+          <Text accessibilityLiveRegion="polite">{wishlistItems.length ? USER_ERROR_MESSAGES.wishlistLoad : 'Your wishlist could not be loaded.'}</Text>
+          <Pressable accessibilityRole="button" style={styles.ctaButton} onPress={() => dispatch(fetchWishlist())}>
+            <Text style={styles.ctaText}>Try again</Text>
+          </Pressable>
+        </View>
+      )}
+      {wishlistItems.length === 0 && refreshFailed ? null : wishlistItems.length === 0 ? (
         <Animated.View entering={FadeInDown.duration(500).delay(80)} style={styles.emptyCard}>
           <View style={styles.emptyIconWrap}>
             <MaterialIcons name="bookmark-border" size={46} color="#0F3D5E" />

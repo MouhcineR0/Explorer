@@ -54,7 +54,7 @@ const normalizeServices = (items: any[]): HomeService[] => {
     return fallbackServices;
   }
 
-  return items.slice(0, 4).map((item, index) => ({
+  return items.map((item, index) => ({
     id: Number(item?.id) || index + 1,
     icon: String(item?.icon ?? fallbackServices[index % fallbackServices.length].icon),
     color: String(item?.color ?? fallbackServices[index % fallbackServices.length].color),
@@ -72,7 +72,7 @@ const normalizeGuide = (items: any[]): HomeGuideHighlight => {
 
   const topGuide = items[0];
   return {
-    id: Number(topGuide?.id) || fallbackGuideHighlight.id,
+    id: typeof topGuide?.id === 'string' ? topGuide.id : null,
     name: String(topGuide?.name ?? fallbackGuideHighlight.name),
     subtitle: 'Experience Authenticity.',
     description: String(topGuide?.bio ?? fallbackGuideHighlight.description),
@@ -80,6 +80,11 @@ const normalizeGuide = (items: any[]): HomeGuideHighlight => {
     statusLabel: 'LIVE GUIDES',
     badgeLabel: `Top ${Number(topGuide?.rating_avg ?? topGuide?.rating ?? 5).toFixed(1)}`,
   };
+};
+
+export const fetchServices = async (lang: string) => {
+  const response = await requestJson('/api/v1/home/services', lang);
+  return normalizeServices(response?.data ?? response);
 };
 
 export const fetchHomePayload = async (lang = 'en'): Promise<HomePayload> => {

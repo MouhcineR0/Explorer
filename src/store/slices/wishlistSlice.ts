@@ -2,7 +2,7 @@ import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { REHYDRATE } from 'redux-persist';
 import { languageToCode } from '../../i18n';
 import { FeaturedExperience } from '../../data/featuredExperiences';
-import { toFeaturedExperience, wishlistApi } from '../../services/api';
+import { ApiUnavailableError, toFeaturedExperience, wishlistApi } from '../../services/api';
 import { logError, USER_ERROR_MESSAGES } from '../../utils/errorHandling';
 import type { RootState } from '../index';
 import { changePassword, login, logout, logoutAllSessions, logoutUser, signup } from './authSlice';
@@ -47,6 +47,10 @@ export const fetchWishlist = createAsyncThunk(
         userId: user.id,
       };
     } catch (error) {
+      if (error instanceof ApiUnavailableError) {
+        console.info('[wishlist] Refresh unavailable', error.status ?? error.message);
+        return rejectWithValue(USER_ERROR_MESSAGES.wishlistLoad);
+      }
       logError(error, { area: 'wishlistSlice', action: 'fetchWishlist' });
       return rejectWithValue(USER_ERROR_MESSAGES.wishlistLoad);
     }

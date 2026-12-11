@@ -21,7 +21,7 @@ export type HomeService = {
 };
 
 export type HomeGuideHighlight = {
-  id: number;
+  id: string | null;
   name: string;
   subtitle: string;
   description: string;
@@ -58,14 +58,14 @@ export const fallbackSlides: HomeSlide[] = [
 ];
 
 export const fallbackServices: HomeService[] = [
-  { id: 1, icon: 'sim-card', color: '#2563EB', bg: 'bg-blue-100', label: 'SIM', type: 'material', link: '/Agencies' },
-  { id: 2, icon: 'cash', color: '#D97706', bg: 'bg-amber-100', label: 'Cash', type: 'ionicon', link: '/Agencies' },
-  { id: 3, icon: 'bed', color: '#059669', bg: 'bg-emerald-100', label: 'Stays', type: 'material', link: '/Agencies' },
-  { id: 4, icon: 'directions-car', color: '#E11D48', bg: 'bg-rose-100', label: 'Ride', type: 'material', link: '/Agencies' },
+  { id: 1, icon: 'explore', color: '#B65316', bg: '#FFF1DF', label: 'Experiences', type: 'material', link: '/AllFeatured' },
+  { id: 2, icon: 'people', color: '#0F3D5E', bg: '#E7F0F5', label: 'Guides', type: 'material', link: '/Guides' },
+  { id: 3, icon: 'business', color: '#187950', bg: '#E6F2E9', label: 'Agencies', type: 'material', link: '/Agencies' },
+  { id: 4, icon: 'favorite', color: '#AF4654', bg: '#F9EBEE', label: 'Wishlist', type: 'material', link: '/Love' },
 ];
 
 export const fallbackGuideHighlight: HomeGuideHighlight = {
-  id: 1,
+  id: null,
   name: 'Youssef El Idrissi',
   subtitle: 'Experience Authenticity.',
   description: "Connect with passionate locals for tours you won't find in books.",

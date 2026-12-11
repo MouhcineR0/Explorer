@@ -189,7 +189,7 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const getRetryDelay = (attempt: number) => RETRY_BASE_DELAY_MS * 2 ** attempt;
 
 const isRetryableStatus = (status: number) =>
-  status === 408 || status === 429 || (status >= 500 && status <= 599);
+  status === 408 || status === 429 || status === 502 || status === 503 || status === 504;
 
 const getRuntimeErrorMessage = (error: unknown) => {
   if (
@@ -213,6 +213,12 @@ const isRuntimeErrorMessage = (message: string) =>
   message === TIMEOUT_ERROR_MESSAGE ||
   message === TEMPORARY_ERROR_MESSAGE;
 
+export class ApiUnavailableError extends Error {
+  constructor(message: string, readonly status?: number) {
+    super(message);
+  }
+}
+
 export const fetchWithRetry = async (url: string, init?: RequestInit) => {
   let lastErrorMessage = TEMPORARY_ERROR_MESSAGE;
   const method = init?.method?.toUpperCase() ?? 'GET';
@@ -230,24 +236,21 @@ export const fetchWithRetry = async (url: string, init?: RequestInit) => {
       });
 
       if (!isRetryableStatus(response.status)) {
+        if (response.status >= 500) throw new ApiUnavailableError(TEMPORARY_ERROR_MESSAGE, response.status);
         return response;
       }
 
       lastErrorMessage = TEMPORARY_ERROR_MESSAGE;
 
       if (attempt === maxAttempts - 1) {
-        throw new Error(lastErrorMessage);
+        throw new ApiUnavailableError(lastErrorMessage, response.status);
       }
     } catch (error) {
-      logError(error, {
-        area: 'api',
-        action: 'fetchWithRetry',
-        metadata: { url, attempt: attempt + 1 },
-      });
-      lastErrorMessage = getRuntimeErrorMessage(error);
+      if (error instanceof ApiUnavailableError) throw error;
+      lastErrorMessage = controller.signal.aborted ? TIMEOUT_ERROR_MESSAGE : getRuntimeErrorMessage(error);
 
       if (attempt === maxAttempts - 1) {
-        throw new Error(lastErrorMessage);
+        throw new ApiUnavailableError(lastErrorMessage);
       }
     } finally {
       clearTimeout(timeoutId);
@@ -336,6 +339,7 @@ async function request<T>(path: string, options: RequestOptions = {}, retried = 
           true,
         );
       } catch (error) {
+        if (error instanceof ApiUnavailableError) throw error;
         logError(error, { area: 'api', action: 'refreshAccessToken', metadata: { path } });
 
         if (error instanceof Error && isRuntimeErrorMessage(error.message)) {
