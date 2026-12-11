@@ -3,10 +3,10 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
-import { languageToCode } from '../i18n';
-import { agenciesApi, AgencyApiItem } from '../services/api';
-import { useAppSelector } from '../store';
-import { logAndUseFallback, logError } from '../utils/errorHandling';
+import { languageToCode } from '@/src/i18n';
+import { agenciesApi, AgencyApiItem } from '@/src/services/api';
+import { useAppSelector } from '@/src/store';
+import { logAndUseFallback, logError } from '@/src/utils/errorHandling';
 
 const AgencyDetail = () => {
   const router = useRouter();
@@ -108,7 +108,7 @@ const AgencyDetail = () => {
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
       <Animated.View entering={FadeInDown.duration(500)} style={styles.headerRow}>
-        <Pressable onPress={() => router.back()} style={styles.backButton}>
+        <Pressable onPress={() => router.canGoBack() ? router.back() : router.replace('/Agencies')} style={styles.backButton}>
           <Ionicons name="arrow-back" size={22} color="#111827" />
         </Pressable>
         <Text style={styles.headerTitle}>Agency Detail</Text>

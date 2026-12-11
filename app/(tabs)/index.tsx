@@ -1,13 +1,12 @@
 import { FontAwesome6 } from '@expo/vector-icons';
-import { useFocusEffect } from '@react-navigation/native';
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, ImageBackground, Pressable, ScrollView, StatusBar, Text, View } from "react-native";
-import Featured from "../components/Home/Featured";
-import GuidCard from "../components/Home/GuidCard";
-import Services from "../components/Home/Services";
-import Slider from "../components/Home/Slider";
-import { featuredExperiences } from '../data/featuredExperiences';
+import Featured from "@/src/components/Home/Featured";
+import GuidCard from "@/src/components/Home/GuidCard";
+import Services from "@/src/components/Home/Services";
+import Slider from "@/src/components/Home/Slider";
+import { featuredExperiences } from '@/src/data/featuredExperiences';
 import {
     fallbackGuideHighlight,
     fallbackServices,
@@ -15,10 +14,10 @@ import {
     HomeGuideHighlight,
     HomeService,
     HomeSlide,
-} from '../data/homeContent';
-import { fetchHomePayload } from '../services/homeApi';
-import { useTranslation } from '../i18n';
-import { useAppSelector } from '../store';
+} from '@/src/data/homeContent';
+import { fetchHomePayload } from '@/src/services/homeApi';
+import { useTranslation } from '@/src/i18n';
+import { useAppSelector } from '@/src/store';
 
 // import './global.css';
 
@@ -83,23 +82,23 @@ export default function Index() {
           <Slider slides={slides} />
         </View>
 
-        <View key={`search-${animationSeed}`} className="px-6 mt-2">
+        <View className="mx-6 mt-3 mb-1 flex-row items-center border-b border-sand-200"
+          style={{ direction: isRtl ? 'rtl' : 'ltr' }}>
           <Pressable
-            onPress={() => router.push('/(tabs)/Search' as any)}
-            className="flex-row items-center justify-between bg-sand-50 rounded-2xl px-4 py-3 border border-sand-200"
+            accessibilityRole="button"
+            onPress={() => router.push({ pathname: '/Search', params: { focusQuery: '1' } })}
+            className="flex-1 flex-row items-center gap-3 pe-2"
+            style={{ minHeight: 52 }}
           >
-            <View className="flex-row items-center gap-3" style={{ direction: isRtl ? 'rtl' : 'ltr' }}>
-              <View>
-                <Text className="text-gray-400 text-xs">{t('searchExperiences')}</Text>
-                <Text style={{ fontFamily: 'PoppinsMed', color: '#111827' }}>{t('whereToGo')}</Text>
-              </View>
-            </View>
-            <Pressable
-              onPress={() => router.push({ pathname: '/(tabs)/Search' as any, params: { openFilter: '1' } })}
-              className="bg-brand-900 p-2 rounded-xl"
-            >
-              <FontAwesome6 name="sliders" size={16} color="white" />
-            </Pressable>
+            <FontAwesome6 name="magnifying-glass" size={18} color="#0F3D5E" />
+            <Text className="flex-1" style={{ fontFamily: 'PoppinsMed', color: '#162F36' }}>{t('searchStays')}</Text>
+          </Pressable>
+          <Pressable accessibilityRole="button"
+            onPress={() => router.push({ pathname: '/Search', params: { openFilter: '1' } })}
+            className="flex-row items-center gap-2 px-2"
+            style={{ minHeight: 48 }}>
+            <FontAwesome6 name="sliders" size={14} color="#0F3D5E" />
+            <Text style={{ fontFamily: 'PoppinsMed', color: '#0F3D5E' }}>{t('filters')}</Text>
           </Pressable>
         </View>
         

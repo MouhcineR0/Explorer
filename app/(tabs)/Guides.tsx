@@ -1,15 +1,16 @@
 import { Ionicons, MaterialIcons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
-import { languageToCode } from '../i18n';
-import { guidesApi, GuideApiItem } from '../services/api';
-import { useAppSelector } from '../store';
-import { logAndUseFallback, simpleErrorMessage } from '../utils/errorHandling';
+import { languageToCode } from '@/src/i18n';
+import { guidesApi, GuideApiItem } from '@/src/services/api';
+import { useAppSelector } from '@/src/store';
+import { logAndUseFallback, simpleErrorMessage } from '@/src/utils/errorHandling';
 
 const Guides = () => {
   const router = useRouter();
+  const { city } = useLocalSearchParams<{ city?: string }>();
   const [search, setSearch] = useState('');
   const [selectedInterest, setSelectedInterest] = useState('All');
   const [selectedLanguage, setSelectedLanguage] = useState('All Languages');
@@ -27,6 +28,15 @@ const Guides = () => {
   const languages = ['All Languages', 'English', 'French', 'Spanish', 'Arabic', 'German', 'Italian'];
   const cities = ['All Cities', 'Marrakech', 'Casablanca', 'Fes', 'Rabat', 'Tangier', 'Chefchaouen', 'Essaouira', 'Agadir'];
   const genders = ['All', 'Male', 'Female'];
+
+  useEffect(() => {
+    if (city) {
+      setSelectedCity(city);
+      setSelectedInterest('All');
+      setSelectedLanguage('All Languages');
+      setSearch('');
+    }
+  }, [city]);
 
   useEffect(() => {
     let mounted = true;

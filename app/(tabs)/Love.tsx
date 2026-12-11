@@ -3,8 +3,8 @@ import { useRouter } from 'expo-router';
 import React from 'react';
 import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
-import { useAppDispatch, useAppSelector } from '../store';
-import { toggleWishlistAsync } from '../store/slices/wishlistSlice';
+import { useAppDispatch, useAppSelector } from '@/src/store';
+import { toggleWishlistAsync } from '@/src/store/slices/wishlistSlice';
 
 const Love = () => {
   const router = useRouter();

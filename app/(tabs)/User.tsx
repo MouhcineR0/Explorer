@@ -1,8 +1,7 @@
 import { Feather, Ionicons, MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons';
-import { useFocusEffect } from '@react-navigation/native';
 import Constants from 'expo-constants';
 import * as Linking from 'expo-linking';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
@@ -16,15 +15,15 @@ import {
   View,
 } from 'react-native';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
-import Login from '../modals/Login';
-import { useAppDispatch, useAppSelector } from '../store';
+import Login from '@/src/modals/Login';
+import { useAppDispatch, useAppSelector } from '@/src/store';
 import {
   changePassword,
   clearError,
   logoutAllSessions,
   logoutUser,
   updateProfile,
-} from '../store/slices/authSlice';
+} from '@/src/store/slices/authSlice';
 
 type SheetMode = 'profile' | 'password' | null;
 

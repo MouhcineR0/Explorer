@@ -3,19 +3,29 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Image, Modal, Pressable, Animated as RNAnimated, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
-import { featuredExperiences } from '../data/featuredExperiences';
-import { languageToCode } from '../i18n';
-import { experiencesApi, toFeaturedExperience } from '../services/api';
-import { useAppSelector } from '../store';
-import { logAndUseFallback, simpleErrorMessage } from '../utils/errorHandling';
+import { featuredExperiences } from '@/src/data/featuredExperiences';
+import { languageToCode } from '@/src/i18n';
+import { experiencesApi, toFeaturedExperience } from '@/src/services/api';
+import { useAppSelector } from '@/src/store';
+import { logAndUseFallback, simpleErrorMessage } from '@/src/utils/errorHandling';
 
 const Search = () => {
   const router = useRouter();
-  const { openFilter } = useLocalSearchParams();
+  const { openFilter, focusQuery, cityQuery } = useLocalSearchParams<{ openFilter?: string; focusQuery?: string; cityQuery?: string }>();
+  const queryInput = useRef<React.ComponentRef<typeof TextInput>>(null);
   const language = useAppSelector((state) => state.preferences.language);
 
   const [items, setItems] = useState(featuredExperiences);
   const [query, setQuery] = useState('');
+  useEffect(() => {
+    if (cityQuery) {
+      setQuery(cityQuery);
+      setLocation('All');
+      setCategory('All');
+      setMinPrice('');
+      setMaxPrice('');
+    }
+  }, [cityQuery]);
   const [category, setCategory] = useState('All');
   const [location, setLocation] = useState('All');
   const [minPrice, setMinPrice] = useState('');
@@ -65,9 +75,18 @@ const Search = () => {
 
   useEffect(() => {
     if (openFilter === '1') {
+      queryInput.current?.blur();
       setFilterVisible(true);
+      router.setParams({ openFilter: undefined, focusQuery: undefined });
+    } else if (focusQuery === '1') {
+      setFilterVisible(false);
+      const frame = requestAnimationFrame(() => {
+        queryInput.current?.focus();
+        router.setParams({ focusQuery: undefined });
+      });
+      return () => cancelAnimationFrame(frame);
     }
-  }, [openFilter]);
+  }, [focusQuery, openFilter, router]);
 
   useEffect(() => {
     if (filterVisible) {
@@ -111,7 +130,7 @@ const Search = () => {
   return (
     <View style={styles.container}>
       <Animated.View entering={FadeInDown.duration(450)} style={styles.headerRow}>
-        <Pressable onPress={() => router.back()} style={styles.backButton}>
+        <Pressable onPress={() => router.canGoBack() ? router.back() : router.replace('/')} style={styles.backButton}>
           <Ionicons name="arrow-back" size={22} color="#111827" />
         </Pressable>
         <Text style={styles.headerTitle}>Search & Filters</Text>
@@ -123,6 +142,7 @@ const Search = () => {
       <View style={styles.searchBox}>
         <MaterialIcons name="search" size={22} color="#9CA3AF" />
         <TextInput
+          ref={queryInput}
           placeholder="Search experiences, cities, or categories"
           placeholderTextColor="#9CA3AF"
           value={query}
@@ -186,7 +206,7 @@ const Search = () => {
         />
       )}
 
-      <Modal visible={filterVisible} animationType="fade" transparent>
+      <Modal visible={filterVisible} animationType="fade" transparent onRequestClose={() => setFilterVisible(false)}>
         <View style={styles.modalOverlay}>
           <Pressable style={StyleSheet.absoluteFill} onPress={() => setFilterVisible(false)} />
           <RNAnimated.View style={[styles.modalSheet, { transform: [{ translateY: slideAnim }] }]}>

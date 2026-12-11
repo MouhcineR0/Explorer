@@ -3,12 +3,12 @@ import { useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, Image, Pressable, StatusBar, Text, View } from 'react-native';
 import Animated, { FadeInDown, FadeInRight } from 'react-native-reanimated';
-import { featuredExperiences } from '../data/featuredExperiences';
-import { languageToCode, useTranslation } from '../i18n';
-import { experiencesApi, toFeaturedExperience } from '../services/api';
-import { useAppDispatch, useAppSelector } from '../store';
-import { toggleWishlistAsync } from '../store/slices/wishlistSlice';
-import { logAndUseFallback, simpleErrorMessage } from '../utils/errorHandling';
+import { featuredExperiences } from '@/src/data/featuredExperiences';
+import { languageToCode, useTranslation } from '@/src/i18n';
+import { experiencesApi, toFeaturedExperience } from '@/src/services/api';
+import { useAppDispatch, useAppSelector } from '@/src/store';
+import { toggleWishlistAsync } from '@/src/store/slices/wishlistSlice';
+import { logAndUseFallback, simpleErrorMessage } from '@/src/utils/errorHandling';
 
 const getCategoryIcon = (category: string) => {
   switch (category) {
@@ -93,7 +93,7 @@ const AllFeatured = () => {
       <View className="flex-1 bg-white">
         <Animated.View entering={FadeInDown.duration(600)} className="pt-12 pb-4 px-6 bg-white border-b border-gray-200">
           <View className="flex-row items-center justify-between">
-            <Pressable onPress={() => router.back()} className="p-2">
+            <Pressable onPress={() => router.canGoBack() ? router.back() : router.replace('/')} className="p-2">
               <Ionicons name="arrow-back" size={24} color="#000" />
             </Pressable>
             <Text style={{ fontFamily: 'PoppinsBold' }} className="text-2xl">

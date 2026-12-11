@@ -1,12 +1,11 @@
-import { useFocusEffect } from '@react-navigation/native';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInUp } from 'react-native-reanimated';
-import Login from '../modals/Login';
-import { useTranslation } from '../i18n';
-import { useAppDispatch, useAppSelector } from '../store';
-import { Booking, BookingStatus, fetchBookings } from '../store/slices/bookingsSlice';
+import Login from '@/src/modals/Login';
+import { useTranslation } from '@/src/i18n';
+import { useAppDispatch, useAppSelector } from '@/src/store';
+import { Booking, BookingStatus, fetchBookings } from '@/src/store/slices/bookingsSlice';
 
 const statusStyles: Record<BookingStatus, { bg: string; text: string }> = {
   Confirmed: { bg: '#DCFCE7', text: '#166534' },

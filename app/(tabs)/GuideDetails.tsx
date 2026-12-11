@@ -3,11 +3,11 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, Image, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
-import { languageToCode } from '../i18n';
-import { GuideApiItem, guidesApi } from '../services/api';
-import { useAppDispatch, useAppSelector } from '../store';
-import { createGuideBooking } from '../store/slices/bookingsSlice';
-import { logAndUseFallback } from '../utils/errorHandling';
+import { languageToCode } from '@/src/i18n';
+import { GuideApiItem, guidesApi } from '@/src/services/api';
+import { useAppDispatch, useAppSelector } from '@/src/store';
+import { createGuideBooking } from '@/src/store/slices/bookingsSlice';
+import { logAndUseFallback } from '@/src/utils/errorHandling';
 
 const parseBookingTime = (input: string) => {
   const match = /^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?$/.exec(input.trim());
@@ -165,7 +165,7 @@ const GuideDetails = () => {
     <>
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
       <Animated.View entering={FadeInDown.duration(500)} style={styles.headerRow}>
-        <Pressable onPress={() => router.back()} style={styles.backButton}>
+        <Pressable onPress={() => router.canGoBack() ? router.back() : router.replace('/Guides')} style={styles.backButton}>
           <Ionicons name="arrow-back" size={22} color="#111827" />
         </Pressable>
         <Text style={styles.headerTitle}>Guide Details</Text>

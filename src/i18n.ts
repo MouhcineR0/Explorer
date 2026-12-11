@@ -18,6 +18,8 @@ export const languageToCode = (language: AppLanguage): LanguageCode => {
 const translations = {
   en: {
     searchExperiences: 'Search experiences',
+    searchStays: 'Search stays and experiences',
+    filters: 'Filters',
     whereToGo: 'Where do you want to go?',
     featuredExperiences: 'Featured Experiences',
     viewAll: 'View All',
@@ -49,6 +51,8 @@ const translations = {
   },
   fr: {
     searchExperiences: 'Rechercher des experiences',
+    searchStays: 'Chercher un séjour ou une activité',
+    filters: 'Filtres',
     whereToGo: 'Ou voulez-vous aller ?',
     featuredExperiences: 'Experiences en vedette',
     viewAll: 'Tout voir',
@@ -80,6 +84,8 @@ const translations = {
   },
   es: {
     searchExperiences: 'Buscar experiencias',
+    searchStays: 'Buscar estancias y experiencias',
+    filters: 'Filtros',
     whereToGo: 'A donde quieres ir?',
     featuredExperiences: 'Experiencias destacadas',
     viewAll: 'Ver todo',
@@ -111,6 +117,8 @@ const translations = {
   },
   ar: {
     searchExperiences: 'ابحث عن التجارب',
+    searchStays: 'ابحث عن إقامات وتجارب',
+    filters: 'تصفية',
     whereToGo: 'إلى أين تريد الذهاب؟',
     featuredExperiences: 'تجارب مميزة',
     viewAll: 'عرض الكل',

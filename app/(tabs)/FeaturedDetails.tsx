@@ -3,11 +3,11 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Animated as RNAnimated, Image, Modal, Pressable, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
-import { languageToCode } from '../i18n';
-import { experienceDetailsApi, toFeaturedExperience } from '../services/api';
-import { useAppDispatch, useAppSelector } from '../store';
-import { createExperienceBooking } from '../store/slices/bookingsSlice';
-import { logAndUseFallback } from '../utils/errorHandling';
+import { languageToCode } from '@/src/i18n';
+import { experienceDetailsApi, toFeaturedExperience } from '@/src/services/api';
+import { useAppDispatch, useAppSelector } from '@/src/store';
+import { createExperienceBooking } from '@/src/store/slices/bookingsSlice';
+import { logAndUseFallback } from '@/src/utils/errorHandling';
 
 const FeaturedDetails = () => {
   const router = useRouter();
@@ -172,7 +172,7 @@ const FeaturedDetails = () => {
       <ScrollView className="flex-1 bg-white">
         <Animated.View entering={FadeInUp.duration(600)}>
           <Image source={{ uri: experience.image }} style={{ width: '100%', height: 400 }} resizeMode="cover" />
-          <Pressable onPress={() => router.back()} className="absolute top-12 left-4 bg-white/90 rounded-full p-3">
+          <Pressable onPress={() => router.canGoBack() ? router.back() : router.replace('/AllFeatured')} className="absolute top-12 left-4 bg-white/90 rounded-full p-3">
             <Ionicons name="arrow-back" size={24} color="#000" />
           </Pressable>
 

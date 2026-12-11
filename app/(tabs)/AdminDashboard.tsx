@@ -1,14 +1,13 @@
 import { Feather, MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons';
-import { useFocusEffect } from '@react-navigation/native';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInUp } from 'react-native-reanimated';
-import Login from '../modals/Login';
-import { useTranslation } from '../i18n';
-import { adminApi, AdminBookingApiItem, AdminStatsApiItem, AdminUserApiItem } from '../services/api';
-import { useAppSelector } from '../store';
-import { logError, simpleErrorMessage, USER_ERROR_MESSAGES } from '../utils/errorHandling';
+import Login from '@/src/modals/Login';
+import { useTranslation } from '@/src/i18n';
+import { adminApi, AdminBookingApiItem, AdminStatsApiItem, AdminUserApiItem } from '@/src/services/api';
+import { useAppSelector } from '@/src/store';
+import { logError, simpleErrorMessage, USER_ERROR_MESSAGES } from '@/src/utils/errorHandling';
 
 const statusStyles: Record<AdminBookingApiItem['status'], { bg: string; text: string }> = {
   confirmed: { bg: '#DCFCE7', text: '#166534' },

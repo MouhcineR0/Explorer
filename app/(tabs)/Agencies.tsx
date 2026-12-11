@@ -2,10 +2,10 @@ import { AntDesign } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { languageToCode } from '../i18n';
-import { agenciesApi } from '../services/api';
-import { useAppSelector } from '../store';
-import { logAndUseFallback, simpleErrorMessage } from '../utils/errorHandling';
+import { languageToCode } from '@/src/i18n';
+import { agenciesApi } from '@/src/services/api';
+import { useAppSelector } from '@/src/store';
+import { logAndUseFallback, simpleErrorMessage } from '@/src/utils/errorHandling';
 
 const agenciesData = [
   {
