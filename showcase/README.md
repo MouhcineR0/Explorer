@@ -2,7 +2,7 @@
 
 A standalone, frontend-only product showcase for the Explorer mobile app. It includes an editorial landing page, product tour, interactive sample journey, accessible screen gallery, and a download area. It does not connect to the mobile app, Express, PostgreSQL, Expo, Supabase, or any API.
 
-## Run locally (Linux)
+## Run locally
 
 Requirements: Node.js 20.19+ or 22.12+ and npm.
 
@@ -23,18 +23,18 @@ Deploy the generated `dist/` directory to any static host. No environment variab
 
 ## Browser smoke tests
 
-Install Chromium once, then run the six responsive and interaction checks:
+Install Chromium once, then run the browser checks:
 
 ```bash
 npx playwright install chromium
 npm run test:e2e
 ```
 
-The seven tests cover the complete sample journey, duplicate prevention, real-capture loading, gallery focus restoration, reduced motion, API independence, and horizontal overflow at 360, 768, and 1440 pixels. Review captures are available in `review/desktop-1440.png`, `review/tablet-768.png`, and `review/mobile-360.png`.
+The nine tests cover mobile navigation, landscape changes, guide filters, sample SIM plans, gallery scrolling, keyboard shortcuts, the complete sample journey, duplicate prevention, real-capture loading, gallery focus restoration, reduced motion, API independence, and horizontal overflow at 320, 360, 768, 1024, and 1440 pixels. Review captures are available in `review/desktop-1440.png`, `review/tablet-768.png`, and `review/mobile-360.png`.
 
 ## Interactive preview
 
-The preview uses two local fixtures from `src/data/stays.ts`: Desert Glamping and Forest Dome. Explore, save, open details, add a sample booking, and inspect its Pending status in Orders. Sample data is held in memory only. Reset, Replay, or a page reload clears it. No reservation or payment is made.
+The preview uses two local fixtures from `src/data/stays.ts`: Desert Glamping and Forest Dome. Explore, save, open details, add a sample booking, and inspect its Pending status in Orders. The Guides and SIM cards views use sample profiles and illustrative data plans. Stay prices are per guest per night, matching the mobile app. Sample data is held in memory only. Reset, Replay, or a page reload clears it. No reservation or payment is made.
 
 ## Add real app screenshots
 
@@ -58,10 +58,10 @@ Use one portrait aspect ratio and fictional account data. Null asset paths inten
 
 ## Configure the download button
 
-Edit `src/data/site.ts` and set `DOWNLOAD_URL` to a verified public APK or store URL. While it is `null`, the download button is visibly disabled and the site explains that the public link is coming soon. Do not use an unverified or placeholder URL.
+Edit `src/data/site.ts` and set `DOWNLOAD_URL` to a verified public APK or store URL. While it is `null`, the site shows the Android availability message and offers a browser demo and GitHub link. Do not use an unverified or placeholder URL.
 
 ## Assets and design
 
-Used photography and artwork are self-hosted under `public/images/` and copied from the app's existing assets. Confirm permission before public distribution. There are no runtime font, image, analytics, or API service dependencies.
+Photography and artwork are self-hosted under `public/images/`. The Sahara and Forest Dome scenes (`sahara.jpg` and `dome.jpg`) are AI-generated illustrations. The remaining artwork comes from the app. DM Sans and Instrument Serif are bundled locally via Fontsource. Set an absolute production URL for the Open Graph image in `index.html` when the public site origin is known. Confirm permission before public distribution. There are no runtime font, image, analytics, or API service dependencies.
 
 The site uses semantic React/HTML, TypeScript, plain CSS, native dialog controls, keyboard-focus restoration, reduced-motion support, and responsive layouts for mobile, tablet, and desktop.

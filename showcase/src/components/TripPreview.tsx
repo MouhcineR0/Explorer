@@ -1,7 +1,9 @@
-import { useState, type RefObject } from 'react';
+import { TripEssentials } from './TripEssentials';
+import { useRef, useState, type RefObject } from 'react';
 import { findStay, SAMPLE_ITINERARY, stays, type Stay } from '../data/stays';
 import { Icon } from './Icon';
 
+const essentials = ['Stays', 'Guides', 'SIM cards'] as const;
 type PreviewTab = 'explore' | 'saved' | 'details' | 'orders';
 type SampleOrder = { id: string; stayId: string; status: 'Pending' };
 
@@ -13,6 +15,8 @@ const tabLabels: { id: PreviewTab; label: string }[] = [
 ];
 
 export function TripPreview({ headingRef }: { headingRef: RefObject<HTMLHeadingElement | null> }) {
+  const [kind, setKind] = useState<typeof essentials[number]>('Stays');
+  const panel = useRef<HTMLDivElement>(null);
   const [activeTab, setActiveTab] = useState<PreviewTab>('explore');
   const [savedIds, setSavedIds] = useState<string[]>([]);
   const [selectedId, setSelectedId] = useState(stays[0].id);
@@ -21,9 +25,17 @@ export function TripPreview({ headingRef }: { headingRef: RefObject<HTMLHeadingE
   const selectedStay = findStay(selectedId) ?? stays[0];
   const savedStays = stays.filter((stay) => savedIds.includes(stay.id));
 
+  const showPanel = (tab: PreviewTab) => {
+    setActiveTab(tab);
+    requestAnimationFrame(() => {
+      panel.current?.focus({ preventScroll: true });
+      panel.current?.scrollIntoView({ block: 'start' });
+    });
+  };
+
   const openDetails = (stay: Stay) => {
     setSelectedId(stay.id);
-    setActiveTab('details');
+    showPanel('details');
   };
 
   const toggleSaved = (stay: Stay) => {
@@ -40,10 +52,11 @@ export function TripPreview({ headingRef }: { headingRef: RefObject<HTMLHeadingE
     setAnnouncement(alreadyBooked
       ? `${selectedStay.title} is already in your sample orders.`
       : `${selectedStay.title} was added to Orders with Pending status.`);
-    setActiveTab('orders');
+    showPanel('orders');
   };
 
   const reset = () => {
+    setKind('Stays');
     setSavedIds([]);
     setSelectedId(stays[0].id);
     setOrders([]);
@@ -60,7 +73,7 @@ export function TripPreview({ headingRef }: { headingRef: RefObject<HTMLHeadingE
           <article className="preview-stay-card" key={stay.id}>
             <img src={stay.image} alt={stay.imageAlt} loading="lazy" />
             <div className="preview-stay-body">
-              <span className="preview-category">{stay.category}</span>
+              <span className="preview-category">{stay.category} · ${stay.nightlyRatePerGuest} per guest per night</span>
               <h4>{stay.title}</h4>
               <p><Icon name="map-pin" size={14} />{stay.location}</p>
               <div className="preview-card-actions">
@@ -86,11 +99,11 @@ export function TripPreview({ headingRef }: { headingRef: RefObject<HTMLHeadingE
     <section className="trip-preview section-shell" id="preview" aria-labelledby="preview-title">
       <div className="preview-heading-row">
         <div className="section-heading">
-          <p className="eyebrow"><span>03</span>A journey you can try</p>
-          <h2 id="preview-title" ref={headingRef} tabIndex={-1}>A little of Explorer.<br /><em>Right in your browser.</em></h2>
+          <p className="eyebrow"><span>02</span>Interactive demo</p>
+          <h2 id="preview-title" ref={headingRef} tabIndex={-1}>Plan a trip<br /><em>in your browser.</em></h2>
         </div>
         <div className="preview-intro">
-          <p>Browse two stays, save a favorite, and see how a booking finds its place in Orders.</p>
+          <p>Find a guide, compare SIM plans, or save a stay and try a sample booking.</p>
           <span className="simulation-notice"><Icon name="check" size={15} />Interactive preview. No reservation will be made.</span>
         </div>
       </div>
@@ -117,11 +130,22 @@ export function TripPreview({ headingRef }: { headingRef: RefObject<HTMLHeadingE
           ))}
         </div>
 
-        <div className="preview-panel" aria-live="off">
+        <div className="preview-panel" ref={panel} tabIndex={-1} role="region" aria-label={activeTab + " preview"}>
           {activeTab === 'explore' && (
             <div className="preview-view">
-              <div className="preview-view-heading"><div><span>EXPLORE MOROCCO</span><h3>Two ideas for your next escape</h3></div><Icon name="compass" size={28} /></div>
-              {renderStayCards(stays)}
+              <div className="essential-options" role="group" aria-label="Trip essentials">
+                {essentials.map(item => (
+                  <button key={item} type="button" aria-pressed={kind === item} onClick={() => setKind(item)}>
+                    <Icon name={item === 'Stays' ? 'home' : item === 'Guides' ? 'user' : 'globe'} size={17} />{item}
+                  </button>
+                ))}
+              </div>
+              {kind === 'Stays' ? (
+                <>
+                  <div className="preview-view-heading"><h3>Two ideas for your next escape</h3></div>
+                  {renderStayCards(stays)}
+                </>
+              ) : <TripEssentials kind={kind} />}
             </div>
           )}
 
@@ -133,7 +157,7 @@ export function TripPreview({ headingRef }: { headingRef: RefObject<HTMLHeadingE
                   <Icon name="bookmark" size={34} />
                   <h4>Your saved stays will appear here</h4>
                   <p>Keep the interesting ones close while you explore.</p>
-                  <button type="button" className="button button-primary" onClick={() => setActiveTab('explore')}>Browse stays<Icon name="arrow" size={16} /></button>
+                  <button type="button" className="button button-primary" onClick={() => { setKind('Stays'); showPanel('explore'); }}>Browse stays<Icon name="arrow" size={16} /></button>
                 </div>
               )}
             </div>
@@ -151,7 +175,7 @@ export function TripPreview({ headingRef }: { headingRef: RefObject<HTMLHeadingE
                   <span>Sample itinerary</span>
                   <strong>{SAMPLE_ITINERARY.label}</strong>
                   <p>{SAMPLE_ITINERARY.nights} night · {SAMPLE_ITINERARY.guests} guests</p>
-                  <p>Example total: <strong>${selectedStay.pricePerNight * SAMPLE_ITINERARY.nights * SAMPLE_ITINERARY.guests}</strong></p>
+                  <p>${selectedStay.nightlyRatePerGuest} per guest per night<br />Total for two: <strong>${selectedStay.nightlyRatePerGuest * SAMPLE_ITINERARY.nights * SAMPLE_ITINERARY.guests}</strong></p>
                 </div>
                 <button type="button" className="button button-primary" onClick={addSampleBooking}>Add sample booking<Icon name="arrow" size={17} /></button>
                 <small>Interactive preview only. No reservation or payment will be made.</small>
@@ -181,7 +205,7 @@ export function TripPreview({ headingRef }: { headingRef: RefObject<HTMLHeadingE
                   <Icon name="calendar" size={34} />
                   <h4>No sample bookings yet</h4>
                   <p>Open a stay and add its sample itinerary to see it here.</p>
-                  <button type="button" className="button button-primary" onClick={() => setActiveTab('explore')}>Find a stay<Icon name="arrow" size={16} /></button>
+                  <button type="button" className="button button-primary" onClick={() => { setKind('Stays'); showPanel('explore'); }}>Find a stay<Icon name="arrow" size={16} /></button>
                 </div>
               )}
             </div>

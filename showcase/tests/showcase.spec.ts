@@ -9,6 +9,7 @@ test('the complete sample journey stays consistent and prevents duplicates', asy
   await expect(page.locator('.preview-stay-card h4')).toHaveText('Desert Glamping');
   await page.getByRole('button', { name: 'View details', exact: true }).click();
   await expect(page.getByText('Sample itinerary', { exact: true })).toBeVisible();
+  await expect(page.locator('.sample-itinerary')).toContainText('Total for two: $240');
   await page.getByRole('button', { name: 'Add sample booking' }).click();
   await expect(page.locator('.sample-order')).toHaveCount(1);
   await expect(page.locator('.sample-order .pending-badge')).toHaveText('Pending');

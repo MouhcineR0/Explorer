@@ -1,4 +1,4 @@
-type IconName = 'arrow' | 'bookmark' | 'calendar' | 'check' | 'chevron' | 'close' | 'compass' | 'download' | 'github' | 'globe' | 'heart' | 'home' | 'map-pin' | 'search' | 'user';
+type IconName = 'play' | 'menu' | 'grid' | 'arrow' | 'bookmark' | 'calendar' | 'check' | 'chevron' | 'close' | 'compass' | 'download' | 'github' | 'globe' | 'heart' | 'home' | 'map-pin' | 'search' | 'user';
 
 export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   const common = {
@@ -14,6 +14,9 @@ export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   };
 
   const paths: Record<IconName, React.ReactNode> = {
+    menu: <path d="M3 7h18M3 17h18" />,
+    grid: <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" />,
+    play: <path fill="currentColor" d="M6 4v16l14-8Z" />,
     arrow: <><path d="M5 12h14" /><path d="m13 6 6 6-6 6" /></>,
     bookmark: <path d="M6 4.8A1.8 1.8 0 0 1 7.8 3h8.4A1.8 1.8 0 0 1 18 4.8V21l-6-4-6 4Z" />,
     calendar: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18" /></>,

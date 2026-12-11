@@ -5,6 +5,15 @@ import { ScreenIllustration } from './ScreenIllustration';
 
 export function ScreenGallery() {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const rail = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ start: true, end: false });
+  const scrollScreens = (step: number) => {
+    const list = rail.current;
+    if (!list) return;
+    const first = list.children[0] as HTMLElement;
+    const second = list.children[1] as HTMLElement;
+    list.scrollBy({ left: step * (second.offsetLeft - first.offsetLeft) });
+  };
   const dialogRef = useRef<HTMLDialogElement>(null);
   const triggerRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const lastTriggerIndex = useRef(0);
@@ -24,17 +33,26 @@ export function ScreenGallery() {
     <section className="screen-gallery section-shell" id="screens" aria-labelledby="screens-title">
       <div className="gallery-heading">
         <div className="section-heading">
-          <p className="eyebrow"><span>04</span>Inside the app</p>
+          <p className="eyebrow"><span>03</span>Inside the app</p>
           <h2 id="screens-title">A closer look.<br /><em>Screen by screen.</em></h2>
         </div>
-        <p>Six moments from the mobile journey. Open any panel to inspect it at reading size.</p>
+        <p>Explore five app screenshots and two illustrated previews. Select a screen to see it up close.</p>
       </div>
 
-      <div className="gallery-grid">
+      <div className="rail-controls">
+        <button type="button" className="icon-button" disabled={edges.start} onClick={() => scrollScreens(-1)} aria-label="Scroll gallery left"><Icon name="arrow" /></button>
+        <button type="button" className="icon-button" disabled={edges.end} onClick={() => scrollScreens(1)} aria-label="Scroll gallery right"><Icon name="arrow" /></button>
+      </div>
+      <div className="gallery-grid" ref={rail} onScroll={event => {
+        const list = event.currentTarget;
+        const start = list.scrollLeft < 2;
+        const end = list.scrollLeft + list.clientWidth >= list.scrollWidth - 2;
+        if (start !== edges.start || end !== edges.end) setEdges({ start, end });
+      }}>
         {screens.map((screen, index) => (
           <figure className={`gallery-item gallery-item-${index + 1}`} key={screen.id}>
             <div className="gallery-image-wrap">
-              {screen.assetPath ? <img src={screen.assetPath} alt={screen.alt} loading="eager" /> : <ScreenIllustration variant={screen.id} />}
+              {screen.assetPath ? <img src={screen.assetPath} alt={screen.alt} loading="lazy" width="455" height="933" /> : <ScreenIllustration variant={screen.id} />}
               <button
                 type="button"
                 className="gallery-trigger"
@@ -54,6 +72,10 @@ export function ScreenGallery() {
         className="screen-dialog"
         ref={dialogRef}
         aria-labelledby="gallery-dialog-title"
+        onKeyDown={event => {
+          if (event.key === 'ArrowLeft') move(-1);
+          if (event.key === 'ArrowRight') move(1);
+        }}
         onClose={() => {
           setSelectedIndex(null);
           window.requestAnimationFrame(() => triggerRefs.current[lastTriggerIndex.current]?.focus());
@@ -66,7 +88,7 @@ export function ScreenGallery() {
       >
         <div className="dialog-content">
           <div className="dialog-header">
-            <div><span>EXPLORER / SCREEN TOUR</span><h3 id="gallery-dialog-title">{selected.title}</h3></div>
+            <div><span>EXPLORER / SCREEN TOUR</span><h3 id="gallery-dialog-title" aria-live="polite">{selected.title}</h3></div>
             <button type="button" className="icon-button" aria-label="Close screen preview" onClick={() => dialogRef.current?.close()}><Icon name="close" size={22} /></button>
           </div>
           <div className="dialog-screen">

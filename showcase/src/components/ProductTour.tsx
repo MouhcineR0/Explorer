@@ -49,8 +49,8 @@ export function ProductTour() {
   return (
     <section className="tour section-shell" id="tour" aria-labelledby="tour-title">
       <div className="section-heading">
-        <p className="eyebrow"><span>02</span>How Explorer fits into a trip</p>
-        <h2 id="tour-title">One journey.<br /><em>Three simple steps.</em></h2>
+        <p className="eyebrow"><span>01</span>App tour</p>
+        <h2 id="tour-title">One trip.<br /><em>Three simple steps.</em></h2>
       </div>
       <div className="tour-grid">
         <div className="tour-controls" role="group" aria-label="Choose a product screen">
@@ -68,7 +68,7 @@ export function ProductTour() {
               <Icon name="arrow" size={19} />
             </button>
           ))}
-          <p className="tour-description">{active.description}</p>
+          <p className="tour-description" aria-live="polite">{active.description}</p>
         </div>
         <div className="tour-stage">
           <div className="tour-screen-wrap" id="tour-screen" key={active.id}>

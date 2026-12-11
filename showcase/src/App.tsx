@@ -13,7 +13,7 @@ export default function App() {
   const replayPreview = () => {
     setPreviewVersion((version) => version + 1);
     window.requestAnimationFrame(() => {
-      previewHeadingRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      previewHeadingRef.current?.scrollIntoView({ block: 'start' });
       previewHeadingRef.current?.focus({ preventScroll: true });
     });
   };
@@ -32,7 +32,7 @@ export default function App() {
         </main>
         <footer className="site-footer">
           <span>Explorer · A field guide to Morocco</span>
-          <span>Interactive preview. No reservations will be made.</span>
+          <a href="#top">Back to top ↑</a>
         </footer>
       </div>
     </>

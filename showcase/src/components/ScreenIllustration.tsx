@@ -18,7 +18,7 @@ function StayRow({ compact = false }: { compact?: boolean }) {
   return (
     <div className={`mini-stay ${compact ? 'mini-stay-compact' : ''}`}>
       <img src={stays[0].image} alt="" />
-      <div><strong>{stays[0].title}</strong><span>{stays[0].location}</span><b>From $120/night</b></div>
+      <div><strong>{stays[0].title}</strong><span>{stays[0].location}</span><b>From $120 per guest per night</b></div>
     </div>
   );
 }

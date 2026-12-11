@@ -4,7 +4,7 @@ export type Stay = {
   category: string;
   location: string;
   description: string;
-  pricePerNight: number;
+  nightlyRatePerGuest: number;
   image: string;
   imageAlt: string;
 };
@@ -22,7 +22,7 @@ export const stays: Stay[] = [
     category: 'Popular',
     location: 'Agafay Desert, Morocco',
     description: 'Sleep under a canopy of stars in the luxury dunes of Agafay.',
-    pricePerNight: 120,
+    nightlyRatePerGuest: 120,
     image: '/images/desert.jpg',
     imageAlt: 'A camel caravan crossing golden sand dunes',
   },
@@ -32,9 +32,9 @@ export const stays: Stay[] = [
     category: 'Nature',
     location: 'Chefchaouen, Morocco',
     description: 'A transparent dome inside a peaceful green forest retreat near the blue city.',
-    pricePerNight: 140,
-    image: '/images/chefchaouen-800.jpg',
-    imageAlt: 'A blue-painted square and fountain in Chefchaouen',
+    nightlyRatePerGuest: 140,
+    image: '/images/dome.jpg',
+    imageAlt: 'A warmly lit dome among cedar trees',
   },
 ];
 

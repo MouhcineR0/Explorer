@@ -1,37 +1,37 @@
+import { useState } from 'react';
 import { Icon } from './Icon';
 
+const scenes = [
+  { image: 'sahara.jpg', place: 'Merzouga', region: 'Sahara Desert' },
+  { image: 'chefchaouen-1600.jpg', place: 'Chefchaouen', region: 'Rif Mountains' },
+  { image: 'dome.jpg', place: 'Forest Dome', region: 'Chefchaouen' },
+];
+
 export function Hero() {
+  const [index, setIndex] = useState(0);
+  const scene = scenes[index];
+  const move = (step: number) => setIndex(i => (i + step + scenes.length) % scenes.length);
+
   return (
     <section className="hero" aria-labelledby="hero-title">
+      <img className="landscape" key={scene.image} src={'/images/' + scene.image} alt="" fetchPriority="high" />
       <div className="hero-copy">
-        <p className="eyebrow"><span>01</span>A field guide to Morocco</p>
-        <h1 id="hero-title">Find your way<br />through <em>Morocco.</em></h1>
-        <p className="hero-intro">Discover places to stay, meet local guides, and keep your bookings together in Explorer.</p>
+        <p className="hero-kicker"><span />Your Morocco travel app</p>
+        <h1 id="hero-title">Morocco,<br /><em>your way.</em></h1>
+        <p className="hero-intro">Find unique stays, meet local guides, and keep every booking in one place with Explorer.</p>
         <div className="hero-actions">
-          <a className="button button-primary" href="#preview">Try the app preview<Icon name="arrow" size={18} /></a>
-          <a className="text-link" href="#screens">See the screens<span aria-hidden="true">↘</span></a>
-        </div>
-        <div className="hero-meta" aria-label="Product highlights">
-          <span><Icon name="check" size={15} />Stays, guides & agencies</span>
-          <span><Icon name="globe" size={15} />EN · FR · ES · AR</span>
+          <a className="button" href="#preview"><Icon name="play" size={17} />Try the app preview</a>
+          <a className="button" href="#screens"><Icon name="grid" size={17} />View screens</a>
         </div>
       </div>
-
-      <div className="hero-visual">
-        <figure className="hero-photo">
-          <picture>
-            <source srcSet="/images/chefchaouen-800.jpg 800w, /images/chefchaouen-1600.jpg 1600w" sizes="(max-width: 760px) 100vw, 60vw" />
-            <img src="/images/chefchaouen-1600.jpg" alt="A sunlit blue square and ornate fountain in Chefchaouen" fetchPriority="high" />
-          </picture>
-          <figcaption><span>Chefchaouen, Morocco</span><span>35.1688° N · 5.2636° W</span></figcaption>
-        </figure>
-        <div className="hero-phone" aria-label="Real capture of the Explorer home screen">
-          <div className="phone-frame">
-            <img className="phone-capture" src="/screens/home.png" alt="Explorer home with Chefchaouen, search, trip essentials, and a local guide" />
-          </div>
-          <span className="preview-label">Real app capture</span>
-        </div>
-        <div className="hero-stamp" aria-hidden="true"><span>EXPLORE</span><Icon name="compass" size={30} /><span>MOROCCO</span></div>
+      <a className="hero-device" href="#tour" aria-label="Take the Explorer app tour">
+        <img src="/screens/home.png" width="455" height="933" alt="Explorer home with Chefchaouen and trip essentials" fetchPriority="high" />
+      </a>
+      <div className="scenic-controls" role="group" aria-label="Moroccan landscapes">
+        <button type="button" aria-label="Previous landscape" onClick={() => move(-1)}><Icon name="arrow" /></button>
+        <button type="button" aria-label="Next landscape" onClick={() => move(1)}><Icon name="arrow" /></button>
+        <span className="scene-count" aria-hidden="true">0{index + 1}<span><i style={{ width: ((index + 1) / scenes.length * 100) + '%' }} /></span>03</span>
+        <span className="place" aria-live="polite" aria-atomic="true"><Icon name="map-pin" size={17} />{scene.place}, {scene.region}</span>
       </div>
     </section>
   );
