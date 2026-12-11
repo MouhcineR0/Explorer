@@ -30,12 +30,13 @@ const ONBOARDING_KEY = 'explorer_has_seen_onboarding';
 function AppShell({ isOnboardingRoute }: { isOnboardingRoute: boolean }) {
   const dispatch = useDispatch<AppDispatch>();
   const token = useSelector((state: RootState) => state.auth.token);
+  const language = useSelector((state: RootState) => state.preferences.language);
 
   useEffect(() => {
     if (token) {
       dispatch(fetchWishlist());
     }
-  }, [dispatch, token]);
+  }, [dispatch, token, language]);
 
   return (
     <SafeAreaView style={{ flex: 1, paddingBottom: isOnboardingRoute ? 0 : 45 }} className="bg-sand-100">

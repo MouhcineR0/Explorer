@@ -1,8 +1,10 @@
 import type { Request, Response } from 'express';
 import { prisma } from '../config/prisma';
 import { asyncHandler } from '../utils/async-handler';
+import { getRequestLanguage, translatedField } from '../utils/translations';
 
 export const listWishlist = asyncHandler(async (req: Request, res: Response) => {
+  const lang = getRequestLanguage(req.query.lang);
   const items = await prisma.wishlist.findMany({
     where: { userId: req.auth!.userId },
     include: { experience: true },
@@ -13,7 +15,13 @@ export const listWishlist = asyncHandler(async (req: Request, res: Response) => 
     data: items.map((item) => ({
       id: item.id,
       created_at: item.createdAt,
-      experience: item.experience,
+      experience: {
+        ...item.experience,
+        title: translatedField(item.experience.translations, lang, 'title', item.experience.title),
+        description: translatedField(item.experience.translations, lang, 'description', item.experience.description),
+        location: translatedField(item.experience.translations, lang, 'location', item.experience.location),
+        category: translatedField(item.experience.translations, lang, 'category', item.experience.category),
+      },
     })),
   });
 });

@@ -473,8 +473,8 @@ export const bookingsApi = {
 };
 
 export const wishlistApi = {
-  list: (token: string) =>
-    request<{ id: string; experience: any }[]>('/api/v1/wishlist', { token }),
+  list: (token: string, lang = 'en') =>
+    request<{ id: string; experience: any }[]>(`/api/v1/wishlist?lang=${encodeURIComponent(lang)}`, { token }),
   add: (token: string, experienceId: string) =>
     request('/api/v1/wishlist', {
       method: 'POST',

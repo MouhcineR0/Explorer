@@ -4,12 +4,15 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Image, Modal, Pressable, Animated as RNAnimated, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { featuredExperiences } from '../data/featuredExperiences';
+import { languageToCode } from '../i18n';
 import { experiencesApi, toFeaturedExperience } from '../services/api';
+import { useAppSelector } from '../store';
 import { logAndUseFallback, simpleErrorMessage } from '../utils/errorHandling';
 
 const Search = () => {
   const router = useRouter();
   const { openFilter } = useLocalSearchParams();
+  const language = useAppSelector((state) => state.preferences.language);
 
   const [items, setItems] = useState(featuredExperiences);
   const [query, setQuery] = useState('');
@@ -26,7 +29,7 @@ const Search = () => {
     let mounted = true;
 
     experiencesApi
-      .list({ limit: 40 })
+      .list({ limit: 40, lang: languageToCode(language) })
       .then((payload) => {
         if (mounted) {
           setNotice('');
@@ -48,7 +51,7 @@ const Search = () => {
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [language]);
 
   const categories = useMemo(() => {
     const values = items.map((item) => item.category);

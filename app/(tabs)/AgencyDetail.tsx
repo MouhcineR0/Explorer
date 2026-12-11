@@ -3,12 +3,15 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
+import { languageToCode } from '../i18n';
 import { agenciesApi, AgencyApiItem } from '../services/api';
+import { useAppSelector } from '../store';
 import { logAndUseFallback, logError } from '../utils/errorHandling';
 
 const AgencyDetail = () => {
   const router = useRouter();
   const params = useLocalSearchParams();
+  const language = useAppSelector((state) => state.preferences.language);
   const [agency, setAgency] = useState<AgencyApiItem | null>(null);
   const [loading, setLoading] = useState(Boolean(params.id));
 
@@ -23,7 +26,7 @@ const AgencyDetail = () => {
     }
 
     agenciesApi
-      .getById(params.id)
+      .getById(params.id, languageToCode(language))
       .then((payload) => {
         if (mounted) {
           setAgency(payload);
@@ -43,7 +46,7 @@ const AgencyDetail = () => {
     return () => {
       mounted = false;
     };
-  }, [params.id]);
+  }, [language, params.id]);
 
   const parsedLocations = useMemo(() => {
     if (!params.locations || typeof params.locations !== 'string') {

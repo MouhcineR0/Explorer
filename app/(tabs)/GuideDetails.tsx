@@ -3,6 +3,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, Image, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
+import { languageToCode } from '../i18n';
 import { GuideApiItem, guidesApi } from '../services/api';
 import { useAppDispatch, useAppSelector } from '../store';
 import { createGuideBooking } from '../store/slices/bookingsSlice';
@@ -18,6 +19,7 @@ const GuideDetails = () => {
   const params = useLocalSearchParams();
   const dispatch = useAppDispatch();
   const token = useAppSelector((state) => state.auth.token);
+  const language = useAppSelector((state) => state.preferences.language);
   const [guide, setGuide] = useState<GuideApiItem | null>(null);
   const [loading, setLoading] = useState(Boolean(params.id));
   const [bookingVisible, setBookingVisible] = useState(false);
@@ -37,7 +39,7 @@ const GuideDetails = () => {
     }
 
     guidesApi
-      .getById(params.id)
+      .getById(params.id, languageToCode(language))
       .then((payload) => {
         if (mounted) {
           setGuide(payload);
@@ -57,7 +59,7 @@ const GuideDetails = () => {
     return () => {
       mounted = false;
     };
-  }, [params.id]);
+  }, [language, params.id]);
 
   const parsedTags = useMemo(() => {
     if (!params.tags || typeof params.tags !== 'string') {

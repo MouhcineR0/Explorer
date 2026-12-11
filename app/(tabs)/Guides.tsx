@@ -12,7 +12,7 @@ const Guides = () => {
   const router = useRouter();
   const [search, setSearch] = useState('');
   const [selectedInterest, setSelectedInterest] = useState('All');
-  const [selectedLanguage, setSelectedLanguage] = useState('English');
+  const [selectedLanguage, setSelectedLanguage] = useState('All Languages');
   const [selectedCity, setSelectedCity] = useState('All Cities');
   const [selectedGender, setSelectedGender] = useState('All');
   const [languageDropdownOpen, setLanguageDropdownOpen] = useState(false);
@@ -24,7 +24,7 @@ const Guides = () => {
   const appLanguage = useAppSelector((state) => state.preferences.language);
 
   const interests = ['All', 'History', 'Food Tours', 'Adventure', 'Nature', 'Culture'];
-  const languages = ['English', 'French', 'Spanish', 'Arabic', 'German', 'Italian'];
+  const languages = ['All Languages', 'English', 'French', 'Spanish', 'Arabic', 'German', 'Italian'];
   const cities = ['All Cities', 'Marrakech', 'Casablanca', 'Fes', 'Rabat', 'Tangier', 'Chefchaouen', 'Essaouira', 'Agadir'];
   const genders = ['All', 'Male', 'Female'];
 
@@ -35,7 +35,7 @@ const Guides = () => {
       .list({
         limit: 20,
         search: search || undefined,
-        language: selectedLanguage === 'English' ? undefined : selectedLanguage,
+        language: selectedLanguage === 'All Languages' ? undefined : selectedLanguage,
         specialty: selectedInterest === 'All' ? undefined : selectedInterest,
         city: selectedCity === 'All Cities' ? undefined : selectedCity,
         lang: languageToCode(appLanguage),

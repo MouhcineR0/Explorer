@@ -3,6 +3,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Animated as RNAnimated, Image, Modal, Pressable, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
+import { languageToCode } from '../i18n';
 import { experienceDetailsApi, toFeaturedExperience } from '../services/api';
 import { useAppDispatch, useAppSelector } from '../store';
 import { createExperienceBooking } from '../store/slices/bookingsSlice';
@@ -13,6 +14,8 @@ const FeaturedDetails = () => {
   const { id, title, category, description, price, location, image, color } = useLocalSearchParams();
   const dispatch = useAppDispatch();
   const { token } = useAppSelector((state) => state.auth);
+  const language = useAppSelector((state) => state.preferences.language);
+  const code = languageToCode(language);
   const [experience, setExperience] = useState(() =>
     toFeaturedExperience({ id, title, category, description, price, location, image, color }),
   );
@@ -35,7 +38,7 @@ const FeaturedDetails = () => {
     }
 
     experienceDetailsApi
-      .getById(id)
+      .getById(id, code)
       .then((payload) => {
         if (mounted) {
           setExperience(toFeaturedExperience(payload));
@@ -61,7 +64,7 @@ const FeaturedDetails = () => {
     return () => {
       mounted = false;
     };
-  }, [category, color, description, id, image, location, price, title]);
+  }, [category, code, color, description, id, image, location, price, title]);
 
   useEffect(() => {
     if (bookingVisible) {

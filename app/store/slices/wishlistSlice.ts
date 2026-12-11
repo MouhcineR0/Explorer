@@ -1,5 +1,6 @@
 import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { REHYDRATE } from 'redux-persist';
+import { languageToCode } from '../../i18n';
 import { FeaturedExperience } from '../../data/featuredExperiences';
 import { toFeaturedExperience, wishlistApi } from '../../services/api';
 import { logError, USER_ERROR_MESSAGES } from '../../utils/errorHandling';
@@ -33,14 +34,14 @@ const resetWishlist = (state: WishlistState, ownerId: string | null = null) => {
 export const fetchWishlist = createAsyncThunk(
   'wishlist/fetchWishlist',
   async (_, { getState, rejectWithValue }) => {
-    const { token, user } = (getState() as RootState).auth;
+    const { auth: { token, user }, preferences } = getState() as RootState;
 
     try {
       if (!token) {
         return { items: [], userId: null };
       }
 
-      const payload = await wishlistApi.list(token);
+      const payload = await wishlistApi.list(token, languageToCode(preferences.language));
       return {
         items: payload.map((item, index) => toFeaturedExperience(item.experience, index)),
         userId: user.id,
