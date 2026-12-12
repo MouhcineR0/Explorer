@@ -7,14 +7,14 @@ export function DownloadPanel() {
       <div className="download-art" aria-hidden="true"><img src="/images/zelij.png" alt="" loading="lazy" /></div>
       <div className="download-copy">
         <h2 id="download-title">Keep Morocco<br /><em>in your pocket.</em></h2>
-        <p>{DOWNLOAD_URL ? 'Take Explorer with you on Android.' : 'Explorer is coming to Android.'}</p>
+        <p>{DOWNLOAD_URL ? 'Take DestIno with you on Android.' : 'DestIno is coming to Android.'}</p>
         <p className="languages"><Icon name="globe" size={18} />English · Français · Español · <span lang="ar">العربية</span></p>
         <div className="download-actions">
           {DOWNLOAD_URL && <a className="button button-light" href={DOWNLOAD_URL} target="_blank" rel="noreferrer"><Icon name="download" size={18} />Download for Android</a>}
           <a href="#tour" className={DOWNLOAD_URL ? 'button button-ghost-light' : 'button button-light'}><Icon name="play" size={16} />Back to the app tour</a>
         </div>
       </div>
-      <a className="source-link" href={SOURCE_URL} target="_blank" rel="noreferrer"><Icon name="github" size={19} />View Explorer on GitHub<span aria-hidden="true">↗</span></a>
+      <a className="source-link" href={SOURCE_URL} target="_blank" rel="noreferrer"><Icon name="github" size={19} />View DestIno on GitHub<span aria-hidden="true">↗</span></a>
     </section>
   );
 }

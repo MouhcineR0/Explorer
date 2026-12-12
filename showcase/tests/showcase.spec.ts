@@ -3,6 +3,9 @@ import { expect, test } from '@playwright/test';
 test('showcase links lead to the app tour without a reservation flow', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
+  await expect(page).toHaveTitle(/^DestIno/);
+  await expect(page.getByRole('link', { name: 'DestIno home' })).toHaveText('DestIno');
+  await expect(page.locator('footer')).toContainText('“Ino” means “mine” in Amazigh');
   await expect(page.locator('main > section')).toHaveCount(4);
   await expect(page.locator('#preview, a[href="#preview"]')).toHaveCount(0);
   await page.getByRole('link', { name: 'Take the app tour', exact: true }).click();
@@ -56,7 +59,7 @@ for (const width of [360, 768, 1440]) {
   });
 }
 
-test('reduced motion is respected and no Explorer API requests are made', async ({ page }) => {
+test('reduced motion is respected and no mobile API requests are made', async ({ page }) => {
   const apiRequests: string[] = [];
   page.on('request', (request) => {
     if (request.url().includes('/api/v1')) {

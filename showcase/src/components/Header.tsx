@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Icon } from './Icon';
 import { DOWNLOAD_URL, SOURCE_URL } from '../data/site';
 
-export function Header() {
+export function Header({ night, onToggleTheme }: { night: boolean; onToggleTheme: () => void }) {
   const [open, setOpen] = useState(false);
   return (
     <header className="site-header" onKeyDown={event => {
@@ -13,8 +13,8 @@ export function Header() {
     }} onBlur={event => {
       if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
     }}>
-      <a className="wordmark" href="#top" aria-label="Explorer home" onClick={() => setOpen(false)}>
-        <Icon name="compass" size={37} />Explorer
+      <a className="wordmark" href="#top" aria-label="DestIno home" onClick={() => setOpen(false)}>
+        <Icon name="compass" size={37} /><span translate="no">Dest<span>Ino</span></span>
       </a>
       <button className="menu-toggle" type="button" aria-expanded={open} aria-controls="navigation"
         onClick={() => setOpen(!open)}>{open ? 'Close' : 'Menu'}<Icon name={open ? 'close' : 'menu'} /></button>
@@ -23,9 +23,15 @@ export function Header() {
         <a href="#screens">Screens</a>
         <a href="#download">Get the app</a>
       </nav>
-      <a className="header-link" href={DOWNLOAD_URL ?? SOURCE_URL} target="_blank" rel="noreferrer">
-        <Icon name={DOWNLOAD_URL ? 'download' : 'github'} size={18} />{DOWNLOAD_URL ? 'Download' : 'GitHub'}<span aria-hidden="true">↗</span>
-      </a>
+      <div className="header-actions">
+        <button type="button" className="theme-toggle" aria-label="Desert night mode" aria-pressed={night}
+          title={night ? 'Switch to daylight' : 'Switch to desert night'} onClick={() => { setOpen(false); onToggleTheme(); }}>
+          <Icon name={night ? 'sun' : 'moon'} size={21} />
+        </button>
+        <a className="header-link" href={DOWNLOAD_URL ?? SOURCE_URL} target="_blank" rel="noreferrer">
+          <Icon name={DOWNLOAD_URL ? 'download' : 'github'} size={18} />{DOWNLOAD_URL ? 'Download' : 'GitHub'}<span aria-hidden="true">↗</span>
+        </a>
+      </div>
     </header>
   );
 }

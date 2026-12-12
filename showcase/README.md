@@ -1,6 +1,8 @@
-# Explorer showcase
+# DestIno showcase
 
-A standalone, frontend-only product showcase for the Explorer mobile app. It includes an editorial landing page, product tour, accessible screen gallery, and a download area. It does not connect to the mobile app, Express, PostgreSQL, Expo, Supabase, or any API.
+DestIno is the app developed through the Explorer program. Its name combines “Dest” from “destination” with “Ino,” meaning “mine” in Amazigh.
+
+A standalone, frontend-only product showcase for the DestIno mobile app. It includes an editorial landing page, product tour, accessible screen gallery, and a download area. It does not connect to the mobile app, Express, PostgreSQL, Expo, Supabase, or any API.
 
 ## Run locally
 
@@ -31,6 +33,10 @@ npm run test:e2e
 ```
 
 The tests cover scroll-driven phone transitions, manual tour navigation, mobile navigation, landscape changes, gallery scrolling, keyboard shortcuts, real-capture loading, gallery focus restoration, reduced motion, API independence, and horizontal overflow at 320, 360, 768, 1024, and 1440 pixels. Review captures are available in `review/desktop-1440.png`, `review/tablet-768.png`, and `review/mobile-360.png`.
+
+## Desert night
+
+The sun or moon button in the header switches between daylight and desert night. The site follows the system color scheme until a visitor chooses a theme. It saves that choice locally when browser storage is available. The moonlit Sahara is an AI-generated variation of the original scene. App screenshots keep their original colors.
 
 ## App tour
 

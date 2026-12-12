@@ -10,7 +10,7 @@ const LoadingScreen: React.FC = () => {
       </View>
 
       <View style={styles.footer}>
-        <Text style={styles.footerText}>Explorer Copyright 2026</Text>
+        <Text style={styles.footerText}>DestIno · © 2026</Text>
       </View>
     </View>
   );

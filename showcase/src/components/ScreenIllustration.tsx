@@ -34,7 +34,7 @@ export function ScreenIllustration({ variant, className = '' }: { variant: Scree
     <div className={`screen-illustration ${className}`} aria-hidden="true">
       {(variant === 'home' || variant === 'featured') && (
         <div className="illustration-page">
-          <AppChrome title="Explorer" />
+          <AppChrome title="DestIno" />
           <div className="home-photo-wrap">
             <img className="illustration-hero" src="/images/chefchaouen-800.jpg" alt="" />
             <span className="photo-badge">TOP DESTINATION</span>

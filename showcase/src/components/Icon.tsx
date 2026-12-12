@@ -1,4 +1,4 @@
-type IconName = 'play' | 'menu' | 'grid' | 'arrow' | 'bookmark' | 'calendar' | 'check' | 'chevron' | 'close' | 'compass' | 'download' | 'github' | 'globe' | 'heart' | 'home' | 'map-pin' | 'search' | 'user';
+type IconName = 'sun' | 'moon' | 'play' | 'menu' | 'grid' | 'arrow' | 'bookmark' | 'calendar' | 'check' | 'chevron' | 'close' | 'compass' | 'download' | 'github' | 'globe' | 'heart' | 'home' | 'map-pin' | 'search' | 'user';
 
 export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   const common = {
@@ -14,6 +14,8 @@ export function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   };
 
   const paths: Record<IconName, React.ReactNode> = {
+    sun: <><circle cx="12" cy="12" r="4.5" /><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2" /></>,
+    moon: <><path d="M20.8 14.3A9.2 9.2 0 0 1 9.7 3.2a9.2 9.2 0 1 0 11.1 11.1Z" /><path d="M17 2v6m-3-3h6" /></>,
     menu: <path d="M3 7h18M3 17h18" />,
     grid: <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" />,
     play: <path fill="currentColor" d="M6 4v16l14-8Z" />,

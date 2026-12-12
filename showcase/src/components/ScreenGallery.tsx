@@ -88,7 +88,7 @@ export function ScreenGallery() {
       >
         <div className="dialog-content">
           <div className="dialog-header">
-            <div><span>EXPLORER / SCREEN TOUR</span><h3 id="gallery-dialog-title" aria-live="polite">{selected.title}</h3></div>
+            <div><span>DestIno / SCREEN TOUR</span><h3 id="gallery-dialog-title" aria-live="polite">{selected.title}</h3></div>
             <button type="button" className="icon-button" aria-label="Close screen preview" onClick={() => dialogRef.current?.close()}><Icon name="close" size={22} /></button>
           </div>
           <div className="dialog-screen">

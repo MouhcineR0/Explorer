@@ -5,6 +5,11 @@
 .site-header { position: absolute; z-index: 3; inset: 0 var(--gutter) auto; height: 94px; display: flex; align-items: center; justify-content: space-between; }
 .wordmark, .main-nav, .header-link, .scenic-controls, .place, .hero-actions, .hero-kicker, .scene-count { display: flex; align-items: center; }
 .wordmark { gap: 7px; font-size: 29px; letter-spacing: -.055em; font-weight: 730; }
+.wordmark > span > span { color: #ffb474; }
+.brand-story { max-width: 680px; text-wrap: pretty; }
+.brand-story strong { color: var(--ink); }
+.brand-story span { display: block; margin-top: 6px; font-size: 13px; }
+.site-footer a { flex-shrink: 0; }
 .wordmark svg { color: #ff944d; stroke-width: 2; }
 .main-nav { gap: clamp(22px,3vw,48px); font-size: 15px; font-weight: 550; }
 .main-nav a { padding: 10px 0; }

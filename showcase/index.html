@@ -3,16 +3,29 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f7f2e8" />
-    <meta name="description" content="Discover Explorer, a mobile field guide to stays, local guides, SIM cards, and trips across Morocco." />
+    <meta name="theme-color" content="#fcfbf8" />
+    <meta name="description" content="Discover DestIno, a mobile field guide to stays, local guides, SIM cards, and trips across Morocco." />
     <link rel="icon" type="image/png" href="/images/icon.png" />
-    <link rel="preload" as="image" href="/images/sahara.jpg" />
-    <meta property="og:title" content="Explorer — Morocco, your way." />
-    <meta property="og:description" content="Tour the Explorer mobile app and see how it brings Moroccan stays, local guides, and trip details together." />
+    <script>
+      // Resolve the first frame before the stylesheet and hero image load.
+      let night = matchMedia('(prefers-color-scheme: dark)').matches;
+      try {
+        const saved = localStorage.getItem('explorer-theme');
+        if (saved === 'dark' || saved === 'light') night = saved === 'dark';
+      } catch { /* Storage may be disabled. */ }
+      document.documentElement.dataset.theme = night ? 'dark' : 'light';
+      const preload = document.createElement('link');
+      preload.rel = 'preload';
+      preload.as = 'image';
+      preload.href = night ? '/images/sahara-night.jpg' : '/images/sahara.jpg';
+      document.head.append(preload);
+    </script>
+    <meta property="og:title" content="DestIno — Morocco, your way." />
+    <meta property="og:description" content="Tour the DestIno mobile app and see how it brings Moroccan stays, local guides, and trip details together." />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="/images/sahara.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
-    <title>Explorer — Find your way through Morocco</title>
+    <title>DestIno — Find your way through Morocco</title>
   </head>
   <body>
     <div id="root"></div>

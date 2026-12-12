@@ -98,10 +98,10 @@ export default function User() {
       ? `${user.firstname[0]}${user.lastname[0]}`.toUpperCase()
       : '?';
 
-  const fullName = isLoggedIn && user.firstname ? `${user.firstname} ${user.lastname ?? ''}`.trim() : 'Explorer User';
+  const fullName = isLoggedIn && user.firstname ? `${user.firstname} ${user.lastname ?? ''}`.trim() : 'DestIno User';
 
   const memberSince = useMemo(() => {
-    return isLoggedIn ? 'Explorer Member' : 'Guest';
+    return isLoggedIn ? 'DestIno Member' : 'Guest';
   }, [isLoggedIn]);
 
   const appVersion = Constants.expoConfig?.version ?? '1.0.0';
@@ -297,7 +297,7 @@ export default function User() {
             <View style={styles.menuIcon}>
               <Ionicons name="information-circle-outline" size={22} color="#0F3D5E" />
             </View>
-            <Text style={styles.menuLabel}>About Explorer</Text>
+            <Text style={styles.menuLabel}>About DestIno</Text>
             <Ionicons name="chevron-forward" size={18} color="#9CA3AF" />
           </Pressable>
         </Animated.View>
@@ -405,8 +405,8 @@ export default function User() {
             <View style={styles.aboutLogo}>
               <MaterialCommunityIcons name="compass-outline" size={34} color="#fff" />
             </View>
-            <Text style={styles.aboutTitle}>Explorer</Text>
-            <Text style={styles.aboutSubtitle}>Discover Morocco with trusted guides, stays, and agencies.</Text>
+            <Text style={styles.aboutTitle}>DestIno</Text>
+            <Text style={styles.aboutSubtitle}>DestIno means “my destination.” Dest comes from destination, and Ino means “mine” in Amazigh.</Text>
 
             <View style={styles.versionBadge}>
               <Text style={styles.versionLabel}>App version</Text>
