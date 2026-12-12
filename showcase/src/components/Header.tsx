@@ -20,7 +20,6 @@ export function Header() {
         onClick={() => setOpen(!open)}>{open ? 'Close' : 'Menu'}<Icon name={open ? 'close' : 'menu'} /></button>
       <nav id="navigation" className="main-nav" data-open={open} aria-label="Main navigation" onClick={() => setOpen(false)}>
         <a href="#tour">App tour</a>
-        <a href="#preview">Live demo</a>
         <a href="#screens">Screens</a>
         <a href="#download">Get the app</a>
       </nav>

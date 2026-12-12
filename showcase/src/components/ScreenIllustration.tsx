@@ -1,6 +1,12 @@
 import type { ScreenVariant } from '../data/screens';
-import { stays } from '../data/stays';
 import { Icon } from './Icon';
+
+const illustratedStay = {
+  title: 'Desert Glamping',
+  location: 'Agafay Desert, Morocco',
+  image: '/images/desert.jpg',
+  description: 'Spend a night under the stars in Agafay.',
+};
 
 function AppChrome({ title }: { title: string }) {
   return (
@@ -17,8 +23,8 @@ function AppChrome({ title }: { title: string }) {
 function StayRow({ compact = false }: { compact?: boolean }) {
   return (
     <div className={`mini-stay ${compact ? 'mini-stay-compact' : ''}`}>
-      <img src={stays[0].image} alt="" />
-      <div><strong>{stays[0].title}</strong><span>{stays[0].location}</span><b>From $120 per guest per night</b></div>
+      <img src={illustratedStay.image} alt="" />
+      <div><strong>{illustratedStay.title}</strong><span>{illustratedStay.location}</span><b>From $120 per guest per night</b></div>
     </div>
   );
 }
@@ -72,13 +78,13 @@ export function ScreenIllustration({ variant, className = '' }: { variant: Scree
 
       {variant === 'experience' && (
         <div className="illustration-page">
-          <img className="detail-photo" src={stays[0].image} alt="" />
+          <img className="detail-photo" src={illustratedStay.image} alt="" />
           <div className="detail-content">
             <span className="mock-eyebrow">POPULAR</span>
-            <h3>{stays[0].title}</h3>
-            <span className="mock-location"><Icon name="map-pin" size={13} />{stays[0].location}</span>
+            <h3>{illustratedStay.title}</h3>
+            <span className="mock-location"><Icon name="map-pin" size={13} />{illustratedStay.location}</span>
             <h4>About this experience</h4>
-            <p>{stays[0].description}</p>
+            <p>{illustratedStay.description}</p>
             <div className="mock-price"><span>Starting from</span><strong>$120<small>/night</small></strong></div>
             <span className="mock-primary">Book now</span>
           </div>
@@ -99,7 +105,7 @@ export function ScreenIllustration({ variant, className = '' }: { variant: Scree
           <AppChrome title="Bookings" />
           <p className="orders-subtitle">Track your upcoming travel plans.</p>
           <div className="order-card">
-            <div><strong>{stays[0].title}</strong><span>{stays[0].location}</span></div>
+            <div><strong>{illustratedStay.title}</strong><span>{illustratedStay.location}</span></div>
             <b className="pending-badge">Pending</b>
             <hr />
             <span><Icon name="calendar" size={14} />12–13 June 2027</span>

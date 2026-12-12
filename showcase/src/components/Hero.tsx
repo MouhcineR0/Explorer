@@ -18,9 +18,9 @@ export function Hero() {
       <div className="hero-copy">
         <p className="hero-kicker"><span />Your Morocco travel app</p>
         <h1 id="hero-title">Morocco,<br /><em>your way.</em></h1>
-        <p className="hero-intro">Find unique stays, meet local guides, and keep every booking in one place with Explorer.</p>
+        <p className="hero-intro">Explore Morocco with one app for unique stays, local guides, and all your trip details.</p>
         <div className="hero-actions">
-          <a className="button" href="#preview"><Icon name="play" size={17} />Try the app preview</a>
+          <a className="button" href="#tour"><Icon name="play" size={17} />Take the app tour</a>
           <a className="button" href="#screens"><Icon name="grid" size={17} />View screens</a>
         </div>
       </div>

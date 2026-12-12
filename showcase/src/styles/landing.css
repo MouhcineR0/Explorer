@@ -51,14 +51,13 @@ h1 em, h2 em { font-family: 'Instrument Serif', Georgia, serif; font-style: ital
 .place { margin-left: auto; font-weight: 550; font-size: 14px; gap: 8px; }
 
 .section-heading h2, .download-copy h2 { font-weight: 650; letter-spacing: -.06em; }
-.tour-stage, .preview-workspace, .gallery-image-wrap, .download-panel, .screen-dialog { border-radius: 26px; }
+.tour-stage, .gallery-image-wrap, .download-panel, .screen-dialog { border-radius: 26px; }
 .tour-stage { background: linear-gradient(#14253022,#112027b8), url('/images/chefchaouen-800.jpg') center/cover; }
 .tour-caption, .tour-caption > span { color: white; font-size: 14px; }
 .tour-caption { border-color: #ffffff78; }
-.tour-step-copy strong, .preview-view-heading h3, .preview-stay-body h4, .gallery-item figcaption > span { font-weight: 620; letter-spacing: -.04em; }
-.tour-step-copy > span, .gallery-item figcaption p, .site-footer, .preview-stay-body > p { font-size: 14px; }
-.tour-step:hover, .preview-tabs button:hover { color: var(--terracotta); }
-.preview-stay-card, .preview-detail-image { border-radius: 17px; }
+.tour-step-copy strong, .gallery-item figcaption > span { font-weight: 620; letter-spacing: -.04em; }
+.tour-step-copy > span, .gallery-item figcaption p, .site-footer { font-size: 14px; }
+.tour-step:hover { color: var(--terracotta); }
 .gallery-item figcaption { border: none; }
 .gallery-item figcaption small { font-size: 10px; }
 .gallery-trigger:focus-visible { outline-offset: -5px; }
@@ -103,7 +102,6 @@ body:has(dialog[open]) { overflow: hidden; }
   .place { font-size: 12px; gap: 5px; }
   .tour-grid { grid-template-columns: minmax(0,1fr); }
   .tour-phone { max-width: 100%; }
-  .preview-tabs button { padding-inline: 6px; justify-content: center; gap: 3px; }
 }
 @media (max-width: 380px) {
   .hero-actions a { padding-inline: 10px; font-size: 12px; }
@@ -114,24 +112,8 @@ body:has(dialog[open]) { overflow: hidden; }
   .hero-device:hover { transform: rotate(6deg); }
 }
 
-.essential-options, .rail-controls, .languages { display: flex; align-items: center; gap: 10px; }
-.essential-options { margin-bottom: 22px; }
-.essential-options button {
-  display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 18px; min-height: 44px;
-  background: transparent; border: 1px solid var(--line); border-radius: 30px; font-weight: 600; font-size: 14px;
-}
-.essential-options button:hover, .rail-controls button:enabled:hover { background: #eee8dd; }
-.essential-options button[aria-pressed="true"] { background: var(--ink); color: white; }
-.essential { padding: clamp(18px,3vw,42px); border-radius: 18px; background: #e1eeea; }
-.essential:nth-child(even) { background: #faeadb; }
-.essential h4 { margin: 12px 0; font-size: 25px; letter-spacing: -.04em; }
-.essential p, .sample-hint { color: var(--ink-soft); margin-top: 16px; }
-.sample-hint { font-size: 14px; }
-.preview-view-heading { flex-wrap: wrap; }
-.preview-view-heading select { font: inherit; border: 1px solid var(--line); border-radius: 12px; padding: 10px; background: white; color: var(--ink); }
-.preview-panel { scroll-margin-top: 72px; }
-.preview-panel:focus-visible { outline-offset: -4px; }
-.preview-category, .preview-detail-copy > small { font-size: 12px; }
+.rail-controls, .languages { display: flex; align-items: center; gap: 10px; }
+.rail-controls button:enabled:hover { background: #eee8dd; }
 .gallery-heading { margin-bottom: 18px; }
 .rail-controls { justify-content: end; margin-bottom: 18px; }
 .rail-controls button:first-child svg { transform: rotate(180deg); }
@@ -144,13 +126,62 @@ body:has(dialog[open]) { overflow: hidden; }
   .gallery-grid { grid-auto-columns: calc((100% - 24px)/2); }
 }
 @media (max-width: 760px) {
-  .preview-stay-grid { grid-template-columns: 1fr; }
-  .essential-options { gap: 6px; }
-  .essential-options button { font-size: 12px; padding: 8px; flex: 1 0 auto; }
-  .essential-options svg { display: none; }
-  .preview-window-bar { min-height: 48px; }
-  .preview-window-bar button { min-height: 44px; border: none; font-size: 13px; }
-  .preview-view-heading h3 { line-height: 1.15; }
   .download-copy .languages { display: block; font-size: 13px !important; }
   .languages svg { vertical-align: middle; margin-right: 6px; }
+}
+
+/* The phone stays in place while each screen slides behind its bezel. */
+.tour-display { position: relative; height: 100%; overflow: hidden; border-radius: 28px; background: #f8f5ef; }
+.tour-slide { position: absolute; inset: 0; transition: transform 460ms cubic-bezier(.22,.7,.2,1), opacity 300ms; }
+.tour-slide[data-position="before"] { transform: translateX(-85%); opacity: 0; }
+.tour-slide[data-position="after"] { transform: translateX(85%); opacity: 0; }
+.tour-slide .phone-capture { border-radius: 0; }
+.tour-slide .screen-illustration { min-height: 0; }
+.tour-progress { display: none; }
+.tour-stage { position: relative; overflow: hidden; }
+.tour-caption { min-height: 4.7em; }
+
+@media (prefers-reduced-motion: no-preference) and (min-height: 650px) {
+  .tour-track::after { content: ''; display: block; height: 115svh; }
+  .tour {
+    position: sticky; top: 0; min-height: 100svh; padding-block: 3svh;
+    display: grid; grid-template-columns: 5fr 6fr; column-gap: 5vw; align-content: center;
+  }
+  .tour-grid { display: contents; }
+  .tour-stage { grid-area: 1 / 2 / 3 / 3; padding: 4svh 6% 2.5svh; align-self: center; }
+  .tour .section-heading { align-self: end; margin-bottom: 3svh; }
+  .tour-controls { align-self: start; }
+  .tour-step { padding-block: min(2.3svh, 24px); }
+  .tour-description { min-height: 4.8em; margin-top: 2.6svh; }
+  .tour-phone {
+    height: min(64svh, 590px); width: auto; aspect-ratio: 0.5;
+    transform: perspective(1100px) rotateY(calc(12deg - var(--progress, 0) * 24deg))
+      rotateZ(calc(-3deg + var(--progress, 0) * 6deg));
+  }
+  .tour-caption { margin-top: 3svh; padding-top: 1.5svh; line-height: 1.45; }
+  .tour-progress { display: block; position: absolute; inset: auto 0 0; height: 4px; background: #ffffff40; }
+  .tour-progress::after {
+    content: ''; display: block; height: 100%; background: #ff944d;
+    transform: scaleX(var(--progress, 0)); transform-origin: left;
+  }
+  @media (max-width: 999px) {
+    .tour-step { grid-template-columns: 21px 1fr auto; gap: 8px; }
+    .tour-step-copy strong { font-size: 21px; }
+    .tour-step-copy > span { font-size: 13px; }
+    .tour-phone { height: min(62svh, 50vw, 550px); }
+  }
+  @media (max-width: 760px) {
+    .tour { grid-template-columns: 1fr; padding-block: 2svh; }
+    .tour .section-heading { margin-bottom: 1.5svh; }
+    .tour .section-heading h2 { font-size: clamp(24px, 7vw, 39px); text-align: center; }
+    .tour .eyebrow, .tour h2 br, .tour-step svg, .tour-step-copy > span, .tour-caption { display: none; }
+    .tour-controls { display: grid; grid-template-columns: repeat(3, 1fr); }
+    .tour-step { display: flex; flex-direction: column; gap: 4px; text-align: center; padding: 7px 4px 11px; }
+    .tour-step-copy strong { font-size: 14px; line-height: 1.25; text-wrap: balance; }
+    .tour-step.active { color: var(--cobalt); }
+    .tour-description { grid-column: 1 / -1; margin: 1.8svh auto; text-align: center; line-height: 1.45; font-size: 14px; min-height: 4.35em; }
+    .tour-stage { grid-area: auto; padding-block: 3svh; }
+    .tour-phone { height: min(55svh, 118vw, 560px); padding: 5px; border-radius: 29px; }
+    .tour-display { border-radius: 22px; }
+  }
 }

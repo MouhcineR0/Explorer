@@ -19,7 +19,7 @@ test('responsive layouts render with all imagery and self-hosted fonts', async (
   }
 });
 
-test('mobile navigation, scenery, guide filters, SIM plans and replay', async ({ page }) => {
+test('mobile navigation, scenery and screen gallery', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
@@ -29,16 +29,8 @@ test('mobile navigation, scenery, guide filters, SIM plans and replay', async ({
   await button('Previous landscape').click();
   await expect(page.locator('.place')).toContainText('Merzouga');
   await button('Menu').click();
-  await page.getByRole('link', { name: 'Live demo' }).click();
-  await expect(page).toHaveURL(/#preview$/);
-  await button('Guides').click();
-  await page.getByLabel('Guide language').selectOption('Spanish');
-  await expect(page.locator('.essential')).toHaveCount(1);
-  await expect(page.locator('.essential')).toContainText('Salma');
-  await button('SIM cards').click();
-  await expect(page.locator('.essential')).toHaveCount(2);
-  await button('Replay the preview').click();
-  await expect(button('Stays')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('link', { name: 'Screens', exact: true }).click();
+  await expect(page).toHaveURL(/#screens$/);
   await button('Scroll gallery right').click();
   await expect(button('Scroll gallery left')).toBeEnabled();
   await button('View Featured Stays preview at reading size').click();
