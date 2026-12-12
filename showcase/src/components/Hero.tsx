@@ -1,38 +1,54 @@
 import { useState } from 'react';
+import { screens } from '../data/screens';
 import { Icon } from './Icon';
 
-const scenes = [
-  { image: 'sahara.jpg', place: 'Merzouga', region: 'Sahara Desert' },
-  { image: 'chefchaouen-1600.jpg', place: 'Chefchaouen', region: 'Rif Mountains' },
-  { image: 'dome.jpg', place: 'Forest Dome', region: 'Chefchaouen' },
+const features = [
+  {
+    id: 'home', name: 'Explore', image: 'oasis',
+    copy: 'Find a place to stay, meet local guides, and keep your bookings together in DestIno.',
+  },
+  {
+    id: 'featured', name: 'Experiences', image: 'chefchaouen-1600',
+    copy: 'From Chefchaouen to the Atlas Mountains, save the experiences you want to come back to.',
+  },
+  {
+    id: 'experience', name: 'Stays', image: 'dome',
+    copy: 'Look inside the Forest Dome, check the nightly rate, and see what’s included before you book.',
+  },
 ];
 
 export function Hero({ night }: { night: boolean }) {
-  const [index, setIndex] = useState(0);
-  const scene = scenes[index];
-  const image = night && index === 0 ? 'sahara-night.jpg' : scene.image;
-  const move = (step: number) => setIndex(i => (i + step + scenes.length) % scenes.length);
+  const [active, setActive] = useState(0);
+  const current = features[active];
+  const image = night && active === 0 ? 'oasis-night' : current.image;
+  const move = (offset: number) => setActive(index => (index + offset + features.length) % features.length);
 
   return (
-    <section className="hero" aria-labelledby="hero-title">
-      <img className="landscape" key={image} src={'/images/' + image} alt="" fetchPriority="high" />
+    <section className="hero" aria-labelledby="hero-title" data-scene={current.id}>
+      <img className="landscape" key={image} src={'/images/' + image + '.jpg'} alt="" fetchPriority="high" />
       <div className="hero-copy">
-        <p className="hero-kicker"><span />Your Morocco travel app</p>
-        <h1 id="hero-title">Morocco,<br /><em>your way.</em></h1>
-        <p className="hero-intro">Discover unique stays and local guides across Morocco. Keep your trip details together with DestIno.</p>
-        <div className="hero-actions">
-          <a className="button" href="#tour"><Icon name="play" size={17} />Take the app tour</a>
-          <a className="button" href="#screens"><Icon name="grid" size={17} />View screens</a>
-        </div>
+        <h1 id="hero-title"><span>Morocco</span> in your pocket.</h1>
+        <p className="hero-intro" aria-live="polite">{current.copy}</p>
+        <a className="button tour-link" href="#tour"><Icon name="play" size={15} />Take the app tour</a>
       </div>
-      <a className="hero-device" href="#tour" aria-label="Take the DestIno app tour">
-        <img src="/screens/home.png" width="455" height="933" alt="DestIno home with Chefchaouen and trip essentials" fetchPriority="high" />
-      </a>
-      <div className="scenic-controls" role="group" aria-label="Moroccan landscapes">
-        <button type="button" aria-label="Previous landscape" onClick={() => move(-1)}><Icon name="arrow" /></button>
-        <button type="button" aria-label="Next landscape" onClick={() => move(1)}><Icon name="arrow" /></button>
-        <span className="scene-count" aria-hidden="true">0{index + 1}<span><i style={{ width: ((index + 1) / scenes.length * 100) + '%' }} /></span>03</span>
-        <span className="place" aria-live="polite" aria-atomic="true"><Icon name="map-pin" size={17} />{scene.place}, {scene.region}</span>
+      <div className="device-stage" role="group" aria-label="Explore DestIno screens">
+        {features.map((feature, index) => {
+          const screen = screens.find(item => item.id === feature.id)!;
+          const offset = (index - active + features.length) % features.length;
+          return (
+            <button key={feature.id} type="button" className="hero-device"
+              aria-label={feature.name} aria-pressed={index === active}
+              data-side={['center', 'right', 'left'][offset]}
+              onClick={() => setActive(index)}>
+              <img src={screen.assetPath ?? undefined} width="455" height="933" alt={screen.alt} />
+            </button>
+          );
+        })}
+      </div>
+      <div className="scene-controls">
+        <button type="button" aria-label="Previous landscape" onClick={() => move(-1)}><Icon name="arrow" size={19} /></button>
+        <span>{current.name}</span>
+        <button type="button" aria-label="Next landscape" onClick={() => move(1)}><Icon name="arrow" size={19} /></button>
       </div>
     </section>
   );

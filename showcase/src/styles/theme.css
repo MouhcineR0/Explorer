@@ -1,11 +1,3 @@
-.header-actions { display: flex; align-items: center; gap: 12px; }
-.theme-toggle {
-  display: grid; place-items: center; width: 46px; height: 46px; padding: 0;
-  border-radius: 50%; border: 1px solid #ffffff85; background: #23181338;
-  backdrop-filter: blur(10px); transition: color 180ms, background-color 180ms;
-}
-.theme-toggle:hover { color: #162f36; background: white; }
-
 :root[data-theme="dark"] {
   color-scheme: dark;
   --paper: #091322;
@@ -19,28 +11,10 @@
 }
 [data-theme="dark"] ::selection { color: #091322; background: #ffcc96; }
 [data-theme="dark"] .skip-link { color: var(--paper); }
-[data-theme="dark"] .hero { background: #030b18; }
-[data-theme="dark"] .hero::before {
-  background: linear-gradient(180deg,#03091680,transparent 28%,transparent 72%,#040c1bcc),
-    linear-gradient(90deg,#030b19bf,transparent 58%);
-}
-[data-theme="dark"] .landscape:not([src$="sahara-night.jpg"]) { filter: brightness(.55) saturate(.8); }
-[data-theme="dark"] .hero-device { box-shadow: inset 0 0 0 2px #363c48, 0 0 0 1px #050814, 8px 30px 52px #010713a8; }
-[data-theme="dark"] .hero h1 em { color: #ffddac; }
-[data-theme="dark"] .wordmark svg, [data-theme="dark"] .theme-toggle { color: var(--terracotta); }
-[data-theme="dark"] :is(.header-link,.menu-toggle,.theme-toggle,.scenic-controls button,.hero-actions a + a) {
-  background: #12284970; border-color: #c6dafa80;
-}
-[data-theme="dark"] :is(.header-link,.menu-toggle,.theme-toggle,.scenic-controls button,.hero-actions a + a):hover {
-  color: var(--paper); background: var(--ink);
-}
-[data-theme="dark"] .hero-actions a:first-child, [data-theme="dark"] .button-light {
-  background: var(--terracotta); color: var(--paper);
-}
-[data-theme="dark"] .hero-actions a:first-child:hover, [data-theme="dark"] .button-light:hover { background: #ffcf97; }
 [data-theme="dark"] .tour-stage {
-  background-image: linear-gradient(#10234277,#081326eb), url('/images/chefchaouen-800.jpg');
+  background-image: linear-gradient(#10234277,#081326eb), var(--backdrop);
 }
+[data-theme="dark"] .tour-stage[data-feature="orders"] { --backdrop: url('/images/sahara-night.jpg'); }
 [data-theme="dark"] .tour-progress::after { background: var(--terracotta); }
 [data-theme="dark"] .gallery-item .gallery-image-wrap, [data-theme="dark"] .dialog-screen {
   background: radial-gradient(ellipse at top, #254469, #111f36 85%);
@@ -56,19 +30,5 @@
 [data-theme="dark"] .download-copy h2 em { color: var(--terracotta); }
 [data-theme="dark"] .button-ghost-light { color: var(--ink); }
 
-@media (max-width: 760px) {
-  .header-actions { margin-left: auto; margin-right: 9px; }
-  .menu-toggle { order: 1; }
-  [data-theme="dark"] .main-nav[data-open="true"] { background: #101f35; border: 1px solid var(--line); }
-  [data-theme="dark"] .hero::before {
-    background: linear-gradient(#030b1955, #02091a55 55%, transparent 72%, #030b19ba);
-  }
-}
-@media (max-width: 380px) {
-  .menu-toggle { padding-inline: 11px; gap: 6px; }
-  .theme-toggle { width: 44px; height: 44px; }
-  .wordmark { font-size: 22px; gap: 4px; }
-}
-@media (max-width: 380px) {
-  [data-theme="dark"] .landscape[src$="sahara-night.jpg"] { object-position: 51.6% center; }
-}
+[data-theme="dark"] .button-light { color: var(--paper); background: var(--terracotta); }
+[data-theme="dark"] .button-light:hover { background: #ffcf97; }

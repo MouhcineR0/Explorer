@@ -1,1 +1,0 @@
-Real DestIno captures in use: home.png, home2.png, filter.png, guide-order.png, and experience.png. Wishlist and Orders still use intentional illustrated previews. Update src/data/screens.ts when adding or replacing captures; null manifest paths render illustrations instead of broken images.

@@ -6,7 +6,7 @@ export function DownloadPanel() {
     <section className="download-panel section-shell" id="download" aria-labelledby="download-title">
       <div className="download-art" aria-hidden="true"><img src="/images/zelij.png" alt="" loading="lazy" /></div>
       <div className="download-copy">
-        <h2 id="download-title">Keep Morocco<br /><em>in your pocket.</em></h2>
+        <h2 id="download-title">Get <em>DestIno.</em></h2>
         <p>{DOWNLOAD_URL ? 'Take DestIno with you on Android.' : 'DestIno is coming to Android.'}</p>
         <p className="languages"><Icon name="globe" size={18} />English · Français · Español · <span lang="ar">العربية</span></p>
         <div className="download-actions">

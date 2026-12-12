@@ -33,10 +33,9 @@ export function ScreenGallery() {
     <section className="screen-gallery section-shell" id="screens" aria-labelledby="screens-title">
       <div className="gallery-heading">
         <div className="section-heading">
-          <p className="eyebrow"><span>02</span>Inside the app</p>
-          <h2 id="screens-title">A closer look.<br /><em>Screen by screen.</em></h2>
+          <h2 id="screens-title">Inside <em>DestIno.</em></h2>
         </div>
-        <p>Explore five app screenshots and two illustrated previews. Select a screen to see it up close.</p>
+        <p>See how search, favorites, and bookings work in the app. Select any screen for a closer look.</p>
       </div>
 
       <div className="rail-controls">

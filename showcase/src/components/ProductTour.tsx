@@ -8,25 +8,25 @@ const steps: { id: ScreenVariant; number: string; title: string; kicker: string;
     id: 'experience',
     number: '01',
     title: 'Discover a stay',
-    kicker: 'Start somewhere memorable',
-    description: 'Browse distinctive stays, compare the details, and open the one that feels like your kind of trip.',
-    caption: 'From a first look to a place you can imagine calling home for the night.',
+    kicker: 'Compare stays and amenities',
+    description: 'See what the nightly rate covers, from meals to transport, before choosing your stay.',
+    caption: 'Forest Dome  ·  Chefchaouen',
   },
   {
     id: 'guide',
     number: '02',
     title: 'Find a local guide',
-    kicker: 'Travel with local context',
+    kicker: 'Filter by city, language, and interests',
     description: 'Explore guide profiles, spoken languages, cities, and specialties before making your choice.',
-    caption: 'A guide who matches your language, interests, and pace.',
+    caption: 'Guide search  ·  Languages and specialties',
   },
   {
     id: 'orders',
     number: '03',
     title: 'Keep track of a trip',
-    kicker: 'Everything in one place',
+    kicker: 'Check the status of your bookings',
     description: 'Save the stays you love and return to your orders to see what is pending and what is confirmed.',
-    caption: 'Less time searching through notes. More time looking forward to the journey.',
+    caption: 'Bookings  ·  Illustrated preview',
   },
 ];
 
@@ -98,8 +98,7 @@ export function ProductTour() {
     <section className="tour-track" ref={track} id="tour" aria-labelledby="tour-title">
       <div className="tour section-shell" ref={panel}>
         <div className="section-heading">
-          <p className="eyebrow"><span>01</span>App tour</p>
-          <h2 id="tour-title">One trip. <br /><em>Three simple steps.</em></h2>
+          <h2 id="tour-title">Plan your trip<br /> <em>with DestIno.</em></h2>
         </div>
         <div className="tour-grid">
           <div className="tour-controls" role="group" aria-label="Choose a product screen">
@@ -119,7 +118,7 @@ export function ProductTour() {
             ))}
             <p className="tour-description" aria-live="polite">{active.description}</p>
           </div>
-          <div className="tour-stage">
+          <div className="tour-stage" data-feature={active.id}>
             <div className="tour-screen-wrap" id="tour-screen">
               <div className="phone-frame tour-phone">
                 <div className="tour-display">
