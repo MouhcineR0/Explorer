@@ -14,10 +14,12 @@ export function Header({ night, onToggleTheme }: { night: boolean; onToggleTheme
       if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
     }}>
       <a className="wordmark" href="#top" aria-label="DestIno home" onClick={() => setOpen(false)}>
-        <svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true">
-          <path fill="currentColor" fillRule="evenodd" d="M20 0l6 6h8v8l6 6-6 6v8h-8l-6 6-6-6H6v-8l-6-6 6-6V6h8Zm10 10-14 6-6 14 14-6Z"/>
-          <circle cx="20" cy="20" r="2.4" fill="currentColor"/>
-        </svg><span translate="no">Dest<span>Ino</span></span>
+        <img
+          src={night ? '/images/destino-wordmark-dark.svg' : '/images/destino-wordmark.svg'}
+          alt="DestIno"
+          width="462"
+          height="100"
+        />
       </a>
       <button className="menu-toggle" type="button" aria-expanded={open} aria-controls="navigation"
         onClick={() => setOpen(!open)}>{open ? 'Close' : 'Menu'}<Icon name={open ? 'close' : 'menu'} /></button>

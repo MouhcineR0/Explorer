@@ -8,6 +8,7 @@ import { useTranslation } from '@/src/i18n';
 import { adminApi, AdminBookingApiItem, AdminStatsApiItem, AdminUserApiItem } from '@/src/services/api';
 import { useAppSelector } from '@/src/store';
 import { logError, simpleErrorMessage, USER_ERROR_MESSAGES } from '@/src/utils/errorHandling';
+import { showToast } from '@/src/utils/toast';
 
 const statusStyles: Record<AdminBookingApiItem['status'], { bg: string; text: string }> = {
   confirmed: { bg: '#DCFCE7', text: '#166534' },
@@ -62,7 +63,9 @@ export default function AdminDashboard() {
       setUsers(nextUsers);
     } catch (error) {
       logError(error, { area: 'AdminDashboard', action: 'loadDashboard' });
-      setErrorMessage(simpleErrorMessage(USER_ERROR_MESSAGES.adminLoad, error));
+      const message = simpleErrorMessage(USER_ERROR_MESSAGES.adminLoad, error);
+      setErrorMessage(message);
+      showToast(message, 'error', true);
     } finally {
       setLoading(false);
     }

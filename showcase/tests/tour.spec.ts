@@ -39,5 +39,8 @@ test('reduced motion keeps the tour manual', async ({ page }) => {
   await page.locator('.tour-step').last().click();
   await page.mouse.wheel(0, 400);
   await expect(page.locator('.tour-step').last()).toHaveAttribute('aria-pressed', 'true');
+  const bookings = page.locator('.tour-slide[data-position="current"] img');
+  await expect(bookings).toHaveAttribute('src', '/screens/order.png');
+  await expect.poll(() => bookings.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
   await expect(page.locator('.tour-phone')).toHaveCSS('transform', 'none');
 });

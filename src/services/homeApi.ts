@@ -8,7 +8,7 @@ import {
     HomeSlide,
     normalizeFeaturedExperiences,
 } from '../data/homeContent';
-import { logError } from '../utils/errorHandling';
+import { logAndUseFallback } from '../utils/errorHandling';
 import { fetchWithRetry } from './api';
 
 type HomePayload = {
@@ -112,12 +112,11 @@ export const fetchHomePayload = async (lang = 'en'): Promise<HomePayload> => {
       featured: normalizeFeaturedExperiences(featuredRes?.data ?? featuredRes),
     };
   } catch (error) {
-    logError(error, { area: 'homeApi', action: 'fetchHomePayload' });
-    return {
+    return logAndUseFallback(error, { area: 'homeApi', action: 'fetchHomePayload' }, {
       slides: fallbackSlides,
       services: fallbackServices,
       guideHighlight: fallbackGuideHighlight,
       featured: featuredExperiences,
-    };
+    });
   }
 };

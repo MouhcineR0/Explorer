@@ -1,13 +1,15 @@
 import { Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Image, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ToastModal } from '@/src/components/ToastHost';
+import { showToast } from '@/src/utils/toast';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { languageToCode } from '@/src/i18n';
-import { ApiUnavailableError, GuideApiItem, guidesApi } from '@/src/services/api';
+import { GuideApiItem, guidesApi } from '@/src/services/api';
 import { useAppDispatch, useAppSelector } from '@/src/store';
 import { createGuideBooking } from '@/src/store/slices/bookingsSlice';
-import { logAndUseFallback } from '@/src/utils/errorHandling';
+import { logAndUseFallback, logError } from '@/src/utils/errorHandling';
 
 const parseBookingTime = (input: string) => {
   const match = /^(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?$/.exec(input.trim());
@@ -54,11 +56,7 @@ const GuideDetails = () => {
       .catch((error) => {
         if (mounted) {
           setLoadFailed(true);
-          if (error instanceof ApiUnavailableError) {
-            console.info('[GuideDetails] Profile unavailable', error.status ?? error.message);
-          } else {
-            logAndUseFallback(error, { area: 'GuideDetails', action: 'getById', metadata: { id: params.id } }, null);
-          }
+          logAndUseFallback(error, { area: 'GuideDetails', action: 'getById', metadata: { id: params.id } }, null);
         }
       })
       .finally(() => {
@@ -88,7 +86,7 @@ const GuideDetails = () => {
       const value = JSON.parse(params.tags);
       return Array.isArray(value) ? value.map((item) => String(item)) : [];
     } catch (error) {
-      logAndUseFallback(error, { area: 'GuideDetails', action: 'parseTags' }, [] as string[]);
+      logError(error, { area: 'GuideDetails', action: 'parseTags' });
       return [] as string[];
     }
   }, [params.tags]);
@@ -131,27 +129,27 @@ const GuideDetails = () => {
     const guideId = guide?.id ?? (typeof params.id === 'string' ? params.id : '');
 
     if (!token) {
-      Alert.alert('Login required', 'Please log in before booking this guide.');
+      showToast('Please log in before booking this guide.');
       return;
     }
 
     if (!guideId) {
-      Alert.alert('Guide unavailable', 'This guide cannot be booked right now.');
+      showToast('This guide cannot be booked right now.');
       return;
     }
 
     if (!startDate || !endDate) {
-      Alert.alert('Missing dates', 'Please enter start and end dates.');
+      showToast('Please enter start and end dates.');
       return;
     }
 
     if (!isValidDateString(startDate) || !isValidDateString(endDate)) {
-      Alert.alert('Invalid format', 'Use YYYY-MM-DD or YYYY-MM-DD HH:mm in local time.');
+      showToast('Use YYYY-MM-DD or YYYY-MM-DD HH:mm in local time.');
       return;
     }
 
     if (parseBookingTime(endDate).getTime() < parseBookingTime(startDate).getTime()) {
-      Alert.alert('Invalid range', 'End date must be on or after start date.');
+      showToast('End date must be on or after start date.');
       return;
     }
 
@@ -166,9 +164,7 @@ const GuideDetails = () => {
 
       if (createGuideBooking.fulfilled.match(result)) {
         setBookingVisible(false);
-        Alert.alert('Booked', 'Your guide booking has been added to Orders.');
-      } else {
-        Alert.alert('Booking failed', (result.payload as string) || 'Please try again.');
+        showToast('Your guide booking has been added to Orders.', 'success');
       }
     } finally {
       setBookingSubmitting(false);
@@ -176,7 +172,7 @@ const GuideDetails = () => {
   };
 
   const handleUnavailableAction = (label: string) => {
-    Alert.alert('Unavailable', `${label} is not available yet.`);
+    showToast(`${label} is not available yet.`, 'info');
   };
 
   if (loadFailed || loading) {
@@ -265,7 +261,7 @@ const GuideDetails = () => {
       </Animated.View>
     </ScrollView>
 
-    <Modal visible={bookingVisible} animationType="slide" transparent>
+    <ToastModal visible={bookingVisible} animationType="slide" transparent>
       <View style={styles.modalOverlay}>
         <View style={styles.modalSheet}>
           <View style={styles.modalHeader}>
@@ -314,7 +310,7 @@ const GuideDetails = () => {
           </Pressable>
         </View>
       </View>
-    </Modal>
+    </ToastModal>
     </>
   );
 };

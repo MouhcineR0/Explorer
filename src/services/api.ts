@@ -1,5 +1,5 @@
 import { FeaturedExperience } from '../data/featuredExperiences';
-import { logError } from '../utils/errorHandling';
+import { logError, UserFacingError, USER_ERROR_MESSAGES } from '../utils/errorHandling';
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL;
 
@@ -171,18 +171,46 @@ export const configureAuthSessionHandlers = (handlers: AuthSessionHandlers) => {
   authSessionHandlers = handlers;
 };
 
-const extractErrorMessage = async (response: Response) => {
-  let message = `Request failed with status ${response.status}`;
-
-  try {
-    const payload = await response.json();
-    message = payload?.error?.message ?? message;
-  } catch {
-    // Keep fallback message.
-  }
-
-  return message;
+const fieldHints = {
+  firstname: 'Enter a first name with at least 2 characters.',
+  lastname: 'Enter a last name with at least 2 characters.',
+  email: 'Enter a valid email address.',
+  phone: 'Enter a phone number with 6 to 30 characters or leave it blank.',
+  avatarUrl: 'Enter a valid avatar URL, including https://, or leave it blank.',
+  currentPassword: 'Check your current password.',
+  newPassword: 'Use at least 8 characters and at most 72 bytes for your new password.',
+  guests: 'Choose between 1 and 100 guests.',
+  startDate: 'Check your start date and time.',
+  endDate: 'Check your end date and time.',
 };
+
+function responseError(path: string, status: number, detail: unknown, fields?: Record<string, unknown>) {
+  if (status === 400 && fields) {
+    for (const [field, hint] of Object.entries(fieldHints)) {
+      if (Array.isArray(fields[field]) && fields[field].length) return new UserFacingError(hint);
+    }
+    if (fields.password) {
+      return new UserFacingError(path.endsWith('/signup')
+        ? 'Use at least 8 characters and at most 72 bytes for your password.'
+        : 'Check your email and password.');
+    }
+  }
+  if (status === 401 && path.endsWith('/login')) return new UserFacingError('Incorrect email or password.');
+  if (status === 409 && path.endsWith('/signup')) return new UserFacingError('This email is already registered. Try signing in.');
+  if (status === 401 && detail === 'Current password is incorrect') return new UserFacingError('Your current password is incorrect.');
+  if (status === 400 && detail === 'New password must be different from the current password') {
+    return new UserFacingError('Choose a different password from your current one.');
+  }
+  if (status === 409 && path.includes('/bookings')) {
+    return new UserFacingError('These dates are unavailable or overlap another booking. Choose different dates.');
+  }
+  if (status === 400 && detail === 'startDate must be today or later') return new UserFacingError('Choose today or a later check-in date.');
+  if (status === 400 && detail === 'Guide bookings must start now or later') return new UserFacingError('Choose a future start time for your guide.');
+  if (status === 401) return new UserFacingError(USER_ERROR_MESSAGES.sessionExpired);
+  if (status === 403) return new UserFacingError('You do not have permission to do that.');
+  if (status === 413) return new UserFacingError('The information is too large to send. Shorten it and try again.');
+  return new Error(SIMPLE_REQUEST_ERROR);
+}
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -213,7 +241,7 @@ const isRuntimeErrorMessage = (message: string) =>
   message === TIMEOUT_ERROR_MESSAGE ||
   message === TEMPORARY_ERROR_MESSAGE;
 
-export class ApiUnavailableError extends Error {
+export class ApiUnavailableError extends UserFacingError {
   constructor(message: string, readonly status?: number) {
     super(message);
   }
@@ -243,7 +271,9 @@ export const fetchWithRetry = async (url: string, init?: RequestInit) => {
       lastErrorMessage = TEMPORARY_ERROR_MESSAGE;
 
       if (attempt === maxAttempts - 1) {
-        throw new ApiUnavailableError(lastErrorMessage, response.status);
+        throw new ApiUnavailableError(response.status === 429
+          ? 'Too many attempts. Please wait before trying again.'
+          : lastErrorMessage, response.status);
       }
     } catch (error) {
       if (error instanceof ApiUnavailableError) throw error;
@@ -283,14 +313,6 @@ const refreshAccessToken = async () => {
   });
 
   if (!response.ok) {
-    const technicalMessage = await extractErrorMessage(response);
-    logError(new Error(technicalMessage), {
-      area: 'api',
-      action: 'refreshAccessTokenResponse',
-      metadata: {
-        status: response.status,
-      },
-    });
     throw new Error(response.status === 401 ? 'Please log in again.' : SIMPLE_REQUEST_ERROR);
   }
 
@@ -312,8 +334,11 @@ async function request<T>(path: string, options: RequestOptions = {}, retried = 
   });
 
   if (!response.ok) {
+    const payload = await response.json().catch(() => null);
+    const detail = payload?.error?.message;
     const shouldRetry =
       response.status === 401 &&
+      detail !== 'Current password is incorrect' &&
       Boolean(options.token) &&
       options.retryOnAuthFailure !== false &&
       !retried &&
@@ -351,13 +376,7 @@ async function request<T>(path: string, options: RequestOptions = {}, retried = 
       }
     }
 
-    const technicalMessage = await extractErrorMessage(response);
-    logError(new Error(technicalMessage), {
-      area: 'api',
-      action: 'requestResponse',
-      metadata: { path, status: response.status },
-    });
-    throw new Error(SIMPLE_REQUEST_ERROR);
+    throw responseError(path, response.status, detail, payload?.error?.details?.fieldErrors);
   }
 
   if (response.status === 204) {

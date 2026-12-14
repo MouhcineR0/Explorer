@@ -1,10 +1,11 @@
 import React from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, StyleSheet, Text, View } from 'react-native';
 
 const LoadingScreen: React.FC = () => {
   return (
     <View style={styles.container}>
       <View style={styles.centerContent}>
+        <Image source={require('../../assets/brand/destino-mark.png')} style={styles.mark} />
         <ActivityIndicator size="large" color="#0F3D5E" />
         <Text style={styles.loadingText}>Loading...</Text>
       </View>
@@ -25,6 +26,11 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  mark: {
+    width: 96,
+    height: 96,
+    marginBottom: 24,
   },
   loadingText: {
     fontSize: 16,

@@ -26,7 +26,7 @@ const steps: { id: ScreenVariant; number: string; title: string; kicker: string;
     title: 'Keep track of a trip',
     kicker: 'Check the status of your bookings',
     description: 'Save the stays you love and return to your orders to see what is pending and what is confirmed.',
-    caption: 'Bookings  ·  Illustrated preview',
+    caption: 'Bookings  ·  Pending and confirmed',
   },
 ];
 
@@ -38,6 +38,10 @@ const captures: Partial<Record<ScreenVariant, { src: string; alt: string }>> = {
   guide: {
     src: '/screens/guide-order.png',
     alt: 'Guide discovery with interest, language, city, and gender filters',
+  },
+  orders: {
+    src: '/screens/order.png',
+    alt: 'DestIno Bookings showing a pending Desert Glamping stay and a confirmed guide reservation',
   },
 };
 

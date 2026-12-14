@@ -1,4 +1,9 @@
-# DestIno
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="showcase/public/images/destino-wordmark-dark.svg">
+    <img src="assets/brand/destino-wordmark.svg" width="370" alt="DestIno">
+  </picture>
+</h1>
 
 **Morocco in your pocket.** DestIno helps travelers find stays, meet local guides, and manage bookings across Morocco. The [mobile app](#mobile-app) is where travelers plan and book. The [showcase website](#showcase-website) lets visitors see how the app works without installing it or creating an account.
 

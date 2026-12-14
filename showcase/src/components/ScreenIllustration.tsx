@@ -13,7 +13,7 @@ function AppChrome({ title }: { title: string }) {
     <>
       <div className="app-status"><span>9:41</span><span>● ◖ ▰</span></div>
       <div className="app-chrome">
-        <span className="app-chrome-brand"><Icon name="compass" size={15} />{title}</span>
+        <span className="app-chrome-brand"><img src="/images/destino-mark.svg" alt="" width="18" height="18" />{title}</span>
         <span className="app-chrome-actions"><Icon name="globe" size={14} /><Icon name="user" size={14} /></span>
       </div>
     </>

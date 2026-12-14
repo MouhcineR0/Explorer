@@ -1,8 +1,10 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import React, { useEffect, useRef, useState } from 'react';
-import { Alert, Animated, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { useAppDispatch, useAppSelector } from '../store';
-import { clearError, login, signup } from '../store/slices/authSlice';
+import { Animated, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { ToastModal } from '@/src/components/ToastHost';
+import { showToast } from '@/src/utils/toast';
+import { useAppDispatch } from '../store';
+import { login, signup } from '../store/slices/authSlice';
 
 type LoginProps = {
   loginVisible: boolean;
@@ -24,11 +26,10 @@ const Login = ({ loginVisible, setLoginVisible }: LoginProps) => {
   });
 
   const dispatch = useAppDispatch();
-  const { error, errorMessage } = useAppSelector((state) => state.auth);
 
   const handleLogin = async () => {
     if (!LoginForm.email || !LoginForm.password) {
-      Alert.alert('Error', 'Please fill in all fields');
+      showToast('Please fill in all fields');
       return;
     }
 
@@ -38,32 +39,25 @@ const Login = ({ loginVisible, setLoginVisible }: LoginProps) => {
     }));
 
     if (login.fulfilled.match(resultAction)) {
-      Alert.alert('Success', 'Logged in successfully!');
+      showToast('Logged in successfully!', 'success');
       setLoginVisible(false);
       setLoginForm({ email: '', password: '' });
     }
   };
 
-  useEffect(() => {
-    if (error && errorMessage) {
-      Alert.alert(isSignup ? 'Signup Error' : 'Login Error', errorMessage);
-      dispatch(clearError());
-    }
-  }, [dispatch, error, errorMessage, isSignup]);
-
   const handleSignup = async () => {
     if (!SignupForm.firstName || !SignupForm.lastName || !SignupForm.email || !SignupForm.password || !SignupForm.confirmPassword) {
-      Alert.alert('Error', 'Please fill in all fields');
+      showToast('Please fill in all fields');
       return;
     }
 
     if (SignupForm.password !== SignupForm.confirmPassword) {
-      Alert.alert('Error', 'Passwords do not match');
+      showToast('Passwords do not match');
       return;
     }
 
     if (SignupForm.password.length < 8) {
-      Alert.alert('Error', 'Password must be at least 8 characters');
+      showToast('Password must be at least 8 characters');
       return;
     }
 
@@ -75,7 +69,7 @@ const Login = ({ loginVisible, setLoginVisible }: LoginProps) => {
     }));
 
     if (signup.fulfilled.match(resultAction)) {
-      Alert.alert('Success', 'Account created successfully!');
+      showToast('Account created successfully!', 'success');
       setLoginVisible(false);
       setSignupForm({ firstName: '', lastName: '', email: '', password: '', confirmPassword: '' });
     }
@@ -101,7 +95,7 @@ const Login = ({ loginVisible, setLoginVisible }: LoginProps) => {
   }, [loginVisible, slideAnim]);
 
   return (
-    <Modal visible={loginVisible} animationType="fade" transparent onRequestClose={() => setLoginVisible(false)}>
+    <ToastModal visible={loginVisible} animationType="fade" transparent onRequestClose={() => setLoginVisible(false)}>
       <Pressable
         style={{
           position: 'absolute',
@@ -218,7 +212,7 @@ const Login = ({ loginVisible, setLoginVisible }: LoginProps) => {
               <View className="flex-1 h-px bg-gray-300" />
             </View>
 
-            <Pressable onPress={() => Alert.alert('Unavailable', 'Google sign-in is not available yet.')} className="mt-4">
+            <Pressable onPress={() => showToast('Google sign-in is not available yet.', 'info')} className="mt-4">
               <View className="rounded-full items-center py-3 flex-row justify-center border border-gray-300">
                 <MaterialIcons name="login" size={20} color="#4285F4" />
                 <Text style={{ fontFamily: 'PoppinsMed', color: '#4B5563', fontSize: 15, marginLeft: 8 }}>
@@ -240,7 +234,7 @@ const Login = ({ loginVisible, setLoginVisible }: LoginProps) => {
           </ScrollView>
         </Animated.View>
       </KeyboardAvoidingView>
-    </Modal>
+    </ToastModal>
   );
 };
 

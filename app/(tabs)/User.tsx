@@ -3,10 +3,12 @@ import Constants from 'expo-constants';
 import * as Linking from 'expo-linking';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ToastModal } from '@/src/components/ToastHost';
+import { showToast } from '@/src/utils/toast';
 import {
   Alert,
   Animated as RNAnimated,
-  Modal,
+  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -19,7 +21,6 @@ import Login from '@/src/modals/Login';
 import { useAppDispatch, useAppSelector } from '@/src/store';
 import {
   changePassword,
-  clearError,
   logoutAllSessions,
   logoutUser,
   updateProfile,
@@ -35,7 +36,7 @@ export default function User() {
   const [passwordForm, setPasswordForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
   const sheetSlideAnim = useRef(new RNAnimated.Value(500)).current;
   const dispatch = useAppDispatch();
-  const { user, token, loading, error, errorMessage } = useAppSelector((state) => state.auth);
+  const { user, token, loading } = useAppSelector((state) => state.auth);
   const bookingsCount = useAppSelector((state) => state.bookings.items.length);
   const wishlistCount = useAppSelector((state) => state.wishlist.items.length);
   const router = useRouter();
@@ -67,13 +68,6 @@ export default function User() {
       avatarUrl: user.avatarUrl ?? '',
     });
   }, [sheetMode, user.avatarUrl, user.firstname, user.lastname, user.phone]);
-
-  useEffect(() => {
-    if (error && errorMessage) {
-      Alert.alert('Account Error', errorMessage);
-      dispatch(clearError());
-    }
-  }, [dispatch, error, errorMessage]);
 
   useEffect(() => {
     if (sheetMode) {
@@ -113,7 +107,7 @@ export default function User() {
 
   const handleProfileSave = async () => {
     if (!profileForm.firstname.trim() || !profileForm.lastname.trim()) {
-      Alert.alert('Missing details', 'First name and last name are required.');
+      showToast('First name and last name are required.');
       return;
     }
 
@@ -128,18 +122,18 @@ export default function User() {
 
     if (updateProfile.fulfilled.match(result)) {
       closeSheet();
-      Alert.alert('Profile updated', 'Your account details were saved successfully.');
+      showToast('Your account details were saved successfully.', 'success');
     }
   };
 
   const handlePasswordChange = async () => {
     if (!passwordForm.currentPassword || !passwordForm.newPassword || !passwordForm.confirmPassword) {
-      Alert.alert('Missing details', 'Please fill in all password fields.');
+      showToast('Please fill in all password fields.');
       return;
     }
 
     if (passwordForm.newPassword !== passwordForm.confirmPassword) {
-      Alert.alert('Password mismatch', 'Your new password and confirmation do not match.');
+      showToast('Your new password and confirmation do not match.');
       return;
     }
 
@@ -152,7 +146,7 @@ export default function User() {
 
     if (changePassword.fulfilled.match(result)) {
       closeSheet();
-      Alert.alert('Password updated', 'Your password was changed. Please log in again.');
+      showToast('Your password was changed. Please log in again.', 'success');
     }
   };
 
@@ -176,7 +170,7 @@ export default function User() {
         onPress: async () => {
           const result = await dispatch(logoutAllSessions());
           if (logoutAllSessions.fulfilled.match(result)) {
-            Alert.alert('All sessions ended', 'You have been logged out from all devices.');
+            showToast('You have been logged out from all devices.', 'success');
           }
         },
       },
@@ -316,7 +310,7 @@ export default function User() {
         <Login loginVisible={shouldShowLogin} setLoginVisible={setLoginVisible} />
       </ScrollView>
 
-      <Modal visible={sheetMode !== null} animationType="fade" transparent onRequestClose={closeSheet}>
+      <ToastModal visible={sheetMode !== null} animationType="fade" transparent onRequestClose={closeSheet}>
         <View style={styles.sheetOverlay}>
           <Pressable style={StyleSheet.absoluteFill} onPress={closeSheet} />
           <RNAnimated.View style={[styles.sheetCard, { transform: [{ translateY: sheetSlideAnim }] }]}> 
@@ -396,15 +390,13 @@ export default function User() {
             )}
           </RNAnimated.View>
         </View>
-      </Modal>
+      </ToastModal>
 
-      <Modal visible={aboutVisible} animationType="fade" transparent onRequestClose={() => setAboutVisible(false)}>
+      <ToastModal visible={aboutVisible} animationType="fade" transparent onRequestClose={() => setAboutVisible(false)}>
         <View style={styles.aboutOverlay}>
           <Pressable style={StyleSheet.absoluteFill} onPress={() => setAboutVisible(false)} />
           <View style={styles.aboutCard}>
-            <View style={styles.aboutLogo}>
-              <MaterialCommunityIcons name="compass-outline" size={34} color="#fff" />
-            </View>
+            <Image source={require('../../assets/brand/destino-mark.png')} style={styles.aboutLogo} />
             <Text style={styles.aboutTitle}>DestIno</Text>
             <Text style={styles.aboutSubtitle}>DestIno means “my destination.” Dest comes from destination, and Ino means “mine” in Amazigh.</Text>
 
@@ -436,7 +428,7 @@ export default function User() {
             </Pressable>
           </View>
         </View>
-      </Modal>
+      </ToastModal>
     </>
   );
 }
@@ -698,16 +690,7 @@ const styles = StyleSheet.create({
   aboutLogo: {
     width: 70,
     height: 70,
-    borderRadius: 22,
-    backgroundColor: '#0F3D5E',
-    alignItems: 'center',
-    justifyContent: 'center',
     marginBottom: 14,
-    shadowColor: '#0F3D5E',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.24,
-    shadowRadius: 10,
-    elevation: 6,
   },
   aboutTitle: {
     fontFamily: 'PoppinsBold',

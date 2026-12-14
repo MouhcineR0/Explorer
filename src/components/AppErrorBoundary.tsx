@@ -1,6 +1,5 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { logError } from '../utils/errorHandling';
 
 type Props = {
   children: React.ReactNode;
@@ -18,11 +17,7 @@ export default class AppErrorBoundary extends React.Component<Props, State> {
   }
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
-    logError(error, {
-      area: 'AppErrorBoundary',
-      action: 'render',
-      metadata: { componentStack: errorInfo.componentStack },
-    });
+    if (__DEV__) console.error('[render-error]', error, errorInfo.componentStack);
   }
 
   render() {

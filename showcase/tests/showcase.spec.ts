@@ -4,7 +4,9 @@ test('showcase links lead to the app tour without a reservation flow', async ({ 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await expect(page).toHaveTitle(/^DestIno/);
-  await expect(page.getByRole('link', { name: 'DestIno home' })).toHaveText('DestIno');
+  const logo = page.getByRole('link', { name: 'DestIno home' }).getByRole('img', { name: 'DestIno' });
+  await expect(logo).toBeVisible();
+  await expect(logo).toHaveJSProperty('naturalWidth', 462);
   await expect(page.locator('footer')).toContainText('“Ino” means “mine” in Amazigh');
   await expect(page.locator('main > section')).toHaveCount(4);
   await expect(page.locator('#preview, a[href="#preview"]')).toHaveCount(0);

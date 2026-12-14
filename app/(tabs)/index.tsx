@@ -64,7 +64,7 @@ export default function Index() {
   return (
     <>
       {/* top bar android problem */}
-      <StatusBar barStyle="dark-content" backgroundColor="transparent" />
+      <StatusBar barStyle="dark-content" />
 
       <ImageBackground
         source={require("../../assets/images/zelij.png")}

@@ -6,6 +6,7 @@ import { fallbackServices } from '@/src/data/homeContent';
 import { fetchServices } from '@/src/services/homeApi';
 import { languageToCode } from '@/src/i18n';
 import { useAppSelector } from '@/src/store';
+import { logAndUseFallback } from '@/src/utils/errorHandling';
 
 export default function ServicesDirectory() {
   const router = useRouter();
@@ -13,7 +14,11 @@ export default function ServicesDirectory() {
   const [services, setServices] = useState(fallbackServices);
   useEffect(() => {
     let active = true;
-    fetchServices(lang).catch(() => fallbackServices).then(items => { if (active) setServices(items); });
+    fetchServices(lang).then(items => {
+      if (active) setServices(items);
+    }).catch(error => {
+      if (active) setServices(logAndUseFallback(error, { area: 'Services', action: 'list' }, fallbackServices));
+    });
     return () => { active = false; };
   }, [lang]);
   return (

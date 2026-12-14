@@ -16,6 +16,7 @@ import Navbar from './(tabs)/Navbar';
 import AppErrorBoundary from '@/src/components/AppErrorBoundary';
 import Header from '@/src/components/Header';
 import LoadingScreen from '@/src/components/LoadingScreen';
+import { ToastHost } from '@/src/components/ToastHost';
 import { fetchWishlist } from '@/src/store/slices/wishlistSlice';
 import { logError } from '@/src/utils/errorHandling';
 
@@ -112,6 +113,7 @@ export default function RootLayout() {
 
   return (
     <AppErrorBoundary>
+      <ToastHost />
       <Provider store={store}>
         <PersistGate loading={<LoadingScreen />} persistor={persistor}>
           <AppShell isOnboardingRoute={isOnboardingRoute} />

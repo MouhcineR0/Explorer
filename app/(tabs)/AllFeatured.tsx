@@ -89,7 +89,7 @@ const AllFeatured = () => {
 
   return (
     <>
-      <StatusBar barStyle="dark-content" backgroundColor="transparent" />
+      <StatusBar barStyle="dark-content" />
       <View className="flex-1 bg-white">
         <Animated.View entering={FadeInDown.duration(600)} className="pt-12 pb-4 px-6 bg-white border-b border-gray-200">
           <View className="flex-row items-center justify-between">
@@ -110,7 +110,7 @@ const AllFeatured = () => {
         ) : (
           <FlatList
             data={items}
-            ListHeaderComponent={notice ? <Text style={{ color: '#9A3412', backgroundColor: '#FFF7ED', borderColor: '#FED7AA', borderWidth: 1, borderRadius: 12, margin: 8, padding: 12 }}>{notice}</Text> : null}
+            ListHeaderComponent={notice ? <Text style={{ color: '#9A3412', backgroundColor: '#FFF7ED', borderColor: '#FED7AA', borderWidth: 1, borderRadius: 12, margin: 8, padding: 12 }}>{notice}</Text> : undefined}
             numColumns={2}
             contentContainerStyle={{ padding: 16, paddingBottom: 24 }}
             showsVerticalScrollIndicator={false}

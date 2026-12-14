@@ -1,7 +1,9 @@
 import { FontAwesome6, Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Animated as RNAnimated, Image, Modal, Pressable, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Animated as RNAnimated, Image, Pressable, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ToastModal } from '@/src/components/ToastHost';
+import { showToast } from '@/src/utils/toast';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { languageToCode } from '@/src/i18n';
 import { experienceDetailsApi, toFeaturedExperience } from '@/src/services/api';
@@ -127,19 +129,19 @@ const FeaturedDetails = () => {
     }
 
     if (!token) {
-      Alert.alert('Login required', 'Please log in before booking this experience.');
+      showToast('Please log in before booking this experience.');
       return;
     }
     if (!checkIn || !checkOut) {
-      Alert.alert('Missing dates', 'Please enter check-in and check-out dates.');
+      showToast('Please enter check-in and check-out dates.');
       return;
     }
     if (!isValidDateString(checkIn) || !isValidDateString(checkOut)) {
-      Alert.alert('Invalid format', 'Please use valid dates in YYYY-MM-DD format.');
+      showToast('Please use valid dates in YYYY-MM-DD format.');
       return;
     }
     if (new Date(checkOut).getTime() <= new Date(checkIn).getTime()) {
-      Alert.alert('Invalid range', 'Check-out must be after check-in.');
+      showToast('Check-out must be after check-in.');
       return;
     }
 
@@ -157,9 +159,7 @@ const FeaturedDetails = () => {
 
       if (createExperienceBooking.fulfilled.match(result)) {
         setBookingVisible(false);
-        Alert.alert('Booked', 'Your experience has been added to Orders.');
-      } else {
-        Alert.alert('Booking failed', (result.payload as string) || 'Please try again.');
+        showToast('Your experience has been added to Orders.', 'success');
       }
     } finally {
       setBookingSubmitting(false);
@@ -168,7 +168,7 @@ const FeaturedDetails = () => {
 
   return (
     <>
-      <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
+      <StatusBar barStyle="light-content" />
       <ScrollView className="flex-1 bg-white">
         <Animated.View entering={FadeInUp.duration(600)}>
           <Image source={{ uri: experience.image }} style={{ width: '100%', height: 400 }} resizeMode="cover" />
@@ -231,7 +231,7 @@ const FeaturedDetails = () => {
         </Animated.View>
       </ScrollView>
 
-      <Modal visible={bookingVisible} animationType="fade" transparent>
+      <ToastModal visible={bookingVisible} animationType="fade" transparent>
         <View style={styles.modalOverlay}>
           <Pressable style={StyleSheet.absoluteFill} onPress={() => setBookingVisible(false)} />
           <RNAnimated.View style={[styles.modalSheet, { transform: [{ translateY: bookingSlideAnim }] }]}> 
@@ -281,7 +281,7 @@ const FeaturedDetails = () => {
             </Pressable>
           </RNAnimated.View>
         </View>
-      </Modal>
+      </ToastModal>
     </>
   );
 };

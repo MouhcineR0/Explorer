@@ -1,13 +1,14 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { configureStore } from '@reduxjs/toolkit';
+import { configureStore, isRejectedWithValue, type Middleware } from '@reduxjs/toolkit';
 import { TypedUseSelectorHook, useDispatch, useSelector } from 'react-redux';
 import { combineReducers } from 'redux';
 import { persistReducer, persistStore } from 'redux-persist';
 import { configureAuthSessionHandlers } from '../services/api';
+import { showToast } from '../utils/toast';
 import authReducer, { logout, setSession } from './slices/authSlice';
-import bookingsReducer from './slices/bookingsSlice';
+import bookingsReducer, { fetchBookings } from './slices/bookingsSlice';
 import preferencesReducer from './slices/preferencesSlice';
-import wishlistReducer from './slices/wishlistSlice';
+import wishlistReducer, { fetchWishlist } from './slices/wishlistSlice';
 
 const persistConfig = {
     key: 'root',
@@ -24,6 +25,20 @@ const rootReducer = combineReducers({
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);
 
+// Notify once per failed action, not once per mounted screen or persisted error.
+const notifyRejected: Middleware<{}, ReturnType<typeof rootReducer>> = ({ getState }) => next => action => {
+    const before = getState();
+    const result = next(action);
+    if (isRejectedWithValue(action) && typeof action.payload === 'string') {
+        const wishlist = fetchWishlist.rejected.match(action);
+        const bookings = fetchBookings.rejected.match(action);
+        if (wishlist && before.wishlist.activeFetchId !== action.meta.requestId) return result;
+        if (bookings && before.bookings.activeFetchId !== action.meta.requestId) return result;
+        showToast(action.payload, 'error', wishlist || bookings);
+    }
+    return result;
+};
+
 export const store = configureStore({
     reducer: persistedReducer,
     middleware: (getDefaultMiddleware) =>
@@ -38,7 +53,7 @@ export const store = configureStore({
                     'persist/PURGE',
                 ],
             },
-        }),
+        }).concat(notifyRejected),
 });
 
 configureAuthSessionHandlers({

@@ -1,7 +1,8 @@
 import { Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Image, Modal, Pressable, Animated as RNAnimated, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, Image, Pressable, Animated as RNAnimated, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ToastModal } from '@/src/components/ToastHost';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { featuredExperiences } from '@/src/data/featuredExperiences';
 import { languageToCode } from '@/src/i18n';
@@ -206,7 +207,7 @@ const Search = () => {
         />
       )}
 
-      <Modal visible={filterVisible} animationType="fade" transparent onRequestClose={() => setFilterVisible(false)}>
+      <ToastModal visible={filterVisible} animationType="fade" transparent onRequestClose={() => setFilterVisible(false)}>
         <View style={styles.modalOverlay}>
           <Pressable style={StyleSheet.absoluteFill} onPress={() => setFilterVisible(false)} />
           <RNAnimated.View style={[styles.modalSheet, { transform: [{ translateY: slideAnim }] }]}>
@@ -254,7 +255,7 @@ const Search = () => {
             </ScrollView>
           </RNAnimated.View>
         </View>
-      </Modal>
+      </ToastModal>
     </View>
   );
 };

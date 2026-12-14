@@ -1,12 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { languageToCode } from '@/src/i18n';
 import { agenciesApi, AgencyApiItem } from '@/src/services/api';
 import { useAppSelector } from '@/src/store';
 import { logAndUseFallback, logError } from '@/src/utils/errorHandling';
+import { showToast } from '@/src/utils/toast';
 
 const AgencyDetail = () => {
   const router = useRouter();
@@ -84,26 +85,20 @@ const AgencyDetail = () => {
   const locations = agency ? [agency.city] : parsedLocations;
   const plans = agency?.plans ? Object.values(agency.plans).map((plan) => String(typeof plan === 'string' ? plan : JSON.stringify(plan))) : parsedPlans;
 
-  const handleOpenWebsite = async () => {
-    const supported = await Linking.canOpenURL(website);
-    if (!supported) {
-      Alert.alert('Unavailable', 'This website link is not valid.');
-      return;
+  const openLink = async (url: string, fallback: string) => {
+    try {
+      if (await Linking.canOpenURL(url)) {
+        await Linking.openURL(url);
+        return;
+      }
+    } catch (error) {
+      logError(error, { area: 'AgencyDetail', action: 'openLink' });
     }
-
-    await Linking.openURL(website);
+    showToast(fallback);
   };
 
-  const handleCall = async () => {
-    const telUrl = `tel:${phone}`;
-    const supported = await Linking.canOpenURL(telUrl);
-    if (!supported) {
-      Alert.alert('Unavailable', 'Calling is not available on this device.');
-      return;
-    }
-
-    await Linking.openURL(telUrl);
-  };
+  const handleOpenWebsite = () => openLink(website, 'Unable to open this website.');
+  const handleCall = () => openLink(`tel:${phone}`, 'Calling is not available on this device.');
 
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>

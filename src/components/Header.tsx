@@ -1,7 +1,8 @@
 import { Feather, MaterialIcons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Animated as RNAnimated, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated as RNAnimated, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ToastModal } from '@/src/components/ToastHost';
 import Login from '../modals/Login';
 import { useTranslation } from '../i18n';
 import { useAppDispatch, useAppSelector } from '../store';
@@ -58,11 +59,11 @@ const Header = () => {
     <>
       <View className="mt-3 px-4 mb-3">
         <View className="flex-row items-center justify-between rounded-3xl bg-sand-50/95 border border-sand-200 px-5 py-4 shadow-lg">
-          <View className="flex-row items-center">
-            <View className="w-11 h-11 rounded-full bg-accent-100 items-center justify-center mr-3 shadow-md">
-              <MaterialIcons name="flight-takeoff" size={22} color="#D97706" />
-            </View>
-          </View>
+          <Image
+            source={require('../../assets/brand/destino-mark.png')}
+            accessibilityLabel="DestIno"
+            style={{ width: 44, height: 44 }}
+          />
 
           <View className="flex-row gap-3">
             {isAdmin ? (
@@ -98,7 +99,7 @@ const Header = () => {
 
       <Login loginVisible={loginVisible} setLoginVisible={setLoginVisible} />
 
-      <Modal
+      <ToastModal
         visible={languageModalVisible}
         animationType="fade"
         transparent
@@ -154,7 +155,7 @@ const Header = () => {
             </Pressable>
           </RNAnimated.View>
         </View>
-      </Modal>
+      </ToastModal>
     </>
   );
 };

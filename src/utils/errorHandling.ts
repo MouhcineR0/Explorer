@@ -1,3 +1,5 @@
+import { showToast } from './toast';
+
 type ErrorContext = {
   area: string;
   action?: string;
@@ -17,11 +19,15 @@ const formatError = (error: unknown) => {
 };
 
 export const logError = (error: unknown, context: ErrorContext) => {
-  console.error('[internal-error]', {
+  if (!__DEV__) return;
+  console.info('[handled-error]', {
     ...context,
     error: formatError(error),
   });
 };
+
+// Only messages selected by the app are suitable for display.
+export class UserFacingError extends Error {}
 
 export const USER_ERROR_MESSAGES = {
   generic: 'Something went wrong. Please try again.',
@@ -40,6 +46,7 @@ export const USER_ERROR_MESSAGES = {
 } as const;
 
 export const simpleErrorMessage = (fallback: string = USER_ERROR_MESSAGES.generic, error?: unknown) => {
+  if (error instanceof UserFacingError) return error.message;
   if (error instanceof Error && error.message === USER_ERROR_MESSAGES.sessionExpired) {
     return USER_ERROR_MESSAGES.sessionExpired;
   }
@@ -49,5 +56,6 @@ export const simpleErrorMessage = (fallback: string = USER_ERROR_MESSAGES.generi
 
 export const logAndUseFallback = <T>(error: unknown, context: ErrorContext, fallback: T) => {
   logError(error, context);
+  showToast(simpleErrorMessage(USER_ERROR_MESSAGES.loadFallback, error), 'error', true);
   return fallback;
 };

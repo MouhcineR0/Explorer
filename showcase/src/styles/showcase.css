@@ -5,8 +5,8 @@
   display: flex; align-items: center;
 }
 .site-header { position: relative; z-index: 4; height: clamp(72px,9svh,90px); justify-content: space-between; }
-.wordmark { gap: 8px; font-size: 29px; line-height: 1; font-weight: 800; letter-spacing: -.06em; }
-.wordmark svg { color: #ed5d22; }
+.wordmark { width: 185px; min-height: 44px; }
+.wordmark img { width: 100%; height: auto; }
 .main-nav { gap: clamp(22px,3vw,46px); font-size: 15px; font-weight: 580; }
 .main-nav a { padding-block: 12px; }
 .main-nav a:hover, .site-footer a:hover { color: var(--terracotta); }
@@ -88,8 +88,7 @@ h2 em { font: italic 400 1.12em/.95 'Instrument Serif', Georgia, serif; letter-s
 }
 @media (max-width: 760px) {
   .header-actions { margin-left: auto; margin-right: 8px; }
-  .wordmark { font-size: 25px; }
-  .wordmark svg { width: 32px; }
+  .wordmark { width: min(46vw, 157px); }
   .header-link, .main-nav { display: none; }
   .menu-toggle { display: flex; align-items: center; gap: 7px; order: 1; font-size: 14px; font-weight: 700; min-height: 44px; }
   .main-nav[data-open="true"] { display: grid; position: absolute; inset: 65px 0 auto; padding: 12px 22px; background: var(--paper); border-radius: 18px; box-shadow: 0 8px 40px #13233425; gap: 0; font-size: 17px; }
